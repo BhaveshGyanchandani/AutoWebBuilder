@@ -1,0 +1,11 @@
+{
+  "name": "@website-platform/api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "echo \"(api) no build step yet — NestJS scaffold happens in Step 2\"",
+    "dev": "echo \"(api) no dev server yet\"",
+    "lint": "echo \"(api) no lint yet\"",
+    "typecheck": "echo \"(api) no typecheck yet\""
+  }
+}

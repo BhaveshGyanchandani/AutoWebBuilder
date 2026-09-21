@@ -1,0 +1,11 @@
+{
+  "name": "@website-platform/platform",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "echo \"(platform) no build step yet — Next.js scaffold happens later in docs/BUILD_PLAN.md\"",
+    "dev": "echo \"(platform) no dev server yet\"",
+    "lint": "echo \"(platform) no lint yet\"",
+    "typecheck": "echo \"(platform) no typecheck yet\""
+  }
+}

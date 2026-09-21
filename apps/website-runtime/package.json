@@ -1,0 +1,11 @@
+{
+  "name": "@website-platform/website-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "echo \"(website-runtime) no build step yet — Next.js scaffold happens later in docs/BUILD_PLAN.md\"",
+    "dev": "echo \"(website-runtime) no dev server yet\"",
+    "lint": "echo \"(website-runtime) no lint yet\"",
+    "typecheck": "echo \"(website-runtime) no typecheck yet\""
+  }
+}
