@@ -1,0 +1,22 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "noEmit": true,
+    "types": [
+      "node",
+      "jest"
+    ]
+  },
+  "include": [
+    "index.ts",
+    "registry.ts",
+    "modules.ts",
+    "build-site.ts",
+    "types.ts",
+    "legacy",
+    "System_design_and_optimization",
+    "ecommerce-01",
+    "tests"
+  ]
+}

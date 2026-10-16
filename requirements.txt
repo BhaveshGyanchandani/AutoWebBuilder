@@ -1,0 +1,29 @@
+# Requirements for Website Platform
+#
+# This is a Node.js / TypeScript monorepo, so there are no pip packages. This file is comment-only
+# (valid for pip, installs nothing) and lists what must be installed on the machine.
+# JavaScript dependencies are declared in each package.json and pinned in pnpm-lock.yaml:
+#
+#     corepack enable && pnpm install
+#
+# --- System prerequisites ---
+# Node.js          >= 20   (developed and tested on 22)
+# pnpm             9.12.0  (pinned via "packageManager"; `corepack enable` provides it)
+# PostgreSQL       16      (docker compose up -d postgres)
+# Docker           any recent version (only for the local Postgres container)
+# Git
+#
+# --- Optional, only when you enable the matching feature (see .env.example) ---
+# AI content            AI_API_KEY             (Anthropic or OpenAI)
+# Cloud image storage   STORAGE_* variables    (any S3-compatible bucket: AWS S3, Cloudflare R2, MinIO)
+# Vercel deployment     VERCEL_TOKEN           (DEPLOY_PROVIDER=vercel)
+# GitHub repositories   GITHUB_TOKEN + GITHUB_OWNER
+# Payments              not implemented yet (see docs/DECISIONS.md 019)
+#
+# --- Main JavaScript dependencies (for reference; versions live in package.json files) ---
+# apps/api               NestJS 11, Prisma 6, Zod, argon2 (@node-rs/argon2), exceljs, csv-parse, image-size,
+#                        @aws-sdk/client-s3, helmet, nestjs-pino, @nestjs/throttler, @nestjs/jwt
+# apps/platform          Next.js 15, React 19
+# apps/website-runtime   Next.js 15, React 19
+# templates              React 19 (server rendering)
+# tooling                TypeScript 5, Turborepo, Jest + Supertest + ts-jest, tsx

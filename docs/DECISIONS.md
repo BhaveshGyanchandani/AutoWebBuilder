@@ -79,3 +79,47 @@ Reason: the API is consumed by multiple frontends (platform app, and later mobil
 The `pages`, `page_schemas`, `page_sections` and `page_content` tables are permanent, versioned Prisma models — not created or altered at runtime.
 
 Reason: reconfirms Decision 001/006 at the database layer. "Dynamic" refers to the JSONB `schema` and `value` payloads these tables hold, never to the physical table structure itself. This distinction is easy to lose when reading DATABASE.md's conceptual diagrams, so it is recorded explicitly here.
+
+## Decision 017 — Registration Creates the Tenant; Email Is Globally Unique
+`POST /api/auth/register` creates a new `Tenant` and its `TENANT_OWNER` user in one transaction. `User.email` is globally unique (the schema's `@@unique([tenantId, email])` is kept, but a plain `@unique` on `email` is added).
+
+Reason: login takes only email + password, so the tenant must be derivable from the email. Platform admins live in a seeded `platform` tenant. Tenant slugs are DNS-safe, collision-suffixed, and exclude reserved subdomains (`www`, `api`, `admin`, ...), since the slug becomes `{slug}.{SUBDOMAIN_BASE}` in Step 14.
+
+## Decision 018 — Opaque, Rotating, Reuse-Detecting Refresh Tokens
+Refresh tokens are 256-bit random opaque values (not JWTs), stored as SHA-256 hashes in `refresh_tokens`, grouped by `familyId`. Each use rotates the token; presenting an already-rotated token revokes the whole family. Cookie: httpOnly, `SameSite=Lax`, `Secure` in production, `Path=/api/auth`. There is therefore no `JWT_REFRESH_SECRET`.
+
+Reason: implements Decision 015's "revocable refresh token" without a session store, and limits damage from a stolen cookie. Trade-off: an access token stays valid up to 15 minutes after a user/tenant is suspended; `/auth/me`, login and refresh re-check status against the DB.
+
+## Decision 019 — Payments Model Still Open (from PROJECT_VISION.md §4/§7)
+Real storefront checkout is in v1 scope, but merchant-of-record vs. tenant-owned gateway (Stripe Connect / Razorpay Route) is unresolved. `.env.example` carries placeholder keys only; no payment code or tables should be built until this is decided and recorded here.
+
+## Decision 020 — Tenant Isolation Is Enforced Three Ways
+1. `AuthGuard` takes `tenantId` only from the verified token. 2. `TenantGuard` + `@OwnedResource(model, param)` 404s any URL id that isn't owned by that tenant (404, not 403, so ids can't be probed). 3. Repositories of tenant-owned modules query through `PrismaService.forTenant(tenantId)`, a Prisma client extension that forces `tenantId` on every query against any model that has the column, so a forgotten `where` cannot leak rows. Nested writes/includes aren't rewritten; scope the parent. New tenant-owned routes must be added to `apps/api/test/tenant-isolation.e2e-spec.ts`.
+
+## Decision 021 — Template Definitions Live in `template-contract`; Page Schemas Are Seeded
+`packages/template-contract` holds the typed template registry (metadata, page schemas, default content for the AI fallback). `pnpm db:seed` upserts it into `templates` / `page_schemas` (unique on templateId + pageType + version). Field types are `string | number | boolean | media | array | object`; `media` is `{ url, alt? }` with http(s)/relative URLs only (no `data:` URIs, DECISION 005). All content is validated by `packages/validation` before it is written, from any source.
+
+## Decision 022 — Published Sites Are Static Output of the Same Renderer
+`renderPageToHtml(SiteData)` in `templates/` produces a self-contained HTML document (inline CSS, strict CSP, no external requests). The dashboard preview (website-runtime), and every deployment, call this one function, so "what you preview is what you publish". Deployments upload only static files (`index.html`, `<page>/index.html`, `robots.txt`); products are baked in at deploy time and a redeploy refreshes them. Interactivity (cart/checkout) is a ~60-line dependency-free script that talks only to `POST /api/public/sites/:websiteId/orders`. Phase B (component editor) extends the renderer; it does not fork the backend (PROJECT_VISION §3).
+
+## Decision 023 — Deployment Providers: `local` (default), `vercel`; GitHub Optional
+`DEPLOY_PROVIDER=local` writes each deployment to `apps/api/.deployments/<label>/<id>/` and atomically flips `current.json`; the API serves `{label}.SUBDOMAIN_BASE` by Host header. This needs no keys and exercises the real state machine. `vercel` uploads files inline via Vercel's REST API (no Git/build step) and aliases `{label}.SUBDOMAIN_BASE`. If `GITHUB_TOKEN` + `GITHUB_OWNER` are set, each site is also pushed to its own private repository (Decision 007). The job runs in-process; state is in `deployments`; restart leaves rows recoverable (`failStale`). Previous LIVE deployments are never touched until a new one is READY.
+
+## Decision 024 — Subdomain Allocation
+A website's subdomain is allocated once at first deploy and stored in `websites.subdomain` (unique): the tenant slug for the first site, `{websiteSlug}-{tenantSlug}` for later ones, numbered on collision. Tenant slugs already exclude reserved names (Decision 017).
+
+## Decision 025 — Storefront Checkout Without Payments (Interim)
+Until Decision 019 is resolved, `POST /api/public/sites/:websiteId/orders` (public, throttled, published sites only) creates a PENDING order from server-side prices, upserts the customer, and atomically reserves stock. Cancelling releases the reservation; shipping deducts it. Order statuses follow a fixed state machine with compare-and-set transitions. No payment capture exists yet; this is the seam where the payment provider plugs in (create payment intent before confirming the order).
+
+## Decision 026 — Object Storage Driver Selection
+`StorageService` uses S3-compatible storage when all `STORAGE_*` variables are real (not placeholders) and otherwise a local-disk driver under `apps/api/.storage`, so development needs no cloud account. Public media keys are `media/<tenantId>/<uuid>.<ext>`; spreadsheets live under a private `imports/` prefix that is never served.
+
+## Decision 027 — Delivery Concerns Live Once, in `templates/System_design_and_optimization`
+CDN support, cache policy, security headers/CSP, rate-limit presets, pagination, SEO, minification and browser-side resilience are implemented once and applied to every template by `buildSite()` (the only render entry point, used by preview and deployment). A template supplies design and content only (`TemplateModule`); it cannot forget or diverge on performance/security, and a new template inherits all of it. Server consumers (API throttle defaults, local site host headers, runtime preview limiter) import from the same folder, so limits and headers have one source of truth.
+
+## Decision 028 — Template Output Is Static, Fingerprinted and CSP-Strict
+The pipeline moves inline CSS/JS into content-hashed files, computes a CSP from the final page (no `unsafe-inline` unless a page really needs it), and emits `_headers` + `vercel.json`. Catalogue data for search/cart is a small cacheable JSON file; static, crawlable paginated pages exist for SEO and no-JS users, and the browser script enhances them. Previews render the same files through `apps/website-runtime` under `/preview/<websiteId>/<token>/` (token in the path so relative links and assets keep working; frame-ancestors limited to the dashboard).
+
+## Decision 029 — ecommerce-01 Is Versioned 2.0.0 and Multi-Page
+`ecommerce-01` is now a five-page editable template (home, shop, about, contact, global) plus generated product/category/cart/checkout pages. Page schemas are versioned (`2.0.0`); websites created earlier keep their original `1.0.0` page rows, and the template fills any missing section from defaults so old sites still render completely. `ecommerce-02/03` and the other templates remain single-page and run through the same pipeline.
+

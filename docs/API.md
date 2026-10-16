@@ -18,7 +18,13 @@ Token flow (see `docs/DECISIONS.md` 015):
 4. `POST /api/auth/logout` invalidates the current refresh token server-side and clears the cookie.
 5. Passwords are hashed with bcrypt/argon2 before storage; never compare or log plaintext (see `docs/SECURITY.md`).
 
+Auth implementation notes (Decisions 017, 018):
+- `register` creates a tenant + owner and logs the user in. `login`/`refresh` return `{ accessToken, expiresIn, user }`; the refresh token only ever travels in the cookie.
+- Errors always have the shape `{ statusCode, error, message, details?, requestId }`. Validation failures list `details: [{ path, message }]`.
+- Auth routes are rate limited per IP (`RATE_LIMIT_AUTH_PER_MIN`). `GET /api/health` is public.
+
 # Templates
+(Authenticated; only ACTIVE templates.)
 ```http
 GET /api/templates
 GET /api/templates/:templateId
@@ -51,6 +57,10 @@ GET   /api/websites/:websiteId/pages/:pageId
 PATCH /api/websites/:websiteId/pages/:pageId/content
 ```
 `PATCH .../content` accepts one or more field-level or section-level updates (see `docs/DATABASE.md` sections 9–10) and validates each against the page's `PageSchema` before writing.
+
+Field-level shape is also accepted: `{ "section": "hero", "field": "title", "value": "..." }`. Unknown sections/fields and wrong value types are rejected (400, with `details`), and a request is all-or-nothing. Each written field's `version` increments. Writes require TENANT_OWNER/ADMIN/EDITOR; creating/updating/deleting websites requires OWNER/ADMIN. Another tenant's ids always return 404.
+
+`GET /api/websites` (list) is also available; `PATCH /api/websites/:id` accepts `companyName, businessType, whatTheySell, businessGoal, theme, status (DRAFT|ARCHIVED)`.
 
 Example section-level update body:
 ```json
@@ -128,3 +138,19 @@ DELETE /api/domains/:id
 
 # API Security
 Every protected endpoint checks authentication, authorization, tenant ownership and input validation.
+
+# Implemented endpoints added in Steps 7–15 (reference)
+
+| Area | Endpoints |
+|---|---|
+| AI | `POST /api/ai/generate-content {websiteId, overwrite?}` → `{source: ai|mixed|fallback, pages[]}`; `POST /api/websites/:websiteId/pages/:pageId/ai-edit {instruction, section, fields?}` → `{updates[]}` (proposals only) |
+| Preview | `POST /api/websites/:id/preview` → `{url}` (runtime link, 10 min, one website); `GET /api/public/preview/:websiteId?token=` (used by website-runtime) |
+| Dashboard | `GET /api/dashboard/summary` |
+| Categories | `GET/POST /api/categories`, `PATCH/DELETE /api/categories/:id` |
+| Products | `GET /api/products?search&status&categoryId&page&pageSize`, `POST`, `GET/PATCH/DELETE /api/products/:id` (money is a 2-decimal string) |
+| Uploads | `POST /api/uploads` (multipart `file`, optional `productId`, `altText`), `DELETE /api/uploads/:id`; dev file route `GET /api/files/media/:tenant/:file` |
+| Inventory | `GET /api/inventory?lowStockOnly`, `PATCH /api/inventory/:productId {set|adjust, lowStockThreshold}` |
+| Bulk import | `POST /api/products/import` (multipart `file`) → headers + suggested mapping; `POST /api/imports/:id/validate {mapping}`; `POST /api/imports/:id/confirm`; `GET /api/imports/:id`; `GET /api/imports/:id/errors` |
+| Orders | `GET /api/orders?status`, `GET /api/orders/:id`, `PATCH /api/orders/:id/status {status}`, `GET /api/customers` |
+| Storefront (public) | `POST /api/public/sites/:websiteId/orders` |
+| Deployments | `POST /api/websites/:id/deploy` → 202 + deployment, `GET /api/deployments/:id`, `GET /api/websites/:id/deployments` |

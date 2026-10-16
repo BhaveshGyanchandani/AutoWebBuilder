@@ -1,5 +1,7 @@
 # BUILD_PLAN.md
 
+> **Status: Steps 0–15 are implemented and tested.** Known gaps and deferrals are in `docs/SECURITY_CHECKLIST.md`; payments are still open (`docs/DECISIONS.md` 019).
+
 This is the concrete, sequential build order for the MVP. It expands `docs/ROADMAP.md`'s phases into steps you can actually execute one at a time. Each step should be a small, working, committed increment — don't skip ahead to a later step before the current one runs end-to-end.
 
 Read `.claude/skill.md`, `docs/ARCHITECTURE.md` and `docs/DATABASE.md` before starting. Re-check `docs/DECISIONS.md` if you're ever unsure which technology to reach for.

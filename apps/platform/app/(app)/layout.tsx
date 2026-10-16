@@ -1,0 +1,47 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, type ReactNode } from 'react';
+import { useAuth } from '../../lib/auth';
+
+const NAV = [
+  ['/dashboard', 'Dashboard'],
+  ['/website', 'Website'],
+  ['/products', 'Products'],
+  ['/inventory', 'Inventory'],
+  ['/orders', 'Orders'],
+] as const;
+
+export default function AppLayout({ children }: { children: ReactNode }) {
+  const { user, loading, logout } = useAuth();
+  const router = useRouter();
+  const path = usePathname();
+
+  useEffect(() => {
+    if (!loading && !user) router.replace('/login');
+  }, [loading, user, router]);
+
+  if (loading || !user) return <main className="auth"><p className="muted">Loading…</p></main>;
+
+  return (
+    <div className="shell">
+      <aside className="side">
+        <div className="brand">{user.tenant.name}</div>
+        {NAV.map(([href, label]) => (
+          <Link key={href} href={href} className={`nav${path.startsWith(href) ? ' active' : ''}`}>
+            {label}
+          </Link>
+        ))}
+        <div className="who">
+          {user.email}
+          <br />
+          <button className="btn ghost small" style={{ marginTop: 8 }} onClick={() => logout().then(() => router.replace('/login'))}>
+            Sign out
+          </button>
+        </div>
+      </aside>
+      <main className="main">{children}</main>
+    </div>
+  );
+}

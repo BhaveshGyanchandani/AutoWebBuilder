@@ -13,7 +13,8 @@
     "typecheck": "turbo run typecheck",
     "db:generate": "pnpm --filter @website-platform/database generate",
     "db:migrate": "pnpm --filter @website-platform/database migrate:dev",
-    "db:seed": "pnpm --filter @website-platform/database seed"
+    "db:seed": "turbo run build --filter=@website-platform/templates && pnpm --filter @website-platform/database seed",
+    "start:all": "node scripts/dev-all.mjs"
   },
   "devDependencies": {
     "turbo": "^2.1.0",

@@ -3,9 +3,24 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "echo \"(website-runtime) no build step yet — Next.js scaffold happens later in docs/BUILD_PLAN.md\"",
-    "dev": "echo \"(website-runtime) no dev server yet\"",
+    "dev": "dotenv -e ../../.env -- next dev -p 3001",
+    "build": "next build",
+    "start": "dotenv -e ../../.env -- next start -p 3001",
     "lint": "echo \"(website-runtime) no lint yet\"",
-    "typecheck": "echo \"(website-runtime) no typecheck yet\""
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@website-platform/template-contract": "workspace:*",
+    "@website-platform/templates": "workspace:*",
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "dotenv-cli": "^7.4.2",
+    "typescript": "^5.6.0"
   }
 }

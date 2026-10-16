@@ -8,3 +8,7 @@ dist
 .DS_Store
 coverage
 /packages/database/generated
+
+# local dev artefacts
+.storage
+.deployments

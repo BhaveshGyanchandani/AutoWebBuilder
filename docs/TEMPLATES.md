@@ -3,6 +3,12 @@
 # Template System
 Templates are the foundation of the product. Start with approximately 5–10 polished templates.
 
+# Where templates live
+`templates/` (see `templates/README.md`): each template is a folder exporting a `TemplateModule` (page schemas + default content + `build()`).
+Shared delivery concerns (CDN, caching, security headers, rate limiting, pagination, SEO, minification, resilience) are in
+`templates/System_design_and_optimization/` and are applied automatically to every template by `buildSite()`.
+The flagship template is `templates/ecommerce-01` (multi-page store with product pages).
+
 # Initial Categories
 E-commerce:
 - ecommerce-01

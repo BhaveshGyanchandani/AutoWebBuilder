@@ -1,0 +1,6 @@
+export * from './types';
+export { buildSite, hasTemplate } from './build-site';
+export { TEMPLATE_DEFINITIONS, getTemplateDefinition } from './registry';
+export * from './System_design_and_optimization';
+// Kept for single-page callers and tests.
+export { renderPageToHtml } from './legacy/render';
