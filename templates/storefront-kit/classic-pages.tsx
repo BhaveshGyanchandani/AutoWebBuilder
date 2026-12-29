@@ -1,6 +1,7 @@
-import { Breadcrumbs, Placeholder, ProductGrid, SectionHead } from '../storefront-kit/components';
-import { phIndex, type Ctx } from '../storefront-kit/context';
-import { Icon } from '../storefront-kit/icons';
+import { Breadcrumbs, ProductGrid, SectionHead } from './components';
+import { phIndex, type Ctx } from './context';
+import { Icon } from './icons';
+import { Scene, type ShopKind } from './scenes';
 import type { PublicCategory, PublicProduct } from '../types';
 
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
@@ -8,9 +9,9 @@ const str = (v: unknown) => (typeof v === 'string' ? v : '');
 /* ------------------------------------------------------------------------------------------------
  * HOME
  * --------------------------------------------------------------------------------------------- */
-export function HomePage({ ctx, featured, categories }: { ctx: Ctx; featured: PublicProduct[]; categories: Array<PublicCategory & { cover?: string }> }) {
+export function HomePage({ ctx, kind, featured, categories }: { ctx: Ctx; kind: ShopKind; featured: PublicProduct[]; categories: Array<PublicCategory & { cover?: string }> }) {
   const heroImg = ctx.media('home', 'hero', 'image');
-  const showcase = featured.slice(0, 3);
+  const story = ctx.text('about', 'story', 'description');
   const benefits = ctx.list('home', 'benefits', 'items');
   const testimonials = ctx.list('home', 'testimonials', 'items');
   const faq = ctx.list('home', 'faq', 'items');
@@ -18,7 +19,7 @@ export function HomePage({ ctx, featured, categories }: { ctx: Ctx; featured: Pu
 
   return (
     <>
-      <section className="hero">
+      <section className="hero hero-xl">
         <div className="wrap hero-grid">
           <div className="hero-copy">
             <p className="pill">{ctx.text('home', 'hero', 'eyebrow')}</p>
@@ -28,29 +29,27 @@ export function HomePage({ ctx, featured, categories }: { ctx: Ctx; featured: Pu
               <a className="btn lg" href={ctx.href(ctx.listing.path)}>{ctx.text('home', 'hero', 'buttonText') || 'Shop now'} <Icon name="arrow" size={18} /></a>
               {ctx.text('home', 'hero', 'secondaryButtonText') && <a className="btn ghost lg" href={ctx.href('/about/')}>{ctx.text('home', 'hero', 'secondaryButtonText')}</a>}
             </div>
-            <ul className="hero-points">
-              {benefits.slice(0, 3).map((b, i) => <li key={i}><Icon name={str(b.icon) || 'check'} size={18} /> {str(b.title)}</li>)}
-            </ul>
           </div>
-          <div className="hero-art" aria-hidden={heroImg ? undefined : 'true'}>
-            <div className="blob b1" /><div className="blob b2" />
-            {heroImg ? (
-              <img className="hero-photo" src={heroImg.url} alt={heroImg.alt} width={720} height={860} data-lcp="" />
-            ) : (
-              <div className="stack">
-                {showcase.map((p, i) => (
-                  <a key={p.id} className={`stack-card s${i}`} href={ctx.productHref(p)} tabIndex={-1}>
-                    <div className="stack-media">{p.images[0] ? <img src={p.images[0].url} alt="" width={320} height={400} {...(i === 0 ? { 'data-lcp': '' } : {})} /> : <Placeholder name={p.name} />}</div>
-                    <span className="stack-name">{p.name}</span>
-                    <span className="stack-price">{ctx.money(p.discountPrice ?? p.price)}</span>
-                  </a>
-                ))}
-                {showcase.length === 0 && <div className="stack-card s0 empty"><Placeholder name={ctx.companyName} /><span className="stack-name">Your products appear here</span></div>}
-              </div>
-            )}
-          </div>
+          {heroImg ? (
+            <img className="hero-photo" src={heroImg.url} alt={heroImg.alt} width={720} height={576} data-lcp="" />
+          ) : (
+            <Scene kind={kind} name="hero" label={`A look inside ${ctx.companyName}`} />
+          )}
         </div>
       </section>
+
+      {benefits.length > 0 && (
+        <section className="trust" aria-label={ctx.text('home', 'benefits', 'title')}>
+          <ul className="wrap">
+            {benefits.map((b, i) => (
+              <li key={i}>
+                <span className="benefit-ic"><Icon name={str(b.icon) || 'star'} size={22} /></span>
+                <span><strong>{str(b.title)}</strong><small>{str(b.description)}</small></span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {categories.length > 0 && (
         <section className="sec">
@@ -88,17 +87,14 @@ export function HomePage({ ctx, featured, categories }: { ctx: Ctx; featured: Pu
         </section>
       )}
 
-      {benefits.length > 0 && (
+      {story && (
         <section className="sec">
-          <div className="wrap">
-            <SectionHead center title={ctx.text('home', 'benefits', 'title')} />
-            <div className="benefit-grid">
-              {benefits.map((b, i) => (
-                <div className="benefit" key={i}>
-                  <span className="benefit-ic"><Icon name={str(b.icon) || 'star'} size={22} /></span>
-                  <h3>{str(b.title)}</h3><p>{str(b.description)}</p>
-                </div>
-              ))}
+          <div className="wrap story-grid">
+            <Scene kind={kind} name="story" label={ctx.text('about', 'story', 'title')} />
+            <div>
+              <h2>{ctx.text('about', 'story', 'title')}</h2>
+              <p className="lead">{story}</p>
+              <a className="link-arrow" href={ctx.href('/about/')}>More about us <Icon name="arrow" size={16} /></a>
             </div>
           </div>
         </section>
@@ -138,7 +134,7 @@ export function HomePage({ ctx, featured, categories }: { ctx: Ctx; featured: Pu
 /* ------------------------------------------------------------------------------------------------
  * ABOUT
  * --------------------------------------------------------------------------------------------- */
-export function AboutPage({ ctx }: { ctx: Ctx }) {
+export function AboutPage({ ctx, kind }: { ctx: Ctx; kind: ShopKind }) {
   const img = ctx.media('about', 'hero', 'image');
   const values = ctx.list('about', 'values', 'items');
   return (
@@ -150,7 +146,7 @@ export function AboutPage({ ctx }: { ctx: Ctx }) {
             <h1>{ctx.text('about', 'hero', 'title')}</h1>
             <p className="lead">{ctx.text('about', 'hero', 'description')}</p>
           </div>
-          {img && <img className="about-img" src={img.url} alt={img.alt} width={720} height={540} data-lcp="" />}
+          {img ? <img className="about-img" src={img.url} alt={img.alt} width={720} height={540} data-lcp="" /> : <Scene kind={kind} name="story" label={ctx.text('about', 'story', 'title')} />}
         </div>
       </section>
       <section className="sec">

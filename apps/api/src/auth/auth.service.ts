@@ -12,6 +12,7 @@ import type { LoginInput, RegisterInput } from '@website-platform/validation';
 import { APP_CONFIG } from '../config/config.module';
 import type { AppConfig } from '../config/env';
 import { AuthRepository, EmailTakenError, type UserWithTenant } from './auth.repository';
+import { GoogleVerifier } from './google-verifier';
 import { PasswordService } from './password.service';
 import { TokenService } from './token.service';
 
@@ -30,6 +31,7 @@ export class AuthService {
     private readonly repo: AuthRepository,
     private readonly passwords: PasswordService,
     private readonly tokens: TokenService,
+    private readonly google: GoogleVerifier,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
@@ -61,6 +63,24 @@ export class AuthService {
     }
     this.assertActive(user);
     void this.repo.deleteExpiredRefreshTokens().catch(() => undefined);
+    return this.startSession(user);
+  }
+
+  /** Sign in (or sign up) with a Google ID token. The Google account id, not the email, is the key. */
+  async googleSignIn(credential: string): Promise<Session> {
+    const identity = await this.google.verify(credential);
+    const account = await this.repo.findAccountByGoogleSub(identity.sub);
+    let user: UserWithTenant | null = null;
+    if (account) {
+      const owner = account.tenant.users.find((u) => u.role === 'TENANT_OWNER');
+      user = owner ? await this.repo.findUserById(owner.id) : null;
+    } else {
+      user = await this.repo.findUserByEmail(identity.email);
+      if (user) await this.repo.linkGoogle(user, identity);
+      else user = await this.repo.createGoogleCustomer(identity);
+    }
+    if (!user) throw new UnauthorizedException('This account can no longer sign in');
+    this.assertActive(user);
     return this.startSession(user);
   }
 

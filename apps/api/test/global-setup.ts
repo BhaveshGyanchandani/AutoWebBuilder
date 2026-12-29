@@ -31,6 +31,9 @@ export default async function globalSetup(): Promise<void> {
   const reset = new PrismaClient({ datasources: { db: { url: testUrl } } });
   try {
     await reset.$executeRawUnsafe('TRUNCATE TABLE "tenants" CASCADE');
+    // Schemas of customers created by earlier runs (test database only; checked above).
+    const stale = await reset.$queryRaw<Array<{ nspname: string }>>`SELECT nspname FROM pg_namespace WHERE nspname ~ '^cust_[a-f0-9]{20}$'`;
+    for (const { nspname } of stale) await reset.$executeRawUnsafe(`DROP SCHEMA "${nspname}" CASCADE`);
   } finally {
     await reset.$disconnect();
   }

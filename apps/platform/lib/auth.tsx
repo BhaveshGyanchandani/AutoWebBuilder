@@ -10,6 +10,7 @@ interface AuthState {
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, businessName: string) => Promise<void>;
   logout: () => Promise<void>;
+  loginWithGoogle: (credential: string) => Promise<void>;
 }
 
 const Ctx = createContext<AuthState | null>(null);
@@ -37,12 +38,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = useCallback(async (email: string, password: string, businessName: string) => {
     setUser((await authRequest('/auth/register', { email, password, businessName })).user);
   }, []);
+  const loginWithGoogle = useCallback(async (credential: string) => {
+    setUser((await authRequest('/auth/google', { credential })).user);
+  }, []);
   const logout = useCallback(async () => {
     await logoutRequest();
     setUser(null);
   }, []);
 
-  const value = useMemo(() => ({ user, loading, login, register, logout }), [user, loading, login, register, logout]);
+  const value = useMemo(() => ({ user, loading, login, register, logout, loginWithGoogle }), [user, loading, login, register, logout, loginWithGoogle]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

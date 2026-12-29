@@ -35,11 +35,11 @@ export class WebsitesService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
-  async create(tenantId: string, input: CreateWebsiteInput): Promise<WebsiteDetailDto> {
+  async create(tenantId: string, input: CreateWebsiteInput, unlimited = false): Promise<WebsiteDetailDto> {
     const template = await this.templates.findActive(input.templateId);
     if (!template) throw new NotFoundException('Template not found');
 
-    if ((await this.repo.count(tenantId)) >= this.config.MAX_WEBSITES_PER_TENANT) {
+    if (!unlimited && (await this.repo.count(tenantId)) >= this.config.MAX_WEBSITES_PER_TENANT) {
       throw new ConflictException(`Website limit reached (${this.config.MAX_WEBSITES_PER_TENANT})`);
     }
 
@@ -58,7 +58,12 @@ export class WebsitesService {
       };
     });
 
+    // Prices are stored without a currency, so a second shop keeps the owner's existing one.
+    const [latest] = await this.repo.findAll(tenantId);
+    const currency = (latest?.configuration as unknown as WebsiteSettings | undefined)?.currency;
+
     const configuration: WebsiteSettings = {
+      ...(currency ? { currency } : {}),
       companyName: input.companyName,
       businessType: input.businessType,
       ...(input.whatTheySell ? { whatTheySell: input.whatTheySell } : {}),
@@ -102,12 +107,12 @@ export class WebsitesService {
     const current = await this.repo.findById(tenantId, id);
     if (!current) throw new NotFoundException('Website not found');
 
-    const { status, theme, ...settings } = input;
+    const { status, theme, resetTheme, ...settings } = input;
     const old = current.configuration as unknown as WebsiteSettings;
     const configuration: WebsiteSettings = {
       ...old,
       ...settings,
-      theme: theme ? { ...old.theme, ...theme } : old.theme,
+      theme: { ...(resetTheme ? {} : old.theme), ...theme },
     };
     const updated = await this.repo.update(tenantId, id, {
       configuration: configuration as unknown as Prisma.InputJsonValue,

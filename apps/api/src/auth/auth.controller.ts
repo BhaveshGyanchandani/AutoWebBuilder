@@ -2,6 +2,7 @@ import { Body, Controller, Get, HttpCode, Inject, Post, Req, Res } from '@nestjs
 import { RATE_LIMIT_PRESETS } from '@website-platform/templates';
 import { Throttle } from '@nestjs/throttler';
 import type { CookieOptions, Request, Response } from 'express';
+import { z } from 'zod';
 import type { AuthResponse, AuthUserDto, AuthenticatedUser } from '@website-platform/types';
 import {
   loginSchema,
@@ -16,6 +17,8 @@ import { APP_CONFIG } from '../config/config.module';
 import type { AppConfig } from '../config/env';
 import { REFRESH_COOKIE, REFRESH_COOKIE_PATH } from './auth.constants';
 import { AuthService, type Session } from './auth.service';
+
+const googleSchema = z.object({ credential: z.string().min(20).max(5000) });
 
 // Credential endpoints get a much tighter per-IP ceiling than the rest of the API.
 // Resolved per request so it follows the (validated) env without DI inside a decorator.
@@ -51,6 +54,24 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<AuthResponse> {
     return this.respond(res, await this.auth.login(body));
+  }
+
+  /** The client ID is public by design; the sign-in button needs it. */
+  @Public()
+  @Get('google/config')
+  googleConfig(): { clientId: string | null } {
+    return { clientId: this.config.GOOGLE_CLIENT_ID ?? null };
+  }
+
+  @Public()
+  @Throttle(AUTH_THROTTLE)
+  @HttpCode(200)
+  @Post('google')
+  async google(
+    @Body(new ZodValidationPipe(googleSchema)) body: { credential: string },
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<AuthResponse> {
+    return this.respond(res, await this.auth.googleSignIn(body.credential));
   }
 
   @Public()

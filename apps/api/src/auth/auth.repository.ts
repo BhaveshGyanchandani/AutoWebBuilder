@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { Prisma, UserRole, type RefreshToken } from '@website-platform/database';
+import { Prisma, UserRole, newCustomerId, type RefreshToken, type User } from '@website-platform/database';
 import { PrismaService } from '../prisma/prisma.service';
 import { slugify } from '../common/slug';
 
@@ -60,6 +60,49 @@ export class AuthRepository {
       }
     }
     throw new Error('Could not allocate a unique tenant slug');
+  }
+
+  findAccountByGoogleSub(googleSub: string): Promise<{ tenant: { users: User[] } } | null> {
+    return this.prisma.customerAccount.findUnique({ where: { googleSub }, include: { tenant: { include: { users: true } } } });
+  }
+
+  /** First Google sign-in: our customer ID, the owner user and the master record, then their own schema. */
+  async createGoogleCustomer(google: { sub: string; email: string; name: string }): Promise<UserWithTenant> {
+    const id = newCustomerId();
+    const user = await this.prisma.user.create({
+      data: {
+        email: google.email,
+        role: UserRole.TENANT_OWNER,
+        tenant: {
+          create: {
+            id,
+            name: google.name.slice(0, 80),
+            slug: `${slugify(google.name).slice(0, 33)}-${id.slice(-6)}`,
+            account: { create: { googleSub: google.sub, email: google.email } },
+          },
+        },
+      },
+      ...userWithTenant,
+    });
+    try {
+      await this.prisma.provisionCustomer(id);
+    } catch (e) {
+      await this.prisma.tenant.delete({ where: { id } }); // leave nothing half-made; the next sign-in retries
+      throw e;
+    }
+    return user;
+  }
+
+  /**
+   * An email/password account signing in with Google for the first time. The password and open
+   * sessions are dropped: someone else may have registered this address before its real owner.
+   */
+  async linkGoogle(user: UserWithTenant, google: { sub: string; email: string }): Promise<void> {
+    await this.prisma.$transaction([
+      this.prisma.customerAccount.create({ data: { customerId: user.tenantId, googleSub: google.sub, email: google.email } }),
+      this.prisma.user.update({ where: { id: user.id }, data: { passwordHash: null } }),
+      this.prisma.refreshToken.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: new Date() } }),
+    ]);
   }
 
   createRefreshToken(data: {

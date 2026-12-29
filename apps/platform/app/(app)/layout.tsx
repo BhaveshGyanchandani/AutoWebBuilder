@@ -6,11 +6,12 @@ import { useEffect, type ReactNode } from 'react';
 import { useAuth } from '../../lib/auth';
 
 const NAV = [
-  ['/dashboard', 'Dashboard'],
-  ['/website', 'Website'],
-  ['/products', 'Products'],
-  ['/inventory', 'Inventory'],
-  ['/orders', 'Orders'],
+  ['/dashboard', 'Home', '🏠'],
+  ['/website', 'My website', '🖥️'],
+  ['/products', 'Products', '🏷️'],
+  ['/inventory', 'Stock', '📦'],
+  ['/orders', 'Orders', '🧾'],
+  ['/customers', 'Customers', '👥'],
 ] as const;
 
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -28,9 +29,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     <div className="shell">
       <aside className="side">
         <div className="brand">{user.tenant.name}</div>
-        {NAV.map(([href, label]) => (
+        {NAV.map(([href, label, icon]) => (
           <Link key={href} href={href} className={`nav${path.startsWith(href) ? ' active' : ''}`}>
-            {label}
+            <span aria-hidden="true">{icon}</span> {label}
           </Link>
         ))}
         <div className="who">

@@ -3,6 +3,7 @@ import { bakeryDefinition } from '../bakery-kit/definition';
 import { Cta, HeroButtons, Highlights, Story, Testimonials } from '../bakery-kit/pages';
 import type { LayoutProps, StoreData } from '../storefront-kit/build';
 import { CartButton, CartDrawer, ProductGrid, SearchForm, SectionHead, Social, safeLogo } from '../storefront-kit/components';
+import { Scene } from '../storefront-kit/scenes';
 import type { Ctx } from '../storefront-kit/context';
 import { Icon } from '../storefront-kit/icons';
 
@@ -86,6 +87,7 @@ function home(ctx: Ctx, { products, featured, categories }: StoreData) {
           <h1>{ctx.text('home', 'hero', 'title')}</h1>
           <p className="lead">{ctx.text('home', 'hero', 'description')}</p>
           <HeroButtons ctx={ctx} />
+          {!img && <div className="hero-scene"><Scene kind="bakery" name="hero" label={`The counter at ${ctx.companyName}`} /></div>}
         </div>
       </section>
       <Highlights ctx={ctx} />
@@ -133,7 +135,8 @@ export const bakery03 = bakeryTemplate({
 .btn,.btn:hover{color:#17110a}.btn.ghost{color:var(--ink)}.btn.light{background:var(--ink);border-color:var(--ink);color:#17110a}
 .announce{background:var(--surface);color:var(--primary);border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.18em;font-size:.72rem}
 .brand,.site-header .nav a{text-transform:uppercase;letter-spacing:.12em}@media(min-width:900px){.brand{white-space:nowrap;font-size:1.05rem}}.site-header .nav a{font-size:.8rem}
-.hero{text-align:center;padding:120px 0;background:radial-gradient(700px 380px at 50% 110%,rgba(217,120,45,.28),transparent)}
+.hero-scene{max-width:760px;margin:36px auto 0}
+.hero{text-align:center;padding:96px 0;background:radial-gradient(700px 380px at 50% 110%,rgba(217,120,45,.28),transparent)}
 .hero h1{font-size:clamp(3rem,9vw,6.5rem);font-weight:400}.hero .lead{margin-inline:auto}.hero .cta-row{justify-content:center}
 .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.28}.hero .wrap{position:relative}
 .menu-board{display:grid;gap:44px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));border-top:1px solid var(--line);padding-top:34px}

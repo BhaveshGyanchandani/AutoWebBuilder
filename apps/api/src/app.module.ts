@@ -26,6 +26,7 @@ import { StorageModule } from './storage/storage.module';
 import { UploadsModule } from './uploads/uploads.module';
 import { LOG_REDACT } from './common/logging';
 import { HealthModule } from './health/health.module';
+import { OnboardingModule } from './onboarding/onboarding.module';
 import { PrismaModule } from './prisma/prisma.module';
 
 const SAFE_REQUEST_ID = /^[\w-]{8,64}$/;
@@ -74,6 +75,7 @@ const SAFE_REQUEST_ID = /^[\w-]{8,64}$/;
     SitesModule,
     DeploymentsModule,
     DashboardModule,
+    OnboardingModule,
   ],
   providers: [
     // Order matters: throttle first (cheap), authenticate, check tenant ownership, then authorize by role.

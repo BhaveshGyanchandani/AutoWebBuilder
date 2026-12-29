@@ -2,15 +2,23 @@ import type { TemplateDefinition } from '@website-platform/template-contract';
 import { bakery01Definition } from './bakery-01';
 import { bakery02Definition } from './bakery-02';
 import { bakery03Definition } from './bakery-03';
+import { instrument01Definition } from './instrument-01';
+import { instrument02Definition } from './instrument-02';
 import { ecommerce01Definition } from './ecommerce-01/definition';
+import { ecommerce02Definition } from './ecommerce-02';
+import { ecommerce03Definition } from './ecommerce-03';
 import { LEGACY_TEMPLATE_DEFINITIONS } from './legacy/definitions';
 
 /** Every template available to customers. Seeded into the `templates` / `page_schemas` tables. */
 export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
   ecommerce01Definition,
+  ecommerce02Definition,
+  ecommerce03Definition,
   bakery01Definition,
   bakery02Definition,
   bakery03Definition,
+  instrument01Definition,
+  instrument02Definition,
   ...LEGACY_TEMPLATE_DEFINITIONS,
 ];
 

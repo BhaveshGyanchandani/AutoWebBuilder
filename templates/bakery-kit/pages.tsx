@@ -2,6 +2,7 @@ import { Breadcrumbs, Placeholder, SectionHead } from '../storefront-kit/compone
 import type { Ctx } from '../storefront-kit/context';
 import { Icon } from '../storefront-kit/icons';
 import type { StoreData } from '../storefront-kit/build';
+import { Scene } from '../storefront-kit/scenes';
 
 export const str = (v: unknown) => (typeof v === 'string' ? v : '');
 const safeUrl = (v: unknown) => (typeof v === 'string' && /^(https?:\/\/|\/(?!\/))/i.test(v) ? v : null);
@@ -36,7 +37,7 @@ export function Story({ ctx }: { ctx: Ctx }) {
   return (
     <section className="sec story">
       <div className="wrap story-grid">
-        <div className="story-art">{img ? <img src={img.url} alt={img.alt || title} width={720} height={560} /> : <Placeholder name={`${ctx.companyName} story`} />}</div>
+        <div className="story-art">{img ? <img src={img.url} alt={img.alt || title} width={720} height={560} /> : <Scene kind="bakery" name="story" label={title} />}</div>
         <div>
           <h2>{title}</h2>
           <p className="lead">{ctx.text('home', 'story', 'description')}</p>
@@ -90,13 +91,16 @@ export function HeroButtons({ ctx }: { ctx: Ctx }) {
   );
 }
 
-function PageHead({ ctx, page, crumb }: { ctx: Ctx; page: string; crumb: string }) {
+function PageHead({ ctx, page, crumb, art }: { ctx: Ctx; page: string; crumb: string; art?: boolean }) {
   return (
     <section className="page-head">
-      <div className="wrap">
-        <Breadcrumbs ctx={ctx} trail={[{ name: crumb }]} />
-        <h1>{ctx.text(page, 'header', 'title')}</h1>
-        <p className="lead">{ctx.text(page, 'header', 'description')}</p>
+      <div className={art ? 'wrap split-hero art' : 'wrap'}>
+        <div>
+          <Breadcrumbs ctx={ctx} trail={[{ name: crumb }]} />
+          <h1>{ctx.text(page, 'header', 'title')}</h1>
+          <p className="lead">{ctx.text(page, 'header', 'description')}</p>
+        </div>
+        {art && <Scene kind="bakery" name="story" label={crumb} />}
       </div>
     </section>
   );
@@ -109,7 +113,7 @@ export function ServicePage({ ctx }: { ctx: Ctx }) {
   const faq = ctx.list('service', 'faq', 'items');
   return (
     <>
-      <PageHead ctx={ctx} page="service" crumb="Service" />
+      <PageHead ctx={ctx} page="service" crumb="Service" art />
       {services.length > 0 && (
         <section className="sec tight">
           <div className="wrap">

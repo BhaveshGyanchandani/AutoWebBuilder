@@ -104,6 +104,8 @@ model Tenant {
   deployments Deployment[]
   domains     Domain[]
   pageContent PageContent[]
+  account     CustomerAccount?
+  directory   SiteDirectory[]
 
   @@map("tenants")
 }
@@ -112,7 +114,7 @@ model User {
   id           String     @id @default(cuid())
   tenantId     String
   email        String   @unique // globally unique: login resolves the tenant from the email (DECISIONS 017)
-  passwordHash String
+  passwordHash String? // null for accounts that only sign in with Google
   role         UserRole
   status       String     @default("ACTIVE")
   createdAt    DateTime   @default(now())
@@ -467,4 +469,45 @@ model RefreshToken {
   @@index([userId])
   @@index([familyId])
   @@map("refresh_tokens")
+}
+
+// ---------- Master directory (lives only in the master/public schema; docs/DECISIONS.md) ----------
+
+/// Which customer is which: our customer ID, their Google identity, and the branch + template they chose.
+model CustomerAccount {
+  customerId String   @id // same value as the tenant id, and the name of the customer's own schema
+  googleSub  String   @unique
+  email      String   @unique
+  vertical   String?
+  templateId String?
+  websiteId  String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@map("customer_accounts")
+}
+
+/// Public visitors only know a website id or subdomain; this says whose schema to open.
+model SiteDirectory {
+  websiteId String  @id
+  tenantId  String
+  subdomain String? @unique
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("site_directory")
+}
+
+model Enquiry {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  vertical  String?
+  message   String
+  createdAt DateTime @default(now())
+
+  @@map("enquiries")
 }

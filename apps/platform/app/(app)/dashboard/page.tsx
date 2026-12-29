@@ -20,40 +20,50 @@ export default function Dashboard() {
   if (loading) return <p className="muted">Loading…</p>;
   if (error || !data) return <p className="err">{error}</p>;
 
+  const live = data.deployment?.liveUrl ?? null;
+  const pending = data.orders.byStatus.PENDING ?? 0;
+  const steps: Array<[boolean, string, string, string]> = [
+    [!!data.website, 'Create your website', '/website', 'Pick a design and name your shop.'],
+    [data.products.active > 0, 'Add products', '/products', 'Add photos too: they sell far better than drawings.'],
+    [!!live, 'Publish your site', '/website', 'Then share the link with customers.'],
+    [data.orders.total > 0, 'Get your first order', '/orders', 'Orders from your site land here.'],
+  ];
+  const done = steps.filter(([ok]) => ok).length;
+
   return (
     <>
-      <h1>Dashboard</h1>
-      <p className="sub">Live numbers for your business.</p>
+      <section className="banner">
+        <div>
+          <p className="banner-eyebrow">{live ? 'Your shop is live' : data.website ? 'Your shop is not published yet' : 'Welcome'}</p>
+          <h1>{data.website?.name ?? 'Let’s build your shop'}</h1>
+          {live && <p><a href={live} target="_blank" rel="noreferrer">{live}</a></p>}
+          {data.deployment?.errorMessage && <p>Last publish failed: {data.deployment.errorMessage}</p>}
+        </div>
+        <div className="row">
+          {live && <a className="btn light" href={live} target="_blank" rel="noreferrer">View shop</a>}
+          <Link className="btn light" href="/website">{data.website ? 'Edit website' : 'Create website'}</Link>
+        </div>
+      </section>
 
       <div className="cards">
-        <div className="stat"><div className="n">{money(data.revenue.total, data.revenue.currency)}</div><div className="l">Revenue (confirmed orders)</div></div>
-        <div className="stat"><div className="n">{data.orders.total}</div><div className="l">Orders · {data.orders.byStatus.PENDING ?? 0} pending</div></div>
-        <div className="stat"><div className="n">{data.products.total}</div><div className="l">Products · {data.products.active} active</div></div>
-        <div className="stat"><div className="n">{data.lowStock}</div><div className="l">Low-stock products</div></div>
+        <Link className="stat" href="/orders"><div className="n">{money(data.revenue.total, data.revenue.currency)}</div><div className="l">Sales from confirmed orders</div></Link>
+        <Link className="stat" href="/orders"><div className="n">{pending}</div><div className="l">Orders waiting for you · {data.orders.total} in total</div></Link>
+        <Link className="stat" href="/products"><div className="n">{data.products.active}</div><div className="l">Products on sale · {data.products.total} in total</div></Link>
+        <Link className="stat" href="/inventory"><div className="n">{data.lowStock}</div><div className="l">Running low on stock</div></Link>
       </div>
 
-      <div className="grid2">
+      <div className="grid2 gap">
         <section className="card">
-          <h2>Website</h2>
-          {data.website ? (
-            <>
-              <p><strong>{data.website.name}</strong> <span className={`badge ${tone(data.website.status)}`}>{data.website.status}</span></p>
-              <p className="muted">Template {data.website.templateId}</p>
-              {data.deployment && (
-                <p>
-                  Last deployment: <span className={`badge ${tone(data.deployment.status)}`}>{data.deployment.status}</span>
-                  {data.deployment.errorMessage && <span className="err"> {data.deployment.errorMessage}</span>}
-                </p>
-              )}
-              {data.deployment?.liveUrl && <p><a href={data.deployment.liveUrl} target="_blank" rel="noreferrer">{data.deployment.liveUrl}</a></p>}
-              <Link className="btn" href="/website">Manage website</Link>
-            </>
-          ) : (
-            <>
-              <p className="muted">You have not created a website yet.</p>
-              <Link className="btn" href="/website">Create your website</Link>
-            </>
-          )}
+          <h2>{done === steps.length ? 'You are all set' : `Finish setting up · ${done} of ${steps.length}`}</h2>
+          <progress value={done} max={steps.length} aria-label="Setup progress" />
+          <ul className="checklist">
+            {steps.map(([ok, title, href, hint]) => (
+              <li key={title} className={ok ? 'done' : ''}>
+                <span aria-hidden="true">{ok ? '✓' : ''}</span>
+                <div><Link href={href}>{title}</Link><small>{hint}</small></div>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="card">

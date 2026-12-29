@@ -30,7 +30,7 @@ describe('ecommerce-01 registry', () => {
     const def = getTemplateDefinition('ecommerce-01')!;
     expect(def.pages.map((p) => p.pageType)).toEqual(['home', 'shop', 'about', 'contact', 'global']);
     expect(def.metadata.version).toBe('2.0.0');
-    expect(TEMPLATE_DEFINITIONS.map((t) => t.metadata.id)).toEqual(['ecommerce-01', 'bakery-01', 'bakery-02', 'bakery-03', 'ecommerce-02', 'ecommerce-03', 'business-01', 'restaurant-01', 'portfolio-01']);
+    expect(TEMPLATE_DEFINITIONS.map((t) => t.metadata.id)).toEqual(['ecommerce-01', 'ecommerce-02', 'ecommerce-03', 'bakery-01', 'bakery-02', 'bakery-03', 'instrument-01', 'instrument-02', 'business-01', 'restaurant-01', 'portfolio-01']);
   });
 
   it('every page schema and default value is consistent', () => {
@@ -219,7 +219,10 @@ describe('ecommerce-01 accessibility + performance basics', () => {
 
   it('only the hero is prioritised; other images lazy-load', () => {
     const imgs = [{ url: 'https://i.example.com/1.jpg', alt: 'one' }];
-    const o = prod(site([product(1, { images: imgs, image: imgs[0] }), product(2, { images: imgs, image: imgs[0] }), product(3, { images: imgs, image: imgs[0] })]));
+    const products = [product(1, { images: imgs, image: imgs[0] }), product(2, { images: imgs, image: imgs[0] }), product(3, { images: imgs, image: imgs[0] })];
+    // With the owner's hero photo that photo is the priority image; the built-in illustration needs none.
+    const o = prod(site(products, { home: { hero: { image: imgs[0] } } }));
+    expect(prod(site(products))['index.html']!.content).not.toContain('fetchpriority="high"');
     const home = o['index.html']!.content;
     expect((home.match(/fetchpriority="high"/g) ?? []).length).toBe(1);
     expect(home).toContain('loading="lazy"');

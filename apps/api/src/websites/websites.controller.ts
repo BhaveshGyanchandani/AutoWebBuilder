@@ -22,7 +22,8 @@ export class WebsitesController {
     @CurrentUser() user: AuthenticatedUser,
     @Body(new ZodValidationPipe(createWebsiteSchema)) body: CreateWebsiteInput,
   ): Promise<WebsiteDetailDto> {
-    return this.websites.create(user.tenantId, body);
+    // The admin keeps one shop per design, so the per-account cap does not apply to it.
+    return this.websites.create(user.tenantId, body, user.role === 'PLATFORM_ADMIN');
   }
 
   @Get()

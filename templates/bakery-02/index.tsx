@@ -2,7 +2,8 @@ import { BAKERY_NAV, bakeryTemplate } from '../bakery-kit';
 import { bakeryDefinition } from '../bakery-kit/definition';
 import { Cta, HeroButtons, Highlights, Story, Testimonials } from '../bakery-kit/pages';
 import type { LayoutProps, StoreData } from '../storefront-kit/build';
-import { CartButton, CartDrawer, Placeholder, ProductGrid, SearchForm, SectionHead, Social, safeLogo } from '../storefront-kit/components';
+import { CartButton, CartDrawer, ProductGrid, SearchForm, SectionHead, Social, safeLogo } from '../storefront-kit/components';
+import { Scene } from '../storefront-kit/scenes';
 import { phIndex, type Ctx } from '../storefront-kit/context';
 import { Icon } from '../storefront-kit/icons';
 
@@ -63,7 +64,7 @@ function home(ctx: Ctx, { featured, categories }: StoreData) {
   const img = ctx.media('home', 'hero', 'image');
   return (
     <>
-      <section className="hero">
+      <section className="hero hero-xl">
         <div className="wrap center">
           <p className="pill">{ctx.text('home', 'hero', 'eyebrow')}</p>
           <h1>{ctx.text('home', 'hero', 'title')}</h1>
@@ -72,7 +73,7 @@ function home(ctx: Ctx, { featured, categories }: StoreData) {
           {img ? (
             <img className="hero-banner" src={img.url} alt={img.alt} width={1200} height={520} data-lcp="" />
           ) : (
-            <div className="treats" aria-hidden="true">{['Muffin', 'Doughnut', 'Cake', 'Cookie', 'Pretzel'].map((n) => <Placeholder key={n} name={n} />)}</div>
+            <div className="hero-scene"><Scene kind="bakery" name="hero" label={`Cakes and bakes at ${ctx.companyName}`} /></div>
           )}
         </div>
       </section>
@@ -120,8 +121,7 @@ export const bakery02 = bakeryTemplate({
 .site-header .nav a{border:0;border-radius:99px;padding:7px 18px}.site-header .nav a:hover{background:var(--alt)}.site-header .nav a[aria-current]{background:var(--primary);color:#fff}
 @media(max-width:900px){.top-row .search{display:none}.top-row{grid-template-columns:auto 1fr auto}.top-row .brand{justify-self:center}.site-header .nav{position:static;padding:0 16px 12px}.site-header .nav.open{flex-direction:column;align-items:stretch}.site-header .nav a{text-align:center}}
 .hero h1{max-width:16ch;margin-inline:auto}.hero .lead{margin-inline:auto}.hero .cta-row{justify-content:center}
-.treats{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin-top:20px}
-.treats .ph{width:clamp(60px,16vw,180px);aspect-ratio:1;border-radius:50%;box-shadow:var(--shadow)}.treats .ph:nth-child(3){width:clamp(84px,21vw,240px)}.treats .ph:nth-child(even){margin-bottom:34px}
+.hero-scene{max-width:820px;margin:8px auto 0}
 .hero-banner{width:100%;aspect-ratio:12/5;object-fit:cover;border-radius:var(--radius)}
 .bubbles{display:flex;flex-wrap:wrap;justify-content:center;gap:30px}.bubbles a{display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none}
 .bubble{display:block;width:140px;height:140px;border-radius:50%;overflow:hidden;box-shadow:var(--shadow);transition:transform .25s var(--ease)}.bubble img{width:100%;height:100%;object-fit:cover}.bubbles a:hover .bubble{transform:translateY(-6px) rotate(-3deg)}

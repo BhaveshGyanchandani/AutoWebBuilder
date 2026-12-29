@@ -16,7 +16,9 @@ export class RolesGuard implements CanActivate {
     if (!required?.length) return true;
 
     const user = context.switchToHttp().getRequest<{ user?: AuthenticatedUser }>().user;
-    if (!user || !required.includes(user.role)) {
+    // The platform admin can also run shops in its own tenant; tenant scoping still applies.
+    const allowed = user?.role === 'PLATFORM_ADMIN' ? required.some((r) => r === 'PLATFORM_ADMIN' || r === 'TENANT_OWNER') : !!user && required.includes(user.role);
+    if (!allowed) {
       throw new ForbiddenException('Insufficient permissions');
     }
     return true;

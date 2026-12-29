@@ -5,37 +5,6 @@ const hero = { title: 'string', description: 'string', buttonText: 'string', ima
 const listSection = { title: 'string', items: 'array' } as const;
 const contact = { title: 'string', description: 'string', buttonText: 'string' } as const;
 
-const ecommerceHome: PageDefinition = {
-  pageType: 'home',
-  name: 'Home',
-  schema: {
-    page: 'home',
-    sections: {
-      hero: { ...hero },
-      features: { ...listSection },
-      featuredProducts: { title: 'string', description: 'string' },
-      testimonials: { ...listSection },
-    },
-  },
-  defaultContent: {
-    hero: {
-      title: 'Quality products, delivered to your door',
-      description: 'Browse our collection and find something you will love.',
-      buttonText: 'Shop now',
-    },
-    features: {
-      title: 'Why shop with us',
-      items: [
-        { title: 'Fast delivery', description: 'Quick and reliable shipping.' },
-        { title: 'Easy returns', description: 'Changed your mind? No problem.' },
-        { title: 'Secure checkout', description: 'Your payment details stay protected.' },
-      ],
-    },
-    featuredProducts: { title: 'Featured products', description: 'Our most popular picks.' },
-    testimonials: { title: 'What customers say', items: [] },
-  },
-};
-
 const businessHome: PageDefinition = {
   pageType: 'home',
   name: 'Home',
@@ -117,18 +86,8 @@ const portfolioHome: PageDefinition = {
   },
 };
 
-const ecommerceFeatures = ['products', 'categories', 'cart', 'search'];
-
 /** Simple single-page templates. They run through the same system-design pipeline as every other template. */
 export const LEGACY_TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
-  {
-    metadata: { id: 'ecommerce-02', name: 'Everyday Market', category: 'ecommerce', version: '1.0.0', description: 'Bright, dense catalogue layout for larger inventories.', features: ecommerceFeatures },
-    pages: [ecommerceHome],
-  },
-  {
-    metadata: { id: 'ecommerce-03', name: 'Minimal Shop', category: 'ecommerce', version: '1.0.0', description: 'Clean, minimal store for small curated collections.', features: ecommerceFeatures },
-    pages: [ecommerceHome],
-  },
   {
     metadata: { id: 'business-01', name: 'Corporate Clean', category: 'business', version: '1.0.0', description: 'Credible, professional site for service businesses and agencies.', features: ['services', 'contact'] },
     pages: [businessHome],

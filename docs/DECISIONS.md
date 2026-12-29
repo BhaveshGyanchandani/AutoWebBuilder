@@ -123,3 +123,18 @@ The pipeline moves inline CSS/JS into content-hashed files, computes a CSP from 
 ## Decision 029 — ecommerce-01 Is Versioned 2.0.0 and Multi-Page
 `ecommerce-01` is now a five-page editable template (home, shop, about, contact, global) plus generated product/category/cart/checkout pages. Page schemas are versioned (`2.0.0`); websites created earlier keep their original `1.0.0` page rows, and the template fills any missing section from defaults so old sites still render completely. `ecommerce-02/03` and the other templates remain single-page and run through the same pipeline.
 
+
+## Platform tree, Google sign-in and one schema per customer (2026-12-29)
+
+- **Tree:** parent site (`apps/platform` `/`, with Enquire and Create your site) -> branch -> template leaf.
+  Branches and leaves are listed in `templates/verticals.ts`.
+- **Master database** (`public` schema): tenants, users, refresh tokens, templates, `customer_accounts`
+  (customer ID, Google ID, Gmail, branch, template, website), `site_directory` (website/subdomain -> owner), `enquiries`.
+- **Customer data:** a Google sign-up gets customer ID `cust_<20 hex>`, used as tenant id AND Postgres schema name.
+  `PrismaService.forTenant()` opens that schema. Email/password accounts created before or without Google stay in `public`.
+- Each schema holds copies of the template rows (same ids) because pages reference them. Pending migrations are applied
+  to customer schemas when the API starts.
+- **Trade-off:** isolation and per-customer export/delete are easy; migrations and connections grow with customer count.
+  Revisit around a few hundred active customers.
+- **Google sign-in** needs `GOOGLE_CLIENT_ID`. The Google account id is the key. Linking to an existing password
+  account removes its password.

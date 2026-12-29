@@ -25,7 +25,12 @@
     "bakery-01",
     "bakery-02",
     "bakery-03",
-    "ecommerce-01"
+    "verticals.ts",
+    "instrument-01",
+    "instrument-02",
+    "ecommerce-01",
+    "ecommerce-02",
+    "ecommerce-03"
   ],
   "exclude": [
     "node_modules",

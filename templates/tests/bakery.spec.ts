@@ -1,5 +1,5 @@
 import vm from 'node:vm';
-import { buildSite, getTemplateDefinition } from '../index';
+import { TEMPLATE_DEFINITIONS, VERTICALS, buildSite, getTemplateDefinition } from '../index';
 import type { PublicProduct, SiteData, SiteFile } from '../types';
 
 const cat = { id: 'c1', name: 'Breads', slug: 'breads' };
@@ -63,5 +63,20 @@ describe.each(['bakery-01', 'bakery-02', 'bakery-03'])('%s', (id) => {
     const empty = build(site(id, {}, []));
     expect(empty['index.html']).toBeDefined();
     expect(empty['product/index.html']!.content).toContain('No products here yet');
+  });
+});
+
+describe('branches and leaves', () => {
+  it('every leaf in the tree is a real template, and appears once', () => {
+    const leaves = VERTICALS.flatMap((v) => [...v.templates]);
+    expect(new Set(leaves).size).toBe(leaves.length);
+    for (const id of leaves) expect(TEMPLATE_DEFINITIONS.map((d) => d.metadata.id)).toContain(id);
+  });
+
+  it.each(['instrument-01', 'instrument-02'])('%s builds a working store with its own wording', (id) => {
+    const out = build(site(id));
+    for (const p of ['index.html', 'shop/index.html', 'about/index.html', 'contact/index.html', 'product/loaf-3/index.html', 'checkout/index.html']) expect(out[p]).toBeDefined();
+    expect(out['index.html']!.content).toContain('Crumb &amp; Co');
+    expect(out['index.html']!.content).not.toContain('Atelier');
   });
 });

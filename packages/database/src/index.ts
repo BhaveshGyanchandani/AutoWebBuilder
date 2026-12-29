@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 
 export * from '@prisma/client';
+export * from './customer-schema';
 export { scopedToTenant, scopeArgs, TENANT_MODELS } from './tenant-scope';
 
 /**

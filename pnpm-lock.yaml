@@ -218,6 +218,9 @@ importers:
       '@website-platform/templates':
         specifier: workspace:*
         version: link:../../templates
+      prisma:
+        specifier: ^6.1.0
+        version: 6.19.3(typescript@5.9.3)
     devDependencies:
       '@types/node':
         specifier: ^22.10.0
@@ -225,9 +228,6 @@ importers:
       dotenv-cli:
         specifier: ^7.4.2
         version: 7.4.4
-      prisma:
-        specifier: ^6.1.0
-        version: 6.19.3(typescript@5.9.3)
       tsx:
         specifier: ^4.19.0
         version: 4.23.15

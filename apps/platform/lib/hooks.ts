@@ -44,3 +44,9 @@ export const money = (amount: string | number, currency = 'USD') => {
     return `${currency} ${amount}`;
   }
 };
+
+/** The currency of the owner's newest website; prices are stored without one. */
+export function useCurrency(): string {
+  const { data } = useApi<Array<{ configuration: { currency?: string } }>>('/websites');
+  return data?.[0]?.configuration.currency ?? 'USD';
+}

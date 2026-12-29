@@ -2,6 +2,7 @@ import type { ReactElement, ReactNode } from 'react';
 import type { TemplateDefinition } from '@website-platform/template-contract';
 import { storeModule, type LayoutProps, type StoreData } from '../storefront-kit/build';
 import type { Ctx } from '../storefront-kit/context';
+import { sceneCss } from '../storefront-kit/scenes';
 import { buildCss, resolveTheme, type Theme } from '../storefront-kit/theme';
 import type { TemplateModule } from '../types';
 import { GalleryPage, ServicePage } from './pages';
@@ -35,7 +36,7 @@ export function bakeryTemplate(look: BakeryLook): TemplateModule {
     featuredCount: look.featuredCount,
     style: (custom) => {
       const theme = resolveTheme(custom, look.theme);
-      return { css: [buildCss(theme), artCss(look.art.gradients, look.art.stroke), bakeryBaseCss, look.css].join('\n'), themeColor: theme.primary };
+      return { css: [buildCss(theme), artCss(look.art.gradients, look.art.stroke), bakeryBaseCss, sceneCss, look.css].join('\n'), themeColor: theme.primary };
     },
     layout: look.layout,
     home: look.home,

@@ -15,12 +15,14 @@ export class StorefrontService {
   constructor(private readonly prisma: PrismaService) {}
 
   async checkout(websiteId: string, input: CheckoutInput): Promise<{ orderId: string; status: string; total: string; currency: string }> {
-    // Not tenant-scoped on purpose: this is how the tenant is discovered.
-    const website = await this.prisma.website.findUnique({ where: { id: websiteId } });
-    if (!website || website.status !== 'PUBLISHED') throw new NotFoundException('Store not found');
-    const tenantId = website.tenantId;
-    const currency = (website.configuration as unknown as WebsiteSettings).currency ?? 'USD';
+    // The master directory is how the owner is discovered; everything after reads only their data.
+    const entry = await this.prisma.siteDirectory.findUnique({ where: { websiteId } });
+    if (!entry) throw new NotFoundException('Store not found');
+    const tenantId = entry.tenantId;
     const db = this.prisma.forTenant(tenantId);
+    const website = await db.website.findUnique({ where: { id: websiteId } });
+    if (!website || website.status !== 'PUBLISHED') throw new NotFoundException('Store not found');
+    const currency = (website.configuration as unknown as WebsiteSettings).currency ?? 'USD';
 
     // Merge duplicate lines for the same product.
     const wanted = new Map<string, number>();

@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../../lib/api';
 import { errorText, useApi } from '../../../lib/hooks';
-import { ContentEditor } from '../../../components/ContentEditor';
+import { ContentEditor, type PageRef } from '../../../components/ContentEditor';
 import { DeployPanel } from '../../../components/DeployPanel';
 import { SettingsPanel } from '../../../components/SettingsPanel';
 import { Wizard } from '../../../components/Wizard';
@@ -15,15 +15,16 @@ export interface WebsiteDetail {
   slug: string;
   status: string;
   configuration: { companyName: string; businessType: string; whatTheySell?: string; businessGoal?: string; logo?: string | null; currency?: string; theme: { primaryColor?: string; accentColor?: string } };
-  pages: Array<{ id: string; slug: string; name: string }>;
 }
 
-const TABS = ['Preview', 'Content', 'Settings', 'Deploy'] as const;
+const TABS = [['edit', 'Edit content'], ['preview', 'Preview'], ['design', 'Design & details'], ['publish', 'Publish']] as const;
+type Tab = (typeof TABS)[number][0];
 
 export default function WebsitePage() {
   const list = useApi<WebsiteDetail[]>('/websites');
+  const templates = useApi<Array<{ id: string; name: string }>>('/templates');
   const [selected, setSelected] = useState<string | null>(null);
-  const [tab, setTab] = useState<(typeof TABS)[number]>('Preview');
+  const [tab, setTab] = useState<Tab>('edit');
   const [creating, setCreating] = useState(false);
 
   if (list.loading) return <p className="muted">Loading…</p>;
@@ -36,7 +37,7 @@ export default function WebsitePage() {
         onDone={async (id) => {
           setCreating(false);
           setSelected(id);
-          setTab('Preview');
+          setTab('edit');
           await list.reload();
         }}
         onCancel={sites.length ? () => setCreating(false) : undefined}
@@ -45,12 +46,16 @@ export default function WebsitePage() {
   }
 
   const site = sites.find((s) => s.id === selected) ?? sites[0]!;
+  const design = templates.data?.find((t) => t.id === site.templateId)?.name;
   return (
     <>
       <div className="row spread">
         <div>
           <h1>{site.name}</h1>
-          <p className="sub">Template {site.templateId} · {site.status}</p>
+          <p className="sub">
+            {design ? `${design} design · ` : ''}
+            <span className={`badge ${site.status === 'PUBLISHED' ? 'ok' : 'warn'}`}>{site.status === 'PUBLISHED' ? 'Published' : 'Not published yet'}</span>
+          </p>
         </div>
         <div className="row">
           {sites.length > 1 && (
@@ -63,25 +68,51 @@ export default function WebsitePage() {
       </div>
 
       <div className="tabs" role="tablist">
-        {TABS.map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} className={`tab${tab === t ? ' active' : ''}`} onClick={() => setTab(t)}>{t}</button>
+        {TABS.map(([key, text]) => (
+          <button key={key} role="tab" aria-selected={tab === key} className={`tab${tab === key ? ' active' : ''}`} onClick={() => setTab(key)}>{text}</button>
         ))}
       </div>
 
-      {tab === 'Preview' && <PreviewPanel key={site.id} websiteId={site.id} />}
-      {tab === 'Content' && <ContentEditor key={site.id} site={site} />}
-      {tab === 'Settings' && <SettingsPanel key={site.id} site={site} onSaved={() => list.reload()} />}
-      {tab === 'Deploy' && <DeployPanel key={site.id} site={site} onChanged={() => list.reload()} />}
+      {tab === 'edit' && <Studio key={site.id} websiteId={site.id} />}
+      {tab === 'preview' && <PreviewPanel key={site.id} websiteId={site.id} />}
+      {tab === 'design' && <SettingsPanel key={site.id} site={site} onSaved={() => list.reload()} />}
+      {tab === 'publish' && <DeployPanel key={site.id} site={site} onChanged={() => list.reload()} />}
     </>
   );
 }
 
-function PreviewPanel({ websiteId }: { websiteId: string }) {
+/** Editor on the left, live preview on the right (stacked on small screens). */
+function Studio({ websiteId }: { websiteId: string }) {
+  const detail = useApi<{ pages: PageRef[] }>(`/websites/${websiteId}`);
+  const [version, setVersion] = useState(0);
+  if (detail.error) return <p className="err">{detail.error}</p>;
+  if (!detail.data) return <p className="muted">Loading…</p>;
+  return (
+    <div className="studio">
+      <div><ContentEditor websiteId={websiteId} pages={detail.data.pages} onSaved={() => setVersion((v) => v + 1)} /></div>
+      <div className="studio-preview"><PreviewPanel websiteId={websiteId} version={version} /></div>
+    </div>
+  );
+}
+
+const DEVICES = [['Desktop', 1280], ['Tablet', 768], ['Phone', 390]] as const;
+
+function PreviewPanel({ websiteId, version = 0 }: { websiteId: string; version?: number }) {
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [width, setWidth] = useState<number>(1280);
+  const [box, setBox] = useState(0);
+  // The iframe is rendered at the device's real width and scaled to fit, so "Desktop" looks like a desktop.
+  const measure = useCallback((el: HTMLDivElement | null) => {
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => setBox(entry!.contentRect.width));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const scale = box ? Math.min(1, box / width) : 1;
 
-  async function open() {
+  const open = useCallback(async () => {
     setBusy(true);
     setError('');
     try {
@@ -91,27 +122,34 @@ function PreviewPanel({ websiteId }: { websiteId: string }) {
     } finally {
       setBusy(false);
     }
-  }
-
-  // Load the preview as soon as the tab opens (no extra click).
-  useEffect(() => {
-    void open();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [websiteId]);
 
+  // Load as soon as the tab opens, and again after each save.
+  useEffect(() => {
+    void open();
+  }, [open, version]);
+
   return (
-    <section className="card">
+    <section className="card preview-card">
       <div className="row spread">
-        <h2>Preview</h2>
+        <div className="chips" aria-label="Preview size">
+          {DEVICES.map(([name, w]) => (
+            <button key={name} type="button" className={`chip${width === w ? ' active' : ''}`} aria-pressed={width === w} onClick={() => setWidth(w)}>{name}</button>
+          ))}
+        </div>
         <div className="row">
-          {url && <a className="btn ghost" href={url} target="_blank" rel="noreferrer">Open in new tab</a>}
-          <button className="btn" onClick={open} disabled={busy}>{busy ? 'Loading…' : 'Refresh preview'}</button>
+          {url && <a className="btn ghost small" href={url} target="_blank" rel="noreferrer">Open full screen</a>}
+          <button className="btn ghost small" onClick={() => void open()} disabled={busy}>{busy ? 'Loading…' : 'Refresh'}</button>
         </div>
       </div>
-      <p className="muted">A private link that expires after a few minutes. Reload after editing content.</p>
-      {error && <p className="err">{error}</p>}
-      {url && <p className="muted small">Nothing showing? Make sure the preview app is running (<code>pnpm --filter @website-platform/website-runtime dev</code>, port 3001).</p>}
-      {url && <iframe className="preview" src={url} title="Website preview" sandbox="allow-same-origin allow-scripts allow-forms allow-popups" />}
+      {error && <p className="err">{error}. Is the preview app running on port 3001?</p>}
+      <div className="preview-box" ref={measure}>
+        {url && (
+          <div style={{ width: width * scale, height: '72vh', margin: '0 auto', overflow: 'hidden' }}>
+            <iframe className="preview" key={`${url}:${version}`} src={url} title="Website preview" sandbox="allow-same-origin allow-scripts allow-forms allow-popups" style={{ width, height: `${72 / scale}vh`, transform: `scale(${scale})`, transformOrigin: 'top left' }} />
+          </div>
+        )}
+      </div>
     </section>
   );
 }

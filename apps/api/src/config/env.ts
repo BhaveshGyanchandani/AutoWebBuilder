@@ -20,6 +20,9 @@ export const envSchema = z
     JWT_ACCESS_EXPIRES_IN_SECONDS: z.coerce.number().int().min(60).default(900),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
 
+    /** OAuth client ID for "Sign in with Google". Unset = the button is hidden. */
+    GOOGLE_CLIENT_ID: z.string().optional().transform((v) => (v && !/^change-?me/i.test(v) ? v : undefined)),
+
     PLATFORM_APP_URL: z.string().url().default('http://localhost:3100'),
     COOKIE_SECURE: booleanFromString.optional(),
     // Number of reverse-proxy hops in front of the API (so rate limiting sees the real client IP).

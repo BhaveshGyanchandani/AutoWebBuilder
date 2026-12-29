@@ -19,7 +19,7 @@ export default function RegisterPage() {
     setError('');
     try {
       await register(String(f.get('email')), String(f.get('password')), String(f.get('businessName')));
-      router.replace('/website');
+      router.replace('/create');
     } catch (err) {
       setError(errorText(err));
       setBusy(false);

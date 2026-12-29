@@ -9,10 +9,11 @@ export interface Listing {
 }
 
 /** Stable 0-7 index for a string: picks placeholder artwork. Names of bakes get the matching drawing
- *  (0 loaf, 1 croissant, 2 cupcake, 3 cake, 4 doughnut, 5 cookie, 6 roll, 7 pie); anything else is hashed.
+ *  (0 loaf/guitar, 1 croissant/keys, 2 cupcake/drum, 3 cake/mic, 4 doughnut/amp, 5 cookie/violin,
+ *  6 roll/headphones, 7 pie/horn); anything else is hashed.
  *  Stringified into the browser script too, so it must stay self-contained. */
 export function phIndex(s: string): number {
-  const words = [/loa[fv]|bread|sourdough|rye|brioche|focaccia/i, /croissant|pastr/i, /cupcake|muffin/i, /cake/i, /dough?nut/i, /cookie|biscuit|brownie|treat/i, /pretzel|cinnamon|bun\b|roll/i, /\bpie|tart|danish/i];
+  const words = [/loa[fv]|bread|sourdough|rye|brioche|focaccia|guitar|\bbass\b|ukulele/i, /croissant|pastr|keyboard|piano|synth/i, /cupcake|muffin|drum|cymbal|percussion|cajon|tabla/i, /cake|\bmic\b|microphone|vocal/i, /dough?nut|\bamps?\b|amplifier|speaker|studio monitor/i, /cookie|biscuit|brownie|treat|violin|viola|cello/i, /pretzel|cinnamon|bun\b|roll|headphone|mixer|interface/i, /\bpie|tart|danish|flute|\bsax|trumpet|clarinet|brass/i];
   for (let w = 0; w < words.length; w++) if (words[w]!.test(s)) return w;
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;

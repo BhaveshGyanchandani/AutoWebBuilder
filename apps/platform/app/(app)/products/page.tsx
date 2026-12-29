@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { api } from '../../../lib/api';
-import { errorText, money, useApi } from '../../../lib/hooks';
+import { errorText, money, useApi, useCurrency } from '../../../lib/hooks';
 
 interface Product {
   id: string; name: string; sku: string; description: string | null; price: string; discountPrice: string | null;
@@ -15,6 +15,7 @@ interface Page<T> { items: T[]; total: number; page: number; pageSize: number }
 interface Category { id: string; name: string; productCount?: number }
 
 export default function ProductsPage() {
+  const currency = useCurrency();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
@@ -63,7 +64,7 @@ export default function ProductsPage() {
                 <td>{p.images[0] ? <img src={p.images[0].url} alt="" width={40} height={40} style={{ objectFit: 'cover', borderRadius: 6 }} /> : null}</td>
                 <td>{p.name}</td>
                 <td>{p.sku}</td>
-                <td>{p.discountPrice ? <><s className="muted">{money(p.price)}</s> {money(p.discountPrice)}</> : money(p.price)}</td>
+                <td>{p.discountPrice ? <><s className="muted">{money(p.price, currency)}</s> {money(p.discountPrice, currency)}</> : money(p.price, currency)}</td>
                 <td>{p.stock ? <span className={`badge ${p.stock.available <= p.stock.lowStockThreshold ? 'warn' : 'ok'}`}>{p.stock.available}</span> : '—'}</td>
                 <td><span className={`badge ${p.status === 'ACTIVE' ? 'ok' : ''}`}>{p.status}</span></td>
                 <td className="row" style={{ justifyContent: 'flex-end' }}>
@@ -181,7 +182,7 @@ function ProductModal({ product, categories, onClose, onSaved, onCategoriesChang
                 <button type="button" className="btn ghost small" onClick={newCategory}>New</button>
               </div>
             </div>
-            <div className="field"><label htmlFor="status">Status</label><select id="status" name="status" defaultValue={current?.status ?? 'DRAFT'}><option>DRAFT</option><option>ACTIVE</option><option>ARCHIVED</option></select></div>
+            <div className="field"><label htmlFor="status">Status</label><select id="status" name="status" defaultValue={current?.status ?? 'ACTIVE'}><option value="ACTIVE">On sale</option><option value="DRAFT">Hidden (draft)</option><option value="ARCHIVED">Archived</option></select></div>
           </div>
           <div className="field"><label htmlFor="description">Description</label><textarea id="description" name="description" maxLength={5000} defaultValue={current?.description ?? ''} /></div>
           {error && <p className="err" role="alert">{error}</p>}

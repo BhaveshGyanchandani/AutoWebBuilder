@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent } from 'react';
+import { GoogleButton } from '../../components/GoogleButton';
 import { useAuth } from '../../lib/auth';
 import { errorText } from '../../lib/hooks';
 
@@ -11,6 +12,8 @@ export default function LoginPage() {
   const router = useRouter();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+
+  const toDashboard = useCallback(() => router.replace('/dashboard'), [router]);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -30,6 +33,7 @@ export default function LoginPage() {
     <main className="auth">
       <h1>Sign in</h1>
       <p className="sub">Manage your website and store.</p>
+      <div className="card"><GoogleButton onSignedIn={toDashboard} /></div>
       <form className="card" onSubmit={submit}>
         <div className="field">
           <label htmlFor="email">Email</label>
@@ -43,7 +47,7 @@ export default function LoginPage() {
         <button className="btn" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
       </form>
       <p>
-        New here? <Link href="/register">Create an account</Link>
+        New here? <Link href="/create">Create your site</Link>
       </p>
     </main>
   );

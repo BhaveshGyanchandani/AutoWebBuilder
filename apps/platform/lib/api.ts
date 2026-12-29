@@ -84,7 +84,7 @@ export async function api<T = unknown>(path: string, opts: Options = {}): Promis
   return body as T;
 }
 
-export async function authRequest(path: '/auth/login' | '/auth/register', payload: unknown): Promise<AuthResponse> {
+export async function authRequest(path: '/auth/login' | '/auth/register' | '/auth/google', payload: unknown): Promise<AuthResponse> {
   const res = await fetch(`/api${path}`, {
     method: 'POST',
     credentials: 'same-origin',

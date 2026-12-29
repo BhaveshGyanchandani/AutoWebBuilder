@@ -22,6 +22,9 @@
     "bakery-01",
     "bakery-02",
     "bakery-03",
+    "verticals.ts",
+    "instrument-01",
+    "instrument-02",
     "tests"
   ]
 }

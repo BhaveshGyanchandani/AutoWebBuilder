@@ -2,7 +2,8 @@ import { BAKERY_NAV, bakeryTemplate } from '../bakery-kit';
 import { bakeryDefinition } from '../bakery-kit/definition';
 import { Cta, HeroButtons, Highlights, Story, Testimonials } from '../bakery-kit/pages';
 import type { LayoutProps, StoreData } from '../storefront-kit/build';
-import { CartButton, CartDrawer, Placeholder, ProductGrid, SearchForm, SectionHead, Social, safeLogo } from '../storefront-kit/components';
+import { Scene } from '../storefront-kit/scenes';
+import { CartButton, CartDrawer, ProductGrid, SearchForm, SectionHead, Social, safeLogo } from '../storefront-kit/components';
 import { phIndex, type Ctx } from '../storefront-kit/context';
 import { Icon } from '../storefront-kit/icons';
 
@@ -76,7 +77,7 @@ function home(ctx: Ctx, { featured, categories }: StoreData) {
   const img = ctx.media('home', 'hero', 'image');
   return (
     <>
-      <section className="hero">
+      <section className="hero hero-xl">
         <div className="wrap hero-grid">
           <div className="hero-copy">
             <p className="pill">{ctx.text('home', 'hero', 'eyebrow')}</p>
@@ -87,9 +88,7 @@ function home(ctx: Ctx, { featured, categories }: StoreData) {
           {img ? (
             <img className="hero-photo" src={img.url} alt={img.alt} width={720} height={720} data-lcp="" />
           ) : (
-            <div className="collage" aria-hidden="true">
-              {['Loaf', 'Croissant', 'Cake', 'Cupcake'].map((n, i) => <div key={n} className={`tile t${i}`}><Placeholder name={n} /></div>)}
-            </div>
+            <Scene kind="bakery" name="hero" label={`Bread and cakes at ${ctx.companyName}`} />
           )}
         </div>
       </section>
@@ -132,9 +131,6 @@ export const bakery01 = bakeryTemplate({
   art: { gradients: [['#f6e3c5', '#e9c48f'], ['#f7dfc0', '#e3ad6c'], ['#f8e1d6', '#e8b7a0'], ['#f1dccb', '#cfa27f'], ['#f9e6cf', '#edbf85'], ['#efe0c6', '#cdac79'], ['#f3d9bd', '#d79a66'], ['#f6e8d2', '#dfc093']], stroke: '#7a3e1d' },
   css: `
 .brand .ic{color:var(--accent)}
-.collage{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:460px;width:100%;margin-inline:auto}
-.collage .ph{aspect-ratio:1;border-radius:28px;box-shadow:var(--shadow-lg)}
-.collage .t0{transform:translateY(22px)}.collage .t3{transform:translateY(-22px)}
 .hero-photo{aspect-ratio:1;border-radius:50% 50% var(--radius) var(--radius)}
 `,
   layout: Layout,

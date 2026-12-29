@@ -42,23 +42,24 @@ export class TenantGuard implements CanActivate {
 
   private async owns(model: OwnedResourceMeta['model'], id: string, tenantId: string): Promise<boolean> {
     const where = { id, tenantId };
+    const db = this.prisma.forTenant(tenantId);
     switch (model) {
       case 'website':
-        return (await this.prisma.website.count({ where })) > 0;
+        return (await db.website.count({ where })) > 0;
       case 'page':
-        return (await this.prisma.page.count({ where })) > 0;
+        return (await db.page.count({ where })) > 0;
       case 'product':
-        return (await this.prisma.product.count({ where })) > 0;
+        return (await db.product.count({ where })) > 0;
       case 'category':
-        return (await this.prisma.category.count({ where })) > 0;
+        return (await db.category.count({ where })) > 0;
       case 'media':
-        return (await this.prisma.media.count({ where })) > 0;
+        return (await db.media.count({ where })) > 0;
       case 'order':
-        return (await this.prisma.order.count({ where })) > 0;
+        return (await db.order.count({ where })) > 0;
       case 'importJob':
-        return (await this.prisma.importJob.count({ where })) > 0;
+        return (await db.importJob.count({ where })) > 0;
       case 'deployment':
-        return (await this.prisma.deployment.count({ where })) > 0;
+        return (await db.deployment.count({ where })) > 0;
     }
   }
 }

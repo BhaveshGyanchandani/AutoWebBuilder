@@ -31,6 +31,8 @@ export const updateWebsiteSchema = z
     whatTheySell: text(500).optional(),
     businessGoal: text(300).optional(),
     theme: themeSchema.optional(),
+    /** Drop the owner's colours and font, going back to the design's own. */
+    resetTheme: z.boolean().optional(),
     currency: z.string().regex(/^[A-Z]{3}$/, 'Use a 3-letter ISO currency code').optional(),
     logo: z.string().max(2048).regex(/^(https?:\/\/|\/(?!\/))\S+$/i, 'Use an http(s) or relative URL').nullable().optional(),
     status: z.enum(['DRAFT', 'ARCHIVED']).optional(), // PUBLISHED is set by the deployment flow only

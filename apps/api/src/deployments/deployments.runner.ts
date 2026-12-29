@@ -120,11 +120,17 @@ export class DeploymentRunner {
 
   /** Marks jobs interrupted by a restart as FAILED so users can retry (called on boot). */
   async failStale(): Promise<number> {
-    const { count } = await this.prisma.deployment.updateMany({
-      where: { status: { in: ['PENDING', 'VALIDATING', 'PREPARING', 'BUILDING', 'DEPLOYING'] }, createdAt: { lt: new Date(Date.now() - 60_000) } },
-      data: { status: 'FAILED', errorMessage: 'Interrupted by a server restart. Please deploy again.', finishedAt: new Date() },
-    });
-    return count;
+    const customers = await this.prisma.customerAccount.findMany({ select: { customerId: true } });
+    const databases = [this.prisma, ...customers.map((c) => this.prisma.forTenant(c.customerId))];
+    let total = 0;
+    for (const db of databases) {
+      const { count } = await db.deployment.updateMany({
+        where: { status: { in: ['PENDING', 'VALIDATING', 'PREPARING', 'BUILDING', 'DEPLOYING'] }, createdAt: { lt: new Date(Date.now() - 60_000) } },
+        data: { status: 'FAILED', errorMessage: 'Interrupted by a server restart. Please deploy again.', finishedAt: new Date() },
+      });
+      total += count;
+    }
+    return total;
   }
 
   // ---------- internals ----------
@@ -136,6 +142,8 @@ export class DeploymentRunner {
     for (const label of subdomainCandidates(tenantSlug, websiteSlug)) {
       if (!DNS_LABEL.test(label)) continue;
       try {
+        // Claimed in the master directory first: it is what keeps subdomains unique across all customers.
+        await this.prisma.siteDirectory.upsert({ where: { websiteId }, create: { websiteId, tenantId, subdomain: label }, update: { subdomain: label } });
         await db.website.update({ where: { id: websiteId }, data: { subdomain: label } });
         return label;
       } catch (e) {

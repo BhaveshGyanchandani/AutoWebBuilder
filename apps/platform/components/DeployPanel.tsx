@@ -53,9 +53,9 @@ export function DeployPanel({ site, onChanged }: { site: { id: string; status: s
           <div>
             <h2>{live ? 'Your website is live' : 'Publish your website'}</h2>
             {live?.url && <p><a href={live.url} target="_blank" rel="noreferrer">{live.url}</a></p>}
-            {!live && <p className="muted">Deploying creates a fast static site on your own address. Products are included as they are right now — redeploy after changing them.</p>}
+            {!live && <p className="muted">Publishing puts your shop online at its own address. It shows your products as they are now, so publish again after changing them.</p>}
           </div>
-          <button className="btn" onClick={deploy} disabled={busy || running}>{running ? 'Deploying…' : live ? 'Redeploy' : 'Deploy'}</button>
+          <button className="btn" onClick={deploy} disabled={busy || running}>{running ? 'Publishing…' : live ? 'Publish changes' : 'Publish'}</button>
         </div>
         {error && <p className="err" role="alert">{error}</p>}
         {current && (
@@ -82,7 +82,7 @@ export function DeployPanel({ site, onChanged }: { site: { id: string; status: s
               ))}
             </tbody>
           </table>
-        ) : <p className="muted">No deployments yet.</p>}
+        ) : <p className="muted">Not published yet.</p>}
       </section>
     </>
   );

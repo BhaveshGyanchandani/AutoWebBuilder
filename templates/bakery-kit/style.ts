@@ -23,10 +23,10 @@ const DRAWINGS = [
   "M12 58h76l-8 22H20zM16 58c4-20 18-28 34-28s30 8 34 28M36 44l6 8M50 40l2 10M64 44l-6 8",
 ];
 
-export function artCss(gradients: Array<[string, string]>, stroke: string): string {
+export function artCss(gradients: Array<[string, string]>, stroke: string, drawings: string[] = DRAWINGS): string {
   return gradients
     .map(([a, b], i) => {
-      const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='${stroke}' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='${DRAWINGS[i]}'/></svg>`;
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='${stroke}' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='${drawings[i]}'/></svg>`;
       return `.ph-${i}{background:url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, '%27')}") center/66% no-repeat,linear-gradient(135deg,${a},${b})}`;
     })
     .join('');
@@ -35,8 +35,9 @@ export function artCss(gradients: Array<[string, string]>, stroke: string): stri
 export const bakeryBaseCss = `
 .ph span{display:none}
 .highlights .benefit{text-align:center}
+@media(min-width:900px){.split-hero.art{grid-template-columns:1.2fr .8fr}}
 .story-grid{display:grid;gap:44px;align-items:center}@media(min-width:900px){.story-grid{grid-template-columns:1fr 1fr}}
-.story-art img,.story-art .ph{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius)}
+.story-art img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius)}
 .service-grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .service{display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
 .service h3{margin:8px 0 0}.service p{margin:0;color:var(--muted)}.service .service-price{font-weight:700;color:var(--accent);margin-top:auto}

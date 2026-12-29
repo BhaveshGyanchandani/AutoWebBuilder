@@ -54,8 +54,9 @@ export class WebsitesRepository {
     data: { templateId: string; name: string; slug: string; configuration: Prisma.InputJsonValue },
     pages: NewPage[],
   ): Promise<Website> {
+    await this.prisma.syncReferenceData(tenantId); // templates added since sign-up
     try {
-      return await this.prisma.forTenant(tenantId).$transaction(async (tx) => {
+      const created = await this.prisma.forTenant(tenantId).$transaction(async (tx) => {
         const website = await tx.website.create({ data: { ...data, tenantId } });
         for (const p of pages) {
           const page = await tx.page.create({
@@ -81,6 +82,8 @@ export class WebsitesRepository {
         }
         return website;
       });
+      await this.prisma.siteDirectory.create({ data: { websiteId: created.id, tenantId } });
+      return created;
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') throw new WebsiteSlugTakenError();
       throw e;
@@ -97,5 +100,6 @@ export class WebsitesRepository {
 
   async delete(tenantId: string, id: string): Promise<void> {
     await this.prisma.forTenant(tenantId).website.delete({ where: { id } });
+    await this.prisma.siteDirectory.deleteMany({ where: { websiteId: id, tenantId } });
   }
 }

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { CartButton, CartDrawer, SearchForm, Social, safeLogo } from '../storefront-kit/components';
-import type { Ctx } from '../storefront-kit/context';
-import { Icon } from '../storefront-kit/icons';
+import { CartButton, CartDrawer, SearchForm, Social, safeLogo } from './components';
+import type { Ctx } from './context';
+import { Icon } from './icons';
 
 /** Header, announcement bar, cart drawer and footer shared by every page. */
 export function Layout({ ctx, page, categoryNav, children }: { ctx: Ctx; page: string; categoryNav: Array<{ name: string; href: string }>; children: ReactNode }) {
