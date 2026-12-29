@@ -37,9 +37,9 @@ describe('templates, websites, pages (e2e)', () => {
     it('lists every seeded template', async () => {
       const res = await http().get('/api/templates').set(auth(owner)).expect(200);
       expect(res.body.map((t: { id: string }) => t.id).sort()).toEqual(
-        ['business-01', 'ecommerce-01', 'ecommerce-02', 'ecommerce-03', 'portfolio-01', 'restaurant-01'],
+        ['bakery-01', 'bakery-02', 'bakery-03', 'business-01', 'ecommerce-01', 'ecommerce-02', 'ecommerce-03', 'portfolio-01', 'restaurant-01'],
       );
-      expect(res.body[0]).toMatchObject({ pageTypes: ['home'], name: expect.any(String), features: expect.any(Array) });
+      expect(res.body.find((t: { id: string }) => t.id === 'business-01')).toMatchObject({ pageTypes: ['home'], name: expect.any(String), features: expect.any(Array) });
     });
 
     it('returns a template with its page schemas, 404 for unknown ids', async () => {

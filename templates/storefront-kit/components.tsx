@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { pageNumbers } from '../System_design_and_optimization/pagination';
 import type { PublicProduct } from '../types';
 import { cleanText, discountPercent, effectivePrice, monogram, phIndex, type Ctx } from './context';
@@ -97,7 +96,7 @@ export function Pagination({ ctx, base, page, totalPages }: { ctx: Ctx; base: st
   );
 }
 
-function Social({ ctx }: { ctx: Ctx }) {
+export function Social({ ctx }: { ctx: Ctx }) {
   const links: Array<[string, string]> = [['instagram', 'Instagram'], ['facebook', 'Facebook'], ['twitter', 'Twitter']];
   const items = links
     .map(([k, label]) => ({ k, label, url: ctx.text('global', 'footer', k) }))
@@ -110,80 +109,10 @@ function Social({ ctx }: { ctx: Ctx }) {
   );
 }
 
-/** Header, announcement bar, cart drawer and footer shared by every page. */
-export function Layout({ ctx, page, categoryNav, children }: { ctx: Ctx; page: string; categoryNav: Array<{ name: string; href: string }>; children: ReactNode }) {
-  const logo = ctx.site.config.logo && /^(https?:\/\/|\/(?!\/))/i.test(ctx.site.config.logo) ? ctx.site.config.logo : null;
-  const announcement = ctx.text('global', 'announcement', 'text');
-  const email = ctx.text('global', 'footer', 'email');
-  const phone = ctx.text('global', 'footer', 'phone');
-  const address = ctx.text('global', 'footer', 'address');
-  const nav: Array<[string, string, string]> = [['shop', '/shop/', 'Shop'], ['about', '/about/', 'About'], ['contact', '/contact/', 'Contact']];
-
+/** The slide-out cart + toast every store page needs (driven by client.ts). */
+export function CartDrawer({ ctx }: { ctx: Ctx }) {
   return (
     <>
-      <a className="skip" href="#main">Skip to content</a>
-      {announcement && <div className="announce"><p>{announcement}</p></div>}
-      <header className="site-header">
-        <div className="wrap bar">
-          <button className="icon-btn menu-btn" type="button" data-nav-toggle aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav"><Icon name="menu" /></button>
-          <a className="brand" href={ctx.href('/')} aria-label={`${ctx.companyName} home`}>
-            {logo && <img src={logo} alt="" width={36} height={36} />}
-            <span>{ctx.companyName}</span>
-          </a>
-          <nav id="primary-nav" className="nav" aria-label="Primary">
-            {nav.map(([key, path, label]) => <a key={key} href={ctx.href(path)} {...(page === key ? { 'aria-current': 'page' as const } : {})}>{label}</a>)}
-            {categoryNav.slice(0, 4).map((c) => <a key={c.href} className="nav-cat" href={c.href}>{c.name}</a>)}
-          </nav>
-          <div className="actions">
-            <form className="search" role="search" data-search action={ctx.href('/shop/')} method="get">
-              <label className="sr" htmlFor="q-global">Search products</label>
-              <input id="q-global" name="q" type="search" placeholder="Search products" autoComplete="off" maxLength={80} />
-              <button className="icon-btn" type="submit" aria-label="Search"><Icon name="search" /></button>
-            </form>
-            <a className="icon-btn cart-btn" href={ctx.href('/cart/')} data-cart-open aria-label="Open cart">
-              <Icon name="cart" /><span className="cart-count" data-cart-count hidden>0</span>
-            </a>
-          </div>
-        </div>
-      </header>
-
-      <main id="main">{children}</main>
-
-      <footer className="site-footer">
-        <div className="wrap foot-grid">
-          <div>
-            <p className="foot-brand">{ctx.companyName}</p>
-            <p className="muted-on-dark">{ctx.text('global', 'footer', 'description')}</p>
-            <Social ctx={ctx} />
-          </div>
-          <div>
-            <h2 className="foot-h">Shop</h2>
-            <ul>
-              <li><a href={ctx.href('/shop/')}>All products</a></li>
-              {categoryNav.slice(0, 5).map((c) => <li key={c.href}><a href={c.href}>{c.name}</a></li>)}
-            </ul>
-          </div>
-          <div>
-            <h2 className="foot-h">Company</h2>
-            <ul>
-              <li><a href={ctx.href('/about/')}>About us</a></li>
-              <li><a href={ctx.href('/contact/')}>Contact</a></li>
-              <li><a href={ctx.href('/cart/')}>Your cart</a></li>
-            </ul>
-          </div>
-          <div>
-            <h2 className="foot-h">Get in touch</h2>
-            <ul className="contact-list">
-              {email && <li><Icon name="mail" size={16} /> <a href={`mailto:${email}`}>{email}</a></li>}
-              {phone && <li><Icon name="phone" size={16} /> {phone}</li>}
-              {address && <li><Icon name="pin" size={16} /> {address}</li>}
-              {!email && !phone && !address && <li><a href={ctx.href('/contact/')}>Send us a message</a></li>}
-            </ul>
-          </div>
-        </div>
-        <div className="wrap foot-base"><p>© {new Date().getFullYear()} {ctx.companyName}. All rights reserved.</p></div>
-      </footer>
-
       <div className="overlay" data-overlay hidden />
       <aside className="drawer" id="drawer" aria-label="Shopping cart" aria-hidden="true" hidden>
         <div className="drawer-head"><h2>Your cart</h2><button className="icon-btn" type="button" data-drawer-close aria-label="Close cart"><Icon name="close" /></button></div>
@@ -199,6 +128,27 @@ export function Layout({ ctx, page, categoryNav, children }: { ctx: Ctx; page: s
     </>
   );
 }
+
+export function SearchForm({ ctx }: { ctx: Ctx }) {
+  return (
+    <form className="search" role="search" data-search action={ctx.href(ctx.listing.path)} method="get">
+      <label className="sr" htmlFor="q-global">Search products</label>
+      <input id="q-global" name="q" type="search" placeholder="Search products" autoComplete="off" maxLength={80} />
+      <button className="icon-btn" type="submit" aria-label="Search"><Icon name="search" /></button>
+    </form>
+  );
+}
+
+export function CartButton({ ctx }: { ctx: Ctx }) {
+  return (
+    <a className="icon-btn cart-btn" href={ctx.href('/cart/')} data-cart-open aria-label="Open cart">
+      <Icon name="cart" /><span className="cart-count" data-cart-count hidden>0</span>
+    </a>
+  );
+}
+
+export const safeLogo = (logo: string | null | undefined): string | null =>
+  logo && /^(https?:\/\/|\/(?!\/))/i.test(logo) ? logo : null;
 
 export const excerpt = (s: string | null, n = 155) => cleanText(s, n);
 export { effectivePrice };

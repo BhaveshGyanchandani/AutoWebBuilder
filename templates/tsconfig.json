@@ -20,6 +20,11 @@
     "types.ts",
     "legacy",
     "System_design_and_optimization",
+    "storefront-kit",
+    "bakery-kit",
+    "bakery-01",
+    "bakery-02",
+    "bakery-03",
     "ecommerce-01"
   ],
   "exclude": [

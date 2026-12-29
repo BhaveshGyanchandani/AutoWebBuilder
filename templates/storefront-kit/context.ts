@@ -1,13 +1,19 @@
-import type { PageContentMap } from '@website-platform/template-contract';
+import type { PageContentMap, TemplateDefinition } from '@website-platform/template-contract';
 import type { BuildContext, PublicCategory, PublicProduct, SiteData } from '../types';
-import { ecommerce01Definition } from './definition';
 
-const defaults: Record<string, PageContentMap> = Object.fromEntries(
-  ecommerce01Definition.pages.map((p) => [p.pageType, p.defaultContent]),
-);
+/** Where a template lists its products: e.g. '/shop/' or '/product/'. `page` is the content page that titles it. */
+export interface Listing {
+  path: string;
+  page: string;
+  label: string;
+}
 
-/** Stable 0-7 index for a string: picks a placeholder palette. Stringified into the browser script too. */
+/** Stable 0-7 index for a string: picks placeholder artwork. Names of bakes get the matching drawing
+ *  (0 loaf, 1 croissant, 2 cupcake, 3 cake, 4 doughnut, 5 cookie, 6 roll, 7 pie); anything else is hashed.
+ *  Stringified into the browser script too, so it must stay self-contained. */
 export function phIndex(s: string): number {
+  const words = [/loa[fv]|bread|sourdough|rye|brioche|focaccia/i, /croissant|pastr/i, /cupcake|muffin/i, /cake/i, /dough?nut/i, /cookie|biscuit|brownie|treat/i, /pretzel|cinnamon|bun\b|roll/i, /\bpie|tart|danish/i];
+  for (let w = 0; w < words.length; w++) if (words[w]!.test(s)) return w;
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
   return h % 8;
@@ -18,6 +24,7 @@ export interface Ctx {
   build: BuildContext;
   currency: string;
   companyName: string;
+  listing: Listing;
   /** Raw value: customer content, else the template default. */
   get(page: string, section: string, field: string): unknown;
   text(page: string, section: string, field: string): string;
@@ -31,8 +38,9 @@ export interface Ctx {
 
 const safeUrl = (u: unknown): string | null => (typeof u === 'string' && /^(https?:\/\/|\/(?!\/))/i.test(u) ? u : null);
 
-export function makeCtx(site: SiteData, build: BuildContext): Ctx {
+export function makeCtx(site: SiteData, build: BuildContext, definition: TemplateDefinition, listing: Listing): Ctx {
   const { config } = site;
+  const defaults: Record<string, PageContentMap> = Object.fromEntries(definition.pages.map((p) => [p.pageType, p.defaultContent]));
   const currency = config.currency ?? 'USD';
   const fmt = (() => {
     try {
@@ -53,6 +61,7 @@ export function makeCtx(site: SiteData, build: BuildContext): Ctx {
     build,
     currency,
     companyName: config.companyName,
+    listing,
     get,
     text: (page, section, field) => {
       const v = get(page, section, field);

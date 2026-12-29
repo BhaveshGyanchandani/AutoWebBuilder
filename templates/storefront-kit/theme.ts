@@ -5,17 +5,32 @@ export interface Theme {
   primary: string;
   accent: string;
   font: string;
+  /** Optional design tokens; unset ones keep the warm-neutral defaults. */
+  heading?: string;
+  bg?: string;
+  surface?: string;
+  alt?: string;
+  ink?: string;
+  muted?: string;
+  line?: string;
+  dark?: string;
+  radius?: string;
 }
 
 const SERIF = '"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif';
 const SANS = 'ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
 
 /** Customer theme overrides are validated here, so interpolating them into CSS is safe. */
-export function resolveTheme(t: { primaryColor?: string; accentColor?: string; fontFamily?: string } | undefined): Theme {
+export function resolveTheme(
+  t: { primaryColor?: string; accentColor?: string; fontFamily?: string } | undefined,
+  base: Partial<Theme> = {},
+): Theme {
+  const font = base.font ?? SANS;
   return {
-    primary: t?.primaryColor && SAFE_COLOR.test(t.primaryColor) ? t.primaryColor : '#23392f',
-    accent: t?.accentColor && SAFE_COLOR.test(t.accentColor) ? t.accentColor : '#c8663a',
-    font: t?.fontFamily && SAFE_FONT.test(t.fontFamily) ? `"${t.fontFamily}",${SANS}` : SANS,
+    ...base,
+    primary: t?.primaryColor && SAFE_COLOR.test(t.primaryColor) ? t.primaryColor : (base.primary ?? '#23392f'),
+    accent: t?.accentColor && SAFE_COLOR.test(t.accentColor) ? t.accentColor : (base.accent ?? '#c8663a'),
+    font: t?.fontFamily && SAFE_FONT.test(t.fontFamily) ? `"${t.fontFamily}",${font}` : font,
   };
 }
 
@@ -28,7 +43,7 @@ const GRADIENTS: Array<[string, string]> = [
 export function buildCss(theme: Theme): string {
   const ph = GRADIENTS.map(([a, b], i) => `.ph-${i}{background:linear-gradient(135deg,${a},${b})}`).join('');
   return `
-:root{--primary:${theme.primary};--accent:${theme.accent};--bg:#fbf9f6;--surface:#fff;--alt:#f4efe8;--ink:#17140f;--muted:#6c665d;--line:#e6dfd4;--dark:#14110d;--radius:14px;--radius-sm:9px;--shadow:0 1px 2px rgba(23,20,15,.06),0 8px 24px rgba(23,20,15,.06);--shadow-lg:0 2px 4px rgba(23,20,15,.06),0 24px 48px rgba(23,20,15,.12);--serif:${SERIF};--sans:${theme.font};--wrap:1200px;--ease:cubic-bezier(.2,.7,.2,1)}
+:root{--primary:${theme.primary};--accent:${theme.accent};--bg:${theme.bg ?? '#fbf9f6'};--surface:${theme.surface ?? '#fff'};--alt:${theme.alt ?? '#f4efe8'};--ink:${theme.ink ?? '#17140f'};--muted:${theme.muted ?? '#6c665d'};--line:${theme.line ?? '#e6dfd4'};--dark:${theme.dark ?? '#14110d'};--radius:${theme.radius ?? '14px'};--radius-sm:9px;--shadow:0 1px 2px rgba(23,20,15,.06),0 8px 24px rgba(23,20,15,.06);--shadow-lg:0 2px 4px rgba(23,20,15,.06),0 24px 48px rgba(23,20,15,.12);--serif:${theme.heading ?? SERIF};--sans:${theme.font};--wrap:1200px;--ease:cubic-bezier(.2,.7,.2,1)}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}

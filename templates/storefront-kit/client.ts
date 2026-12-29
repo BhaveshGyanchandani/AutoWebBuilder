@@ -412,6 +412,19 @@ function storefrontClient(): void {
     if (!isDefault()) run(); // e.g. arriving from the header search with ?q=
   }
 
+  // ---------------------------------------------------------------- gallery lightbox
+  $$('[data-lightbox]').forEach((b) => b.addEventListener('click', () => {
+    const src = b.getAttribute('data-lightbox');
+    const last = document.activeElement as HTMLElement | null;
+    const shut = () => { box.remove(); document.removeEventListener('keydown', onKey); if (last) last.focus(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') shut(); };
+    const close = h('button', { type: 'button', class: 'lb-close', 'aria-label': 'Close photo', text: '×' });
+    const box = h('div', { class: 'lightbox', role: 'dialog', 'aria-modal': 'true', 'aria-label': b.getAttribute('data-caption') || 'Photo', onclick: (e: any) => { if (e.target === box || e.target === close) shut(); } }, h('img', { src, alt: b.getAttribute('data-caption') || '' }), close);
+    document.body.appendChild(box);
+    document.addEventListener('keydown', onKey);
+    close.focus();
+  }));
+
   // ---------------------------------------------------------------- boot
   badge();
   if ($('[data-cart-page]') || $('#checkout-items') || (drawer && count() > 0)) {
