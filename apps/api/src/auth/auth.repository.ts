@@ -105,6 +105,10 @@ export class AuthRepository {
     ]);
   }
 
+  async promoteToPlatformAdmin(userId: string): Promise<void> {
+    await this.prisma.user.update({ where: { id: userId }, data: { role: UserRole.PLATFORM_ADMIN } });
+  }
+
   createRefreshToken(data: {
     userId: string;
     tenantId: string;

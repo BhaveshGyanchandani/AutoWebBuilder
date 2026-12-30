@@ -72,7 +72,7 @@ export class AuthService {
     const account = await this.repo.findAccountByGoogleSub(identity.sub);
     let user: UserWithTenant | null = null;
     if (account) {
-      const owner = account.tenant.users.find((u) => u.role === 'TENANT_OWNER');
+      const owner = account.tenant.users.find((u) => u.role === 'TENANT_OWNER' || u.role === 'PLATFORM_ADMIN');
       user = owner ? await this.repo.findUserById(owner.id) : null;
     } else {
       user = await this.repo.findUserByEmail(identity.email);
@@ -81,6 +81,12 @@ export class AuthService {
     }
     if (!user) throw new UnauthorizedException('This account can no longer sign in');
     this.assertActive(user);
+    // Only here: Google has verified the address. Password sign-up proves nothing about who owns it.
+    if (this.config.SEED_ADMIN_EMAIL === identity.email && user.role === 'TENANT_OWNER') {
+      await this.repo.promoteToPlatformAdmin(user.id);
+      user = { ...user, role: 'PLATFORM_ADMIN' };
+      this.logger.log({ userId: user.id }, 'platform owner signed in with Google: granted platform admin');
+    }
     return this.startSession(user);
   }
 

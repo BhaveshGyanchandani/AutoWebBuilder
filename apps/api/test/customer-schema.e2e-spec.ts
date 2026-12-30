@@ -26,6 +26,7 @@ describe('Google customers with their own schema (e2e)', () => {
   };
 
   beforeAll(async () => {
+    process.env.SEED_ADMIN_EMAIL = `owner${run}@example.com`;
     ({ app, prisma } = await createTestApp((b) => b.overrideProvider(GoogleVerifier).useValue(fakeGoogle)));
   }, 60_000);
   afterAll(async () => {
@@ -69,6 +70,17 @@ describe('Google customers with their own schema (e2e)', () => {
     expect((await prisma.forTenant(a.id).inventory.findFirstOrThrow()).reservedQuantity).toBe(2);
     expect(await prisma.order.count({ where: { tenantId: a.id } })).toBe(0);
   }, 60_000);
+
+  it('makes the configured platform owner an admin through Google only', async () => {
+    const email = `owner${run}@example.com`;
+    const signIn = () => http().post('/api/auth/google').send({ credential: `sub-owner-${run}|${email}|Owner` }).expect(200);
+    expect((await signIn()).body.user.role).toBe('PLATFORM_ADMIN');
+    // The second sign-in finds the account by its Google id and keeps the role.
+    expect((await signIn()).body.user.role).toBe('PLATFORM_ADMIN');
+
+    const other = await http().post('/api/auth/google').send({ credential: `sub-other-${run}|other${run}@example.com|Other` }).expect(200);
+    expect(other.body.user.role).toBe('TENANT_OWNER');
+  });
 
   it('linking a password account to Google drops the old password', async () => {
     const t = await registerTenant(app);

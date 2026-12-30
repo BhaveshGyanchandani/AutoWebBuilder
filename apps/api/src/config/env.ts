@@ -21,6 +21,8 @@ export const envSchema = z
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
 
     /** OAuth client ID for "Sign in with Google". Unset = the button is hidden. */
+    /** The platform owner: signing in with Google using this verified address grants platform admin. */
+    SEED_ADMIN_EMAIL: z.string().optional().transform((v) => v?.trim().toLowerCase() || undefined),
     GOOGLE_CLIENT_ID: z.string().optional().transform((v) => (v && !/^change-?me/i.test(v) ? v : undefined)),
 
     PLATFORM_APP_URL: z.string().url().default('http://localhost:3100'),
