@@ -10,12 +10,16 @@ const link = z.string().max(2048).regex(/^$|^(https?:\/\/|mailto:|tel:)\S+$|^\/(
 const image = z.string().max(2048).regex(/^$|^(https?:\/\/|\/(?!\/))\S+$/i, 'Use an uploaded image or an http(s) link').default('');
 const tone = z.enum(['plain', 'soft', 'brand', 'dark', 'own1', 'own2', 'own3']).default('plain');
 const align = z.enum(['left', 'center', 'right']).default('left');
-const art = z.enum(['bakery', 'instrument', 'general', 'none']).default('none');
+const art = z.enum(['bakery', 'instrument', 'general', 'cafe', 'fashion', 'flowers', 'none']).default('none');
 const id = z.string().max(80);
 const hex = z.string().regex(/^$|^#[0-9a-fA-F]{6}$/).optional();
 const lookKey = z.string().max(20).optional();
 /** Keys into the style library (templates/builder/looks.ts), which ignores any it does not have. */
 const looks = z.object({ button: lookKey, heading: lookKey, card: lookKey, image: lookKey, section: lookKey, header: lookKey, footer: lookKey }).optional();
+const word = z.string().max(12).optional();
+const typeValue = z.object({ font: word, size: z.number().min(11).max(140).nullish(), weight: word, italic: word, case: word, spacing: word, line: word }).optional();
+/** Keys into the lists in templates/builder/type.ts, which ignores any it does not have. */
+const typeSet = z.object({ title: typeValue, head: typeValue, body: typeValue, button: typeValue }).optional();
 const px = (max: number) => z.number().min(0).max(max).nullish();
 /** The same limits are enforced again when the page is drawn (templates/builder/design.ts). */
 const design = z
@@ -28,6 +32,7 @@ const design = z
     phonePad: px(120), phoneText: z.number().min(12).max(28).nullish(), css: z.string().max(1000).optional(),
     code: z.string().max(12_000).optional(),
     looks,
+    type: typeSet,
   })
   .optional();
 
@@ -105,12 +110,12 @@ export const saveSettingsSchema = z
 export type SaveSettingsInput = z.infer<typeof saveSettingsSchema>;
 
 const colour = z.string().regex(/^$|^#[0-9a-fA-F]{6}$/, 'Use a colour like #7a3e1d').default('');
-const font = z.enum(['', 'classic', 'modern', 'friendly', 'elegant', 'typewriter']).default('');
+const font = z.enum(['', 'classic', 'modern', 'friendly', 'elegant', 'typewriter', 'book', 'clean', 'humanist', 'geometric', 'condensed', 'poster', 'hand']).default('');
 const part = z.object({ bg: colour, text: colour }).strict().optional();
 /** Keep the names in step with PARTS in templates/theme/colours.ts (a test checks this). */
 const parts = z.object({ announcement: part, header: part, button: part, banner: part, footer: part, own1: part, own2: part, own3: part }).strict().default({});
 export const saveStyleSchema = z
-  .object({ looks, parts, primary: colour, accent: colour, bg: colour, ink: colour, headingFont: font, bodyFont: font, corners: z.enum(['', 'square', 'soft', 'round']).default(''), spacing: z.enum(['', 'compact', 'roomy']).default('') })
+  .object({ type: typeSet, looks, parts, primary: colour, accent: colour, bg: colour, ink: colour, headingFont: font, bodyFont: font, corners: z.enum(['', 'square', 'soft', 'round']).default(''), spacing: z.enum(['', 'compact', 'roomy']).default('') })
   .strict();
 export type SaveStyleInput = z.infer<typeof saveStyleSchema>;
 

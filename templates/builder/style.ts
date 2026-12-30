@@ -5,6 +5,9 @@
  */
 import { PARTS } from '../theme/colours';
 import { looksCss } from './looks';
+import { FONTS, typeCss, type TypeSet } from './type';
+
+export { FONTS };
 
 export interface SiteStyle {
   /** A part's own colours; anything unset keeps following the common theme. */
@@ -19,16 +22,10 @@ export interface SiteStyle {
   spacing?: string;
   /** Ready-made looks for the whole shop: kind -> look. */
   looks?: Record<string, string>;
+  /** Font, size, weight and so on for headlines, headings, text and buttons. */
+  type?: TypeSet;
 }
 
-/** System font stacks only: no downloads, no third-party requests. */
-export const FONTS: Record<string, { label: string; stack: string }> = {
-  classic: { label: 'Classic serif', stack: '"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif' },
-  modern: { label: 'Modern', stack: 'ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif' },
-  friendly: { label: 'Friendly rounded', stack: 'ui-rounded,"SF Pro Rounded","Segoe UI Variable Text",Nunito,"Trebuchet MS",sans-serif' },
-  elegant: { label: 'Elegant', stack: 'Didot,"Bodoni 72","Bodoni MT",Garamond,"Times New Roman",serif' },
-  typewriter: { label: 'Typewriter', stack: '"Cascadia Mono",Consolas,"Courier New",monospace' },
-};
 const CORNERS: Record<string, string> = { square: '0px', soft: '8px', round: '24px' };
 const SPACING: Record<string, number> = { compact: 40, roomy: 112 };
 
@@ -58,5 +55,5 @@ export function styleCss(style: unknown): string {
     if (background) vars.push(`--${name}-bg:${background}`);
     if (text) vars.push(`--${name}-text:${text}`);
   }
-  return `${vars.length ? `:root{${vars.join(';')}}` : ''}${space ? `.sec,.b-section.pad-large{padding-top:${space}px;padding-bottom:${space}px}` : ''}${looksCss(s.looks)}`;
+  return `${vars.length ? `:root{${vars.join(';')}}` : ''}${space ? `.sec,.b-section.pad-large{padding-top:${space}px;padding-bottom:${space}px}` : ''}${looksCss(s.looks)}${typeCss(s.type)}`;
 }

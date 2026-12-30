@@ -147,6 +147,12 @@ export const bakery03 = bakeryTemplate({
 .badge.out{background:var(--ink);color:#17110a}.badge.sale{color:#17110a}.cart-count{color:#17110a}
 .toast{color:#17110a}.pg.on{color:#17110a}.cat-list a[aria-current]{color:#17110a}.step-n{color:#17110a}.avatar{color:#17110a}
 .stock{color:#7fcf9f}.stock.out{color:#ff8f85}.stock.low{color:#f2c46d}.done-ic{background:#1f3a2b;color:#7fcf9f}
+.hero{border-bottom:1px solid var(--line);background:none;text-align:left}
+.hero .center,.hero .al-center{text-align:left;justify-items:start}.hero .cta-row,.hero .al-center .cta-row{justify-content:flex-start}.hero .lead,.hero .al-center .lead{margin-inline:0}
+.hero h1{font-size:clamp(3.2rem,10vw,8rem);line-height:.92;font-weight:400;max-width:11ch;text-align:left;margin-inline:0}
+.hero .hero-scene{width:100%;max-width:none;margin:48px 0 0}.hero-scene .scene{background:var(--alt);max-height:440px;padding:24px}
+.btn{border-radius:0;text-transform:uppercase;letter-spacing:.2em;font-size:.76rem}
+.benefit{border-top-color:var(--primary)}.trust,.benefit{border-color:var(--primary)}
 `,
   layout: Layout,
   home,

@@ -206,5 +206,16 @@ fieldset{border:0;padding:0;margin:0 0 28px}legend{font:600 1.2rem var(--serif);
 .step{width:28px;height:28px;border:1.5px solid var(--line);border-radius:50%;background:var(--surface);cursor:pointer;line-height:1;display:inline-grid;place-items:center;padding:0}.step:hover{border-color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{.site-header,.site-footer,.announce,.drawer,.overlay,.mbar{display:none}}
+.hero{background:none;padding:clamp(48px,6vw,88px) 0}
+.eyebrow,.pill{background:none;padding:0;border-radius:0;text-transform:none;letter-spacing:0;font:italic 400 1.1rem/1.4 var(--serif);color:var(--accent)}
+.btn{border-radius:var(--radius)}.btn:hover{transform:none;box-shadow:none;filter:brightness(1.12)}
+.scene{filter:none}
+.sec-head.center{text-align:left}.sec-head.center .lead{margin-inline:0}
+.sec-head h2{font-size:clamp(1.9rem,3.6vw,2.8rem)}
+.trust{background:none;border-block:1px solid var(--ink)}
+.benefit{background:none;border:0;border-top:1px solid var(--ink);border-radius:0;padding:20px 0 0}.benefit-ic{background:none;width:auto;height:auto;border-radius:0;display:inline-block}
+.highlights .benefit{text-align:left}
+.quote{background:none;box-shadow:none;border-radius:0;border-top:1px solid var(--line);padding:24px 0 0}.quote blockquote{font-size:1.35rem;line-height:1.45;font-weight:400}.stars,.avatar{display:none}
+.promo{background:var(--banner-bg)}
 `.replace(/\n+/g, '\n').trim();
 }

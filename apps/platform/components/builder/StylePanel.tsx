@@ -6,6 +6,7 @@ import { PARTS } from '@website-platform/templates/dist/theme/colours';
 import { useState } from 'react';
 import { api } from '../../lib/api';
 import { LookPicker } from './LookPicker';
+import { TypeControls } from './TypeControls';
 import { errorText } from '../../lib/hooks';
 
 const COLOURS = [['primary', 'Main colour'], ['accent', 'Highlight colour'], ['bg', 'Background'], ['ink', 'Text']] as const;
@@ -39,7 +40,7 @@ export function StylePanel({ websiteId, value, designCss, onChange, onCancel, on
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const set = (key: Exclude<keyof SiteStyle, 'parts' | 'looks'>, next: string) => onChange({ ...value, [key]: next });
+  const set = (key: Exclude<keyof SiteStyle, 'parts' | 'looks' | 'type'>, next: string) => onChange({ ...value, [key]: next });
   const shown = (key: (typeof COLOURS)[number][0]) => value[key] || designColour(designCss, key);
 
   const warnings = [
@@ -66,7 +67,7 @@ export function StylePanel({ websiteId, value, designCss, onChange, onCancel, on
     else delete parts[name];
     onChange({ ...value, parts });
   };
-  const choose = (label: string, key: Exclude<keyof SiteStyle, 'parts' | 'looks'>, options: Array<[string, string]>) => (
+  const choose = (label: string, key: Exclude<keyof SiteStyle, 'parts' | 'looks' | 'type'>, options: Array<[string, string]>) => (
     <label>
       {label}
       <select value={value[key] ?? ''} onChange={(e) => set(key, e.target.value)}>
@@ -94,6 +95,8 @@ export function StylePanel({ websiteId, value, designCss, onChange, onCancel, on
       {choose('Text font', 'bodyFont', fonts)}
       {choose('Corners', 'corners', [['square', 'Square'], ['soft', 'Soft'], ['round', 'Round']])}
       {choose('Spacing', 'spacing', [['compact', 'Compact'], ['roomy', 'Roomy']])}
+      <h4>Fonts and sizes</h4>
+      <TypeControls value={value.type ?? {}} onChange={(type) => onChange({ ...value, type })} />
       <h4>Ready-made looks</h4>
       <LookPicker kinds={['button', 'heading', 'card', 'image', 'section', 'header', 'footer']} value={value.looks ?? {}} onChange={(looks) => onChange({ ...value, looks })} css={`${designCss}${styleCss({ ...value, looks: {} })}`} />
       <p className="muted">Header and footer looks show in Preview.</p>

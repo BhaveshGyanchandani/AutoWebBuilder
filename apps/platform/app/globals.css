@@ -76,6 +76,10 @@ label.check{margin:4px 0 12px}label.check input{width:auto}
 .bar-group .btn{border-color:transparent}
 .builder-bar .btn,.builder-bar .gallery-open{padding:6px 9px;font-size:13px}
 .bar-group .btn[aria-pressed=true]{background:var(--button-bg);color:var(--button-text)}
+.type-controls details{border:1px solid var(--tool-line);border-radius:8px;padding:0 10px;margin:6px 0}
+.type-controls summary{cursor:pointer;padding:8px 0;margin:0;font-weight:600}
+.type-controls label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
+.type-controls select,.type-controls input{width:150px;margin:0;padding:4px 6px;background:var(--tool-bg);color:var(--tool-text);border:1px solid var(--tool-line);border-radius:6px}
 .look-picker{display:grid;gap:6px}
 .builder-image button.look-kind,.look-picker button.look-kind{display:flex;justify-content:space-between;gap:8px;width:100%;padding:9px 10px;border:1px solid var(--tool-line);border-radius:8px;background:var(--tool-bg);color:var(--tool-text);cursor:pointer;text-align:left}
 .look-kind small{opacity:.7}

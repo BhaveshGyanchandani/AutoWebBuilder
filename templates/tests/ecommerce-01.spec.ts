@@ -30,7 +30,7 @@ describe('ecommerce-01 registry', () => {
     const def = getTemplateDefinition('ecommerce-01')!;
     expect(def.pages.map((p) => p.pageType)).toEqual(['home', 'shop', 'about', 'contact', 'global']);
     expect(def.metadata.version).toBe('2.0.0');
-    expect(TEMPLATE_DEFINITIONS.map((t) => t.metadata.id)).toEqual(['ecommerce-01', 'ecommerce-02', 'ecommerce-03', 'bakery-01', 'bakery-02', 'bakery-03', 'instrument-01', 'instrument-02', 'business-01', 'restaurant-01', 'portfolio-01']);
+    expect(TEMPLATE_DEFINITIONS.map((t) => t.metadata.id)).toEqual(['ecommerce-01', 'ecommerce-02', 'ecommerce-03', 'bakery-01', 'bakery-02', 'bakery-03', 'instrument-01', 'instrument-02', 'cafe-01', 'fashion-01', 'flowers-01', 'grocery-01', 'custom-01', 'business-01', 'restaurant-01', 'portfolio-01']);
   });
 
   it('every page schema and default value is consistent', () => {
@@ -157,7 +157,7 @@ describe('ecommerce-01 content', () => {
     const ok = prod(site(undefined, {}, { theme: { primaryColor: '#112233' } }));
     expect(Object.values(ok).find((f) => f.path.endsWith('.css'))!.content).toContain('--primary:#112233');
     const bad = prod(site(undefined, {}, { theme: { primaryColor: 'red;}</style><script>x</script>', fontFamily: 'a;}' } }));
-    expect(Object.values(bad).find((f) => f.path.endsWith('.css'))!.content).toContain('--primary:#23392f');
+    expect(Object.values(bad).find((f) => f.path.endsWith('.css'))!.content).toContain('--primary:#2b2a27');
     expect(JSON.stringify(Object.values(bad).map((f) => f.content))).not.toContain('<script>x</script>');
   });
 });

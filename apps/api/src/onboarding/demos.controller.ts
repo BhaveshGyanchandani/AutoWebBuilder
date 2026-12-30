@@ -19,6 +19,11 @@ const SHOPS: Record<string, { company: string; categories: string[]; products: A
     categories: ['Strings', 'Keys & drums', 'Studio'],
     products: [['Acoustic guitar', 8500], ['Digital piano', 32000], ['Snare drum', 6400], ['Studio microphone', 5200], ['Practice amp', 7800], ['Violin outfit', 9800], ['Headphones', 3400], ['Student flute', 6900], ['Bass guitar', 14500]],
   },
+  cafe: { company: 'Corner Table', categories: ['Coffee', 'Plates', 'To take home'], products: [['Flat white', 180], ['Cold brew', 220], ['Masala toast', 160], ['House granola', 420], ['Espresso beans', 650], ['Banana bread', 140]] },
+  fashion: { company: 'Thread & Form', categories: ['Tops', 'Bottoms', 'Layers'], products: [['Linen shirt', 2200], ['Cotton tee', 900], ['Pleated trousers', 2600], ['Wool overshirt', 3800], ['Denim jacket', 4200], ['Knit cardigan', 3100]] },
+  flowers: { company: 'Petal & Stem', categories: ['Bouquets', 'Plants', 'Gifts'], products: [['Rose bouquet', 850], ['Lily arrangement', 1100], ['Peace lily', 650], ['Succulent trio', 540], ['Dried flower wreath', 1400], ['Gift hamper', 1900]] },
+  grocery: { company: 'Daily Basket', categories: ['Staples', 'Fresh', 'Snacks'], products: [['Basmati rice 5kg', 620], ['Cold pressed oil', 390], ['Seasonal fruit box', 450], ['Farm eggs', 110], ['Trail mix', 280], ['Jaggery', 120]] },
+  custom: { company: 'Your Business', categories: ['First group', 'Second group'], products: [['Sample item one', 500], ['Sample item two', 750], ['Sample item three', 900], ['Sample item four', 1200]] },
   general: {
     company: 'Everyday Store',
     categories: ['Home', 'Gifts', 'Essentials'],

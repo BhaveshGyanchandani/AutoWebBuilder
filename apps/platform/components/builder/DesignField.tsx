@@ -6,6 +6,8 @@ import type { BlockData } from '@website-platform/templates/dist/builder/blocks'
 import { safeDeclarations, type Design } from '@website-platform/templates/dist/builder/design';
 import type { LookKind } from '@website-platform/templates/dist/builder/looks';
 import { LookPicker, type Chosen } from './LookPicker';
+import type { TypeSet } from '@website-platform/templates/dist/builder/type';
+import { TypeControls } from './TypeControls';
 import { CodeButton } from './CodeEditor';
 import { ImageField } from './ImageField';
 
@@ -54,6 +56,10 @@ export function DesignField({ value, onChange, looks }: { value?: Design; onChan
           <LookPicker kinds={looks} value={(d.looks as Chosen) ?? {}} onChange={(next) => set('looks', Object.keys(next).length ? next : null)} />
         </details>
       )}
+      <details>
+        <summary>Fonts and sizes</summary>
+        <TypeControls value={(d.type as TypeSet) ?? {}} onChange={(next) => set('type', Object.keys(next).length ? next : null)} />
+      </details>
       <CodeButton value={(d.code as string) ?? ''} onApply={(code) => set('code', code)} />
       <details>
         <summary>Background</summary>

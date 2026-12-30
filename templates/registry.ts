@@ -7,6 +7,11 @@ import { instrument02Definition } from './instrument-02';
 import { ecommerce01Definition } from './ecommerce-01/definition';
 import { ecommerce02Definition } from './ecommerce-02';
 import { ecommerce03Definition } from './ecommerce-03';
+import { cafe01Definition } from './cafe-01';
+import { fashion01Definition } from './fashion-01';
+import { flowers01Definition } from './flowers-01';
+import { grocery01Definition } from './grocery-01';
+import { custom01Definition } from './custom-01';
 import { LEGACY_TEMPLATE_DEFINITIONS } from './legacy/definitions';
 
 /** Every template available to customers. Seeded into the `templates` / `page_schemas` tables. */
@@ -19,6 +24,11 @@ export const TEMPLATE_DEFINITIONS: TemplateDefinition[] = [
   bakery03Definition,
   instrument01Definition,
   instrument02Definition,
+  cafe01Definition,
+  fashion01Definition,
+  flowers01Definition,
+  grocery01Definition,
+  custom01Definition,
   ...LEGACY_TEMPLATE_DEFINITIONS,
 ];
 

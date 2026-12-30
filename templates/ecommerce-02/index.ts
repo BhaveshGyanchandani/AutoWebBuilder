@@ -14,5 +14,12 @@ export const ecommerce02Definition = classicDefinition(
 );
 
 export const ecommerce02 = classicStore(ecommerce02Definition, {
-  theme: { primary: '#0f6b4f', accent: '#f08a24', bg: '#f8fbf7', alt: '#eaf4ea', line: '#d9e8da', radius: '18px' },
+  theme: { primary: '#14573f', accent: '#e07a1f', bg: '#ffffff', alt: '#eef4ea', line: '#d5e2d3', radius: '10px', heading: 'ui-sans-serif,system-ui,"Segoe UI",sans-serif' },
+  css: `
+h1,h2{font-weight:800;letter-spacing:-.035em}
+.hero.hero-xl{background:var(--primary);color:#fff}.hero.hero-xl h1{font-size:clamp(2.8rem,6vw,5.2rem);line-height:.98}
+.hero .lead,.hero .pill,.hero .eyebrow{color:#fff}
+.hero .btn{background:var(--accent);border-color:var(--accent);color:#1c1204}.hero .btn.ghost{background:transparent;color:#fff;border-color:#fff}
+.hero .scene{background:var(--bg);border-radius:var(--radius);padding:24px}
+`,
 });

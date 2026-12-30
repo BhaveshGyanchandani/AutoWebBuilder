@@ -3,6 +3,8 @@ import type { TemplateModule } from '../types';
 import { builderCss } from '../builder/blocks';
 import { classicHomeLayout } from '../builder/default-layout';
 import { storeModule } from './build';
+import type { LayoutDocument } from '../builder/blocks';
+import type { Ctx } from './context';
 import { Layout } from './classic-layout';
 import { AboutPage, HomePage } from './classic-pages';
 import { sceneCss, type ShopKind } from './scenes';
@@ -22,14 +24,14 @@ const INSTRUMENTS = [
 ];
 
 /** The classic store design with a look of its own (colours, fonts, extra CSS). */
-export function classicStore(definition: TemplateDefinition, look: { kind?: ShopKind; theme?: Partial<Theme>; css?: string } = {}): TemplateModule {
+export function classicStore(definition: TemplateDefinition, look: { kind?: ShopKind; theme?: Partial<Theme>; css?: string; start?: (ctx: Ctx) => LayoutDocument } = {}): TemplateModule {
   const kind = look.kind ?? 'general';
   return storeModule({
     definition,
     listing: { path: '/shop/', page: 'shop', label: 'Shop' },
     kind,
     nav: [['home', '/', 'Home'], ['shop', '/shop/', 'Shop'], ['about', '/about/', 'About'], ['contact', '/contact/', 'Contact']],
-    builderLayout: (ctx) => classicHomeLayout(ctx, kind === 'instrument' ? 'instrument' : 'general'),
+    builderLayout: (ctx) => look.start ? look.start(ctx) : classicHomeLayout(ctx, kind),
     style: (custom) => {
       const theme = resolveTheme(custom, look.theme);
       const art = kind === 'instrument' ? `${artCss(Array(8).fill([theme.alt ?? '#f4efe8', theme.line ?? '#e6dfd4']), theme.primary, INSTRUMENTS)}.ph span{display:none}` : '';

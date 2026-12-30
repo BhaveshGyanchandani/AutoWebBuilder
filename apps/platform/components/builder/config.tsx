@@ -21,7 +21,7 @@ const image: Field = { type: 'custom', label: 'Picture', render: ({ value, onCha
 
 const align = options('Alignment', [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']]);
 const tone: Field = { type: 'custom', label: 'Colour style', render: ({ value, onChange }) => <ToneField value={value as string} onChange={onChange} /> };
-const art = options('Drawing to use when there is no picture', [['bakery', 'Bakery'], ['instrument', 'Music'], ['general', 'General'], ['none', 'None']]);
+const art = options('Drawing to use when there is no picture', [['bakery', 'Bakery'], ['instrument', 'Music'], ['general', 'General'], ['cafe', 'Café'], ['fashion', 'Clothing'], ['flowers', 'Flowers'], ['none', 'None']]);
 const icon = options('Icon', ['wheat', 'clock', 'gift', 'truck', 'shield', 'refresh', 'leaf', 'heart', 'star'].map((i) => [i, i]));
 const items = (label: string, arrayFields: Fields, defaultItemProps: Record<string, string>): Field => ({
   type: 'array',

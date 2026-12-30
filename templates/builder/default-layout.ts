@@ -1,3 +1,4 @@
+import type { ShopKind } from '../storefront-kit/scenes';
 import type { Ctx } from '../storefront-kit/context';
 import type { BlockData, LayoutDocument } from './blocks';
 
@@ -40,7 +41,7 @@ export function bakeryHomeLayout(ctx: Ctx, look: 'warm' | 'pastel' | 'rustic' = 
 }
 
 /** The classic store design (music and general shops). */
-export function classicHomeLayout(ctx: Ctx, kind: 'instrument' | 'general'): LayoutDocument {
+export function classicHomeLayout(ctx: Ctx, kind: ShopKind): LayoutDocument {
   const t = (section: string, field: string) => ctx.text('home', section, field);
   const list = (section: string) => ctx.list('home', section, 'items');
   const str = (v: unknown) => String(v ?? '');

@@ -4,6 +4,7 @@
  */
 import { scopeCss } from './code';
 import { looksCss } from './looks';
+import { typeCss } from './type';
 
 export type Design = Record<string, unknown>;
 
@@ -77,7 +78,9 @@ export function designCss(id: unknown, design: unknown): string {
   if (d.hover === 'lift') rules.push(`${sel} :is(.btn,.card,.benefit,.quote,img){transition:transform .2s}`, `${sel} :is(.btn,.card,.benefit,.quote,img):hover{transform:translateY(-4px)}`);
   const [phonePad, phoneText] = [num(d.phonePad, 0, 120), num(d.phoneText, 12, 28)];
   if (phonePad !== null) rules.push(`@media(max-width:759px){${sel},${sel}>*{padding-block:${phonePad}px}}`);
-  if (phoneText !== null) rules.push(`@media(max-width:759px){${sel} :is(p,li,.lead,.b-text){font-size:${phoneText}px}}`);
+  if (phoneText !== null) rules.push(`@media(max-width:759px){${sel} :is(p,li,.lead,.b-text):not(#_):not(#_){font-size:${phoneText}px}}`);
+  const type = typeCss(d.type, `${sel} `);
+  if (type) rules.unshift(type);
   if (d.hideOn === 'phone') rules.push(`@media(max-width:759px){${sel}{display:none!important}}`);
   if (d.hideOn === 'desktop') rules.push(`@media(min-width:760px){${sel}{display:none!important}}`);
   // The owner's own code goes last, so it wins over the controls above.

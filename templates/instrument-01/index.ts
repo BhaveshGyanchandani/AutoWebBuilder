@@ -25,5 +25,13 @@ export const instrument01Definition = classicDefinition(
 
 export const instrument01 = classicStore(instrument01Definition, {
   kind: 'instrument',
-  theme: { primary: '#4a2c17', accent: '#b9772f', bg: '#faf6ef', alt: '#f1e8da', line: '#e5d8c3', radius: '6px' },
+  theme: { primary: '#3a2212', accent: '#a5651f', bg: '#f5efe3', alt: '#eadfca', line: '#d6c6a8', radius: '2px' },
+  css: `
+.site-header{border-bottom:2px solid var(--ink)}
+.hero.hero-xl h1{font-size:clamp(3rem,5.8vw,5rem);line-height:1;font-weight:400}
+.hero .scene{background:var(--dark);border-radius:2px;padding:36px}
+.hero-photo{border-radius:2px}
+.sec-head h2{font-weight:400;font-style:italic}
+.card-media{border:1px solid var(--line)}
+`,
 });

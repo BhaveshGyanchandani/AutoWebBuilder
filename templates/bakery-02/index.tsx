@@ -129,6 +129,14 @@ export const bakery02 = bakeryTemplate({
 .card .card-media{width:100%;aspect-ratio:1;border-radius:50%}.card .badges{top:14%;left:50%;transform:translateX(-50%);white-space:nowrap;flex-wrap:nowrap}
 .card .btn{width:auto;padding-inline:22px}.more{margin-top:32px}
 .foot-center{text-align:center;padding-bottom:36px}.foot-center .muted-on-dark{margin-inline:auto}.foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:22px;margin:14px 0}.foot-center .social{justify-content:center}
+.btn{border-radius:99px}
+.hero{background:var(--primary);color:#fff}
+.hero h1{font-size:clamp(3rem,7vw,6rem);line-height:.95;font-weight:800}
+.hero .lead,.hero .pill,.hero .eyebrow{color:#fff}
+.hero .btn{background:#fff;border-color:#fff;color:var(--primary)}.hero .btn.ghost{background:transparent;color:#fff;border-color:#fff}
+.hero .scene{background:#fff;border-radius:40px;padding:24px}
+.sec-head.center{text-align:center}.sec-head.center .lead{margin-inline:auto}
+.benefit{border-top:6px dotted var(--accent)}.highlights .benefit{text-align:center}
 `,
   layout: Layout,
   home,

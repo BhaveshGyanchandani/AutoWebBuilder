@@ -5,7 +5,7 @@
 
 import type { ReactElement } from 'react';
 
-export type ShopKind = 'bakery' | 'instrument' | 'general';
+export type ShopKind = 'bakery' | 'instrument' | 'general' | 'cafe' | 'fashion' | 'flowers';
 export type SceneName = 'hero' | 'story';
 
 const WOOD = '#a86b3c';
@@ -149,10 +149,49 @@ const GeneralStory = () => (
   </>
 );
 
+const CafeScene = () => (
+  <g>
+    <rect className="sc-s" x="80" y="60" width="640" height="500" rx="12" />
+    <rect x="100" y="440" width="600" height="28" rx="6" fill={WOOD} />
+    <path d="M250 260h220v110c0 50-40 70-110 70s-110-20-110-70z" className="sc-p" />
+    <path d="M470 280c80-10 80 100 0 90" fill="none" className="sc-line" strokeWidth="22" />
+    <ellipse cx="360" cy="262" rx="110" ry="20" fill={WOOD_DARK} />
+    <path d="M320 225c-30-40 30-55 0-100M370 230c-30-40 30-55 0-100M420 225c-30-40 30-55 0-100" fill="none" stroke={STEEL} strokeWidth="10" strokeLinecap="round" />
+    <path d="M530 440c-5-55 25-80 75-80s80 25 75 80z" fill={CRUST} />
+  </g>
+);
+const FashionScene = () => (
+  <g>
+    <rect className="sc-s" x="80" y="60" width="640" height="500" rx="12" />
+    <path d="M130 130h540" className="sc-line" strokeWidth="12" fill="none" />
+    <path d="M230 130v40M400 130v40M570 130v40" className="sc-line" strokeWidth="6" fill="none" />
+    <path d="M200 170h60l50 50-30 30-15-15v220h-70V235l-15 15-30-30z" className="sc-p" />
+    <path d="M375 170h50l20 90-15 10 45 200H325l45-200-15-10z" className="sc-a" />
+    <path d="M540 170h60l40 40v120h-25v-80 230h-32V350h-6v130h-32V250v80h-25V210z" className="sc-ink" />
+    <rect x="100" y="510" width="600" height="14" rx="4" fill={WOOD} />
+  </g>
+);
+const FlowerScene = () => (
+  <g>
+    <rect className="sc-s" x="80" y="60" width="640" height="500" rx="12" />
+    <path d="M400 420C380 320 300 280 270 200M400 420C405 310 400 250 400 160M400 420C420 320 500 290 530 210M400 420C370 360 310 350 250 340M400 420c30-60 90-60 150-90" fill="none" stroke="#4f7a4a" strokeWidth="9" strokeLinecap="round" />
+    {[[270, 195], [400, 155], [532, 205], [248, 338], [552, 328]].map(([x, y], i) => (
+      <g key={i} transform={`translate(${x} ${y})`}>
+        {[0, 72, 144, 216, 288].map((a) => <ellipse key={a} className={i % 2 ? 'sc-p' : 'sc-a'} cx="0" cy="-30" rx="21" ry="30" transform={`rotate(${a})`} />)}
+        <circle r="17" fill="#f2c14e" />
+      </g>
+    ))}
+    <path d="M320 410h160l-22 130H342z" className="sc-ink" />
+  </g>
+);
+
 const SCENES: Record<ShopKind, Record<SceneName, () => ReactElement>> = {
   bakery: { hero: BakeryHero, story: BakeryStory },
   instrument: { hero: InstrumentHero, story: InstrumentStory },
   general: { hero: GeneralHero, story: GeneralStory },
+  cafe: { hero: CafeScene, story: CafeScene },
+  fashion: { hero: FashionScene, story: FashionScene },
+  flowers: { hero: FlowerScene, story: FlowerScene },
 };
 
 export function Scene({ kind, name, label }: { kind: ShopKind; name: SceneName; label: string }) {

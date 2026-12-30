@@ -1,3 +1,5 @@
+import { VERTICALS } from '../verticals';
+import { typeCss } from '../builder/type';
 import { LOOKS, looksCss } from '../builder/looks';
 import { PAGE_TEMPLATES } from '../builder/library';
 import { layoutSchema, saveSectionsSchema, saveSiteSchema, saveStyleSchema } from '../../packages/validation/src/layout';
@@ -201,7 +203,7 @@ describe('more blocks and controls', () => {
   it('turns movement and phone settings into fixed rules', () => {
     const css = designCss('A1', { animate: 'rise', hover: 'lift', phonePad: 8, phoneText: 15 });
     expect(css).toContain('animation:b-rise');
-    expect(css).toContain('@media(max-width:759px){.d-A1 :is(p,li,.lead,.b-text){font-size:15px}}');
+    expect(css).toContain('@media(max-width:759px){.d-A1 :is(p,li,.lead,.b-text):not(#_):not(#_){font-size:15px}}');
     expect(designCss('A1', { animate: 'x}body{', phoneText: 900 })).toBe('');
   });
 });
@@ -260,5 +262,40 @@ describe('style library', () => {
   it('page designs only use sections that exist', () => {
     const keys = new Set(SECTION_TEMPLATES.map((s) => s.key));
     for (const page of PAGE_TEMPLATES) expect(page.sections.filter((k) => !keys.has(k))).toEqual([]);
+  });
+});
+
+describe('typography', () => {
+  const set = { title: { font: 'poster', size: 80, weight: '900', case: 'uppercase' }, body: { italic: 'italic', line: '2' }, button: { spacing: '0.16em' } };
+
+  it('writes the chosen type for the whole shop and, more strongly, for one block', () => {
+    expect(styleCss({ type: set })).toContain('h1:not(#_){font-family:Impact');
+    expect(styleCss({ type: set })).toContain('main p:not(#_)');
+    const block = designCss('t1', { type: set });
+    expect(block).toContain('.d-t1 h1:not(#_):not(#_){');
+    expect(block).toContain('.d-t1 .btn:not(#_):not(#_){letter-spacing:0.16em}');
+  });
+
+  it('drops anything that is not on its lists', () => {
+    expect(typeCss({ title: { font: 'x;}', size: 9999, weight: 'toString', case: '}body{' }, nope: { font: 'modern' } })).toBe('');
+  });
+
+  it('keeps type through the server check', () => {
+    expect(saveStyleSchema.parse({ type: set, headingFont: 'poster' }).type).toEqual(set);
+    const parsed = layoutSchema.parse({ content: [{ type: 'Banner', props: { id: 'b', design: { type: set } } }] });
+    expect((parsed.content[0]!.props.design as { type: unknown }).type).toEqual(set);
+  });
+});
+
+describe('every shop design', () => {
+  const shops = VERTICALS.flatMap((v) => v.templates as readonly string[]);
+
+  it.each(shops)('%s builds a home page, and its editable page passes the server check', (id) => {
+    const data: SiteData = { websiteId: 'w', categories: [], products: [], config: { templateId: id, companyName: 'Test Shop', businessType: 'Shop', theme: {}, content: {} } };
+    const builder = builderFor(data)!;
+    expect(builder).toBeTruthy();
+    const files = buildSite(data, { siteUrl: 'https://x.example.com' });
+    expect(files.find((f) => f.path === 'index.html')!.content).toContain('Test Shop');
+    expect(() => layoutSchema.parse(builder.defaultLayout)).not.toThrow();
   });
 });

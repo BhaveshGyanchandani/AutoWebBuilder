@@ -127,13 +127,21 @@ function home(ctx: Ctx, { featured, categories }: StoreData) {
 
 export const bakery01 = bakeryTemplate({
   definition: bakery01Definition,
-  theme: { primary: '#7a3e1d', accent: '#c7741c', bg: '#fdf8f0', surface: '#fffdf9', alt: '#f6ecdd', ink: '#2b1b10', muted: '#6f5b4b', line: '#eadbc5', dark: '#2b1b10', radius: '20px' },
+  theme: { primary: '#7a3e1d', accent: '#c7741c',  surface: '#fffdf9',  ink: '#2b1b10', muted: '#6f5b4b', line: '#eadbc5', dark: '#2b1b10', radius: '2px', bg: '#f7f0e2', alt: '#efe4cf' },
   art: { gradients: [['#f6e3c5', '#e9c48f'], ['#f7dfc0', '#e3ad6c'], ['#f8e1d6', '#e8b7a0'], ['#f1dccb', '#cfa27f'], ['#f9e6cf', '#edbf85'], ['#efe0c6', '#cdac79'], ['#f3d9bd', '#d79a66'], ['#f6e8d2', '#dfc093']], stroke: '#7a3e1d' },
   css: `
 .brand .ic{color:var(--accent)}
-.hero-photo{aspect-ratio:1;border-radius:50% 50% var(--radius) var(--radius)}
+.hero-photo{aspect-ratio:1}
+.site-header{border-bottom:3px double var(--ink)}
+.hero h1{font-size:clamp(3rem,6.2vw,5.4rem);line-height:.98;font-weight:500}
+.hero .scene{background:var(--alt);border:1px solid var(--ink);border-radius:999px 999px 0 0;padding:28px 12px 0}
+.hero-photo{border-radius:999px 999px 0 0;border:1px solid var(--ink)}
+.sec-head h2{border-bottom:3px double var(--ink);padding-bottom:.3em;font-weight:500}
+.btn{text-transform:uppercase;letter-spacing:.09em;font-size:.82rem}
 `,
   layout: Layout,
   home,
   start: 'warm',
+  // Cream paper and square edges, like a printed baker's card.
+
 });
