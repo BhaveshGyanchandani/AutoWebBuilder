@@ -12,10 +12,11 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { api } from '../../lib/api';
 import { errorText } from '../../lib/hooks';
 import { builderConfig, toSaved } from './config';
-import { GalleryButton, LibraryContext, type Library, type SavedSection } from './Gallery';
+import { LibraryContext, type Library, type SavedSection } from './Gallery';
 import { PageSettings, type SiteSettings } from './PageSettings';
 import { HistoryDialog } from './HistoryDialog';
 import { StylePanel } from './StylePanel';
+import { Toolbar, ToolbarContext, type ToolbarState } from './Toolbar';
 import { PagesMenu, type MenuEntry, type SitePage } from './PagesMenu';
 
 interface Loaded {
@@ -28,6 +29,8 @@ interface Loaded {
   style: SiteStyle;
   saved: SavedSection[];
   settings: SiteSettings;
+  listing: BuilderEnv['ctx']['listing'];
+  kind: NonNullable<BuilderEnv['kind']>;
 }
 
 /** The canvas styles travel by context, so changing a colour does not rebuild the whole canvas. */
@@ -39,13 +42,13 @@ const VIEWPORTS = [
   { width: 1280, label: 'Desktop', icon: 'Monitor' as const },
 ];
 
-function envFor(site: SiteData): BuilderEnv {
-  const ctx = makeCtx(site, { mode: 'preview', basePath: '', sd: resolveSystemDesign() }, { pages: [] } as never, { path: '/product/', page: 'product', label: 'Products' });
+function envFor({ site, listing, kind }: Pick<Loaded, 'site' | 'listing' | 'kind'>): BuilderEnv {
+  const ctx = makeCtx(site, { mode: 'preview', basePath: '', sd: resolveSystemDesign() }, { pages: [] } as never, listing);
   const products = [...site.products].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
   const categories = site.categories
     .map((c) => ({ ...c, count: products.filter((p) => p.category?.id === c.id).length, cover: products.find((p) => p.category?.id === c.id)?.images[0]?.url }))
     .filter((c) => c.count > 0);
-  return { ctx, products, categories };
+  return { ctx, products, categories, kind };
 }
 
 /** Puck's own drag-and-drop styles, without the dashboard's: the canvas must look like the shop. */
@@ -112,11 +115,11 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
 
   const css = `${loaded?.css ?? ''}${styleCss(style)}`;
   const overrides = useMemo(
-    () => ({ headerActions: () => <GalleryButton />, iframe: ({ children, document: frame }: { children: ReactNode; document?: Document }) => <Canvas frame={frame}>{children}</Canvas> }),
+    () => ({ header: () => <Toolbar />, iframe: ({ children, document: frame }: { children: ReactNode; document?: Document }) => <Canvas frame={frame}>{children}</Canvas> }),
     [],
   );
 
-  const env = useMemo(() => (loaded ? envFor(loaded.site) : null), [loaded?.site]);
+  const env = useMemo(() => (loaded ? envFor(loaded) : null), [loaded?.site]);
   const library: Library | null = loaded && env && {
     env,
     css,
@@ -190,26 +193,21 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
     });
   };
 
+  const toolbar: ToolbarState = {
+    page, pages: loaded?.pages ?? [], busy, status, error, dirty, open,
+    managePages: () => setManaging(true),
+    style: () => setStyling(true),
+    settings: () => setConfiguring(true),
+    history: () => setBrowsing(true),
+    reset, preview, save,
+  };
+
   return (
+    <LibraryContext.Provider value={library}>
     <div className="builder">
-      <div className="builder-bar">
-        <Link className="btn ghost small" href="/website" onClick={(e) => { if (dirty() && !window.confirm('Leave without saving your changes?')) e.preventDefault(); }}>← Back</Link>
-        <select aria-label="Page being edited" value={page} onChange={(e) => open(e.target.value)} disabled={!loaded}>
-          <option value="home">Home page</option>
-          {loaded?.pages.map((p) => <option key={p.slug} value={p.slug}>{p.title}</option>)}
-        </select>
-        <button className="btn ghost small" type="button" onClick={() => setManaging(true)} disabled={!loaded}>Pages &amp; menu</button>
-        <button className="btn ghost small" type="button" onClick={() => setStyling(true)} disabled={!loaded}>Style</button>
-        <button className="btn ghost small" type="button" onClick={() => setConfiguring(true)} disabled={!loaded}>Settings</button>
-        <button className="btn ghost small" type="button" onClick={() => setBrowsing(true)} disabled={!loaded}>History</button>
-        <span className="builder-status" role="status">{error ? <span className="err">{error}</span> : status}</span>
-        <button className="btn ghost small" type="button" onClick={reset} disabled={busy || !loaded}>Start again</button>
-        <button className="btn ghost small" type="button" onClick={preview} disabled={busy || !loaded}>Preview</button>
-        <button className="btn small" type="button" onClick={save} disabled={busy || !loaded}>Save</button>
-      </div>
       {loaded && config && (
         <div className="builder-canvas">
-          <LibraryContext.Provider value={library}>
+          <ToolbarContext.Provider value={toolbar}>
           <CanvasCss.Provider value={css}>
           <Puck
             key={`${page}-${revision}`}
@@ -224,7 +222,7 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
             <Puck.Layout />
           </Puck>
           </CanvasCss.Provider>
-          </LibraryContext.Provider>
+          </ToolbarContext.Provider>
         </div>
       )}
       {styling && loaded && (
@@ -288,7 +286,13 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
           }}
         />
       )}
-      {!loaded && !error && <p className="muted" style={{ padding: 24 }}>Loading your page…</p>}
+      {!loaded && (
+        <p className="muted" style={{ padding: 24 }}>
+          {error ? <span className="err">{error} </span> : 'Loading your page… '}
+          <Link href="/website">← Back</Link>
+        </p>
+      )}
     </div>
+    </LibraryContext.Provider>
   );
 }

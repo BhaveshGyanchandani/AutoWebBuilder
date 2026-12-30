@@ -1,13 +1,15 @@
 'use client';
 
-/** The design controls every block has: colours, gradient, picture, spacing, size, border and CSS. */
+/** The design controls every block has: ready-made looks, colours, gradient, picture, spacing, size, border and CSS. */
 import { usePuck } from '@puckeditor/core';
 import type { BlockData } from '@website-platform/templates/dist/builder/blocks';
 import { safeDeclarations, type Design } from '@website-platform/templates/dist/builder/design';
+import type { LookKind } from '@website-platform/templates/dist/builder/looks';
+import { LookPicker, type Chosen } from './LookPicker';
 import { CodeButton } from './CodeEditor';
 import { ImageField } from './ImageField';
 
-export function DesignField({ value, onChange }: { value?: Design; onChange: (design: Design) => void }) {
+export function DesignField({ value, onChange, looks }: { value?: Design; onChange: (design: Design) => void; looks: LookKind[] }) {
   const d = value ?? {};
   const set = (key: string, next: unknown) => {
     const copy = { ...d, [key]: next };
@@ -46,6 +48,12 @@ export function DesignField({ value, onChange }: { value?: Design; onChange: (de
   return (
     <div className="design-field builder-image">
       <span>Design</span>
+      {looks.length > 0 && (
+        <details open>
+          <summary>Ready-made looks</summary>
+          <LookPicker kinds={looks} value={(d.looks as Chosen) ?? {}} onChange={(next) => set('looks', Object.keys(next).length ? next : null)} />
+        </details>
+      )}
       <CodeButton value={(d.code as string) ?? ''} onApply={(code) => set('code', code)} />
       <details>
         <summary>Background</summary>

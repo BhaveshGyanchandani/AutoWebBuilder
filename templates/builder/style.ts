@@ -4,6 +4,7 @@
  * types can reach the stylesheet as CSS.
  */
 import { PARTS } from '../theme/colours';
+import { looksCss } from './looks';
 
 export interface SiteStyle {
   /** A part's own colours; anything unset keeps following the common theme. */
@@ -16,6 +17,8 @@ export interface SiteStyle {
   bodyFont?: string;
   corners?: string;
   spacing?: string;
+  /** Ready-made looks for the whole shop: kind -> look. */
+  looks?: Record<string, string>;
 }
 
 /** System font stacks only: no downloads, no third-party requests. */
@@ -55,5 +58,5 @@ export function styleCss(style: unknown): string {
     if (background) vars.push(`--${name}-bg:${background}`);
     if (text) vars.push(`--${name}-text:${text}`);
   }
-  return `${vars.length ? `:root{${vars.join(';')}}` : ''}${space ? `.sec,.b-section.pad-large{padding-top:${space}px;padding-bottom:${space}px}` : ''}`;
+  return `${vars.length ? `:root{${vars.join(';')}}` : ''}${space ? `.sec,.b-section.pad-large{padding-top:${space}px;padding-bottom:${space}px}` : ''}${looksCss(s.looks)}`;
 }

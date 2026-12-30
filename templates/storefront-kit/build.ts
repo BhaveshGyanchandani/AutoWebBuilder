@@ -8,6 +8,7 @@ import { pageCount, paginate } from '../System_design_and_optimization/paginatio
 import { safeJson } from '../System_design_and_optimization/seo';
 import type { BuildContext, PageMeta, PublicCategory, PublicProduct, SiteData, TemplateFile, TemplateModule } from '../types';
 import { STOREFRONT_JS } from './client';
+import type { ShopKind } from './scenes';
 import { excerpt, safeLogo } from './components';
 import { effectivePrice, makeCtx, type Ctx, type Listing } from './context';
 import { CartPage, CheckoutPage, ContactPage, NotFoundPage, ProductPage, ShopPage } from './pages';
@@ -43,6 +44,8 @@ export interface StoreSpec {
   home(ctx: Ctx, data: StoreData): ReactNode;
   /** Lets owners redesign the home page in the page builder, starting from this document. */
   builderLayout?(ctx: Ctx): LayoutDocument;
+  /** Which built-in drawings suit this shop. */
+  kind?: ShopKind;
   /** The design's own menu: [page key, path, label]. */
   nav?: Array<[string, string, string]>;
   /** Template-specific content pages, e.g. About, Service, Gallery. */
@@ -231,6 +234,6 @@ export function storeModule(spec: StoreSpec): TemplateModule {
   return {
     definition: spec.definition,
     build: (site, build) => buildStore(spec, site, build),
-    ...(defaultLayout ? { builder: { css: (site: SiteData) => spec.style(site.config.theme).css, defaultLayout, nav: spec.nav ?? [] } } : {}),
+    ...(defaultLayout ? { builder: { css: (site: SiteData) => spec.style(site.config.theme).css, defaultLayout, nav: spec.nav ?? [], listing: spec.listing, kind: spec.kind ?? 'general' } } : {}),
   };
 }

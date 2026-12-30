@@ -27,8 +27,8 @@ export interface BakeryLook {
   layout(props: LayoutProps): ReactElement;
   home(ctx: Ctx, data: StoreData): ReactNode;
   featuredCount?: number;
-  /** Turns on the drag-and-drop page builder for the home page. */
-  builder?: boolean;
+  /** How the builder's starting page is arranged, to match this design. */
+  start?: 'warm' | 'pastel' | 'rustic';
 }
 
 /** A bakery store = shared commerce + shared Service/Gallery pages + one look. */
@@ -37,15 +37,16 @@ export function bakeryTemplate(look: BakeryLook): TemplateModule {
     definition: look.definition,
     listing: { path: '/product/', page: 'product', label: 'Products' },
     schemaType: 'Bakery',
+    kind: 'bakery',
     featuredCount: look.featuredCount,
     nav: BAKERY_NAV,
     style: (custom) => {
       const theme = resolveTheme(custom, look.theme);
-      return { css: [buildCss(theme), artCss(look.art.gradients, look.art.stroke), bakeryBaseCss, sceneCss, look.css, ...(look.builder ? [builderCss] : [])].join('\n'), themeColor: theme.primary };
+      return { css: [buildCss(theme), artCss(look.art.gradients, look.art.stroke), bakeryBaseCss, sceneCss, look.css, builderCss].join('\n'), themeColor: theme.primary };
     },
     layout: look.layout,
     home: look.home,
-    ...(look.builder ? { builderLayout: bakeryHomeLayout } : {}),
+    builderLayout: (ctx) => bakeryHomeLayout(ctx, look.start),
     pages: [
       { slug: 'service', title: 'Services', description: (ctx) => ctx.text('service', 'header', 'description'), render: (ctx) => ServicePage({ ctx }) },
       { slug: 'gallery', title: 'Gallery', description: (ctx) => ctx.text('gallery', 'header', 'description'), render: (ctx, data) => GalleryPage({ ctx, data }) },

@@ -13,6 +13,9 @@ const align = z.enum(['left', 'center', 'right']).default('left');
 const art = z.enum(['bakery', 'instrument', 'general', 'none']).default('none');
 const id = z.string().max(80);
 const hex = z.string().regex(/^$|^#[0-9a-fA-F]{6}$/).optional();
+const lookKey = z.string().max(20).optional();
+/** Keys into the style library (templates/builder/looks.ts), which ignores any it does not have. */
+const looks = z.object({ button: lookKey, heading: lookKey, card: lookKey, image: lookKey, section: lookKey, header: lookKey, footer: lookKey }).optional();
 const px = (max: number) => z.number().min(0).max(max).nullish();
 /** The same limits are enforced again when the page is drawn (templates/builder/design.ts). */
 const design = z
@@ -24,6 +27,7 @@ const design = z
     hideOn: z.enum(['', 'phone', 'desktop']).optional(), animate: z.enum(['', 'fade', 'rise', 'zoom']).optional(), hover: z.enum(['', 'lift']).optional(),
     phonePad: px(120), phoneText: z.number().min(12).max(28).nullish(), css: z.string().max(1000).optional(),
     code: z.string().max(12_000).optional(),
+    looks,
   })
   .optional();
 
@@ -52,7 +56,7 @@ const block = z.lazy(() =>
     of('Team', { title: short, subtitle: short, tone, items: z.array(z.object({ name: short, role: short, image })).max(12).default([]) }),
     of('Banner', { title: short, text: long, buttonText: short, buttonLink: link }),
     of('Products', { title: short, text: long, count: z.coerce.number().int().min(1).max(24).default(8), tone }),
-    of('Categories', { title: short, text: long, tone }),
+    of('Categories', { title: short, text: long, tone, view: z.enum(['tiles', 'circles', 'menu']).default('tiles') }),
     of('Section', { tone, padding: z.enum(['none', 'small', 'large']).default('large'), content: blocks.default([]) }),
     of('Columns', { columns: z.enum(['2', '3']).default('2'), valign: z.enum(['top', 'center']).default('top'), first: blocks.default([]), second: blocks.default([]), third: blocks.default([]) }),
     of('Spacer', { size: z.enum(['small', 'medium', 'large']).default('medium') }),
@@ -106,7 +110,7 @@ const part = z.object({ bg: colour, text: colour }).strict().optional();
 /** Keep the names in step with PARTS in templates/theme/colours.ts (a test checks this). */
 const parts = z.object({ announcement: part, header: part, button: part, banner: part, footer: part, own1: part, own2: part, own3: part }).strict().default({});
 export const saveStyleSchema = z
-  .object({ parts, primary: colour, accent: colour, bg: colour, ink: colour, headingFont: font, bodyFont: font, corners: z.enum(['', 'square', 'soft', 'round']).default(''), spacing: z.enum(['', 'compact', 'roomy']).default('') })
+  .object({ looks, parts, primary: colour, accent: colour, bg: colour, ink: colour, headingFont: font, bodyFont: font, corners: z.enum(['', 'square', 'soft', 'round']).default(''), spacing: z.enum(['', 'compact', 'roomy']).default('') })
   .strict();
 export type SaveStyleInput = z.infer<typeof saveStyleSchema>;
 

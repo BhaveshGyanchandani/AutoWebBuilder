@@ -19,7 +19,9 @@ What could be added or made better, grouped by who it helps. Size: **S** under h
 
 ## Page builder
 
-- [ ] Builder for the other shop designs, not only Golden Crust (L)
+- [x] Builder for the other shop designs, not only Golden Crust (L)
+- [x] Style library: ready-made looks for buttons, headings, cards, pictures, sections, header and footer
+- [x] Whole-page designs, a single top bar and a Full view
 - [ ] HTML editing as a "Custom block", with cleaning of pasted code (M)
 - [ ] More blocks: video, map, countdown, logo strip (M)
 - [ ] Autosave of a draft, so a closed tab loses nothing (M)

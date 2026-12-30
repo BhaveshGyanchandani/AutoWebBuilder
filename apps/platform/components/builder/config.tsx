@@ -1,5 +1,6 @@
 'use client';
 
+import type { LookKind } from '@website-platform/templates/dist/builder/looks';
 import type { Config, Field } from '@puckeditor/core';
 import { BLOCKS, SLOTS, type BlockData, type BuilderEnv } from '@website-platform/templates/dist/builder/blocks';
 import { designClass, designCss, type Design } from '@website-platform/templates/dist/builder/design';
@@ -21,7 +22,7 @@ const image: Field = { type: 'custom', label: 'Picture', render: ({ value, onCha
 const align = options('Alignment', [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']]);
 const tone: Field = { type: 'custom', label: 'Colour style', render: ({ value, onChange }) => <ToneField value={value as string} onChange={onChange} /> };
 const art = options('Drawing to use when there is no picture', [['bakery', 'Bakery'], ['instrument', 'Music'], ['general', 'General'], ['none', 'None']]);
-const icon = options('Icon', ['wheat', 'clock', 'gift', 'truck', 'shield', 'leaf', 'heart', 'star'].map((i) => [i, i]));
+const icon = options('Icon', ['wheat', 'clock', 'gift', 'truck', 'shield', 'refresh', 'leaf', 'heart', 'star'].map((i) => [i, i]));
 const items = (label: string, arrayFields: Fields, defaultItemProps: Record<string, string>): Field => ({
   type: 'array',
   label,
@@ -77,11 +78,11 @@ const SPECS: Record<string, Spec> = {
   Cards: { label: 'Feature cards', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('Cards', { icon, title: text('Title'), text: area('Description') }, { icon: 'star', title: 'New card', text: '' }) }, defaults: { subtitle: '', title: 'Why choose us', tone: 'plain', items: [{ icon: 'star', title: 'First reason', text: '' }] } },
   Reviews: { label: 'Customer reviews', fields: { title: text('Heading'), tone, items: items('Reviews', { name: text('Name'), quote: area('What they said') }, { name: 'Customer', quote: '' }) }, defaults: { title: 'What customers say', tone: 'soft', items: [] } },
   Products: { label: 'Products', fields: { title: text('Heading'), text: area('Description'), count: { type: 'number', label: 'How many to show', min: 1, max: 24 }, tone }, defaults: { title: 'Popular now', text: '', count: 8, tone: 'plain' } },
-  Categories: { label: 'Product categories', fields: { title: text('Heading'), text: area('Description'), tone }, defaults: { title: 'Shop by category', text: '', tone: 'plain' } },
+  Categories: { label: 'Product categories', fields: { title: text('Heading'), text: area('Description'), view: options('Shown as', [['tiles', 'Picture tiles'], ['circles', 'Circles'], ['menu', 'Price menu']]), tone }, defaults: { title: 'Shop by category', text: '', view: 'tiles', tone: 'plain' } },
   Faq: { label: 'Questions and answers', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('Questions', { question: text('Question'), answer: area('Answer') }, { question: 'New question', answer: '' }) }, defaults: { subtitle: '', title: 'Common questions', tone: 'plain', items: [{ question: 'Do you deliver?', answer: 'Yes, within a few kilometres.' }] } },
-  PriceList: { label: 'Price list', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('Prices', { name: text('Item'), note: text('Note'), price: text('Price') }, { name: 'New item', note: '', price: '' }) }, defaults: { subtitle: '', title: 'Our prices', tone: 'plain', items: [{ name: 'Sourdough loaf', note: 'Baked daily', price: '180' }] } },
+  PriceList: { label: 'Price list', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('Prices', { name: text('Item'), note: text('Note'), price: text('Price') }, { name: 'New item', note: '', price: '' }) }, defaults: { subtitle: '', title: 'Our prices', tone: 'plain', items: [{ name: 'First item', note: 'A short note', price: '180' }] } },
   Hours: { label: 'Opening hours', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('Days', { day: text('Day'), time: text('Hours') }, { day: 'New day', time: '' }) }, defaults: { subtitle: '', title: 'Opening hours', tone: 'plain', items: [{ day: 'Monday to Saturday', time: '7am to 7pm' }, { day: 'Sunday', time: 'Closed' }] } },
-  Team: { label: 'Team', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('People', { name: text('Name'), role: text('What they do'), image }, { name: 'New person', role: '', image: '' }) }, defaults: { subtitle: '', title: 'Who bakes for you', tone: 'plain', items: [{ name: 'Your name', role: 'Head baker', image: '' }] } },
+  Team: { label: 'Team', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('People', { name: text('Name'), role: text('What they do'), image }, { name: 'New person', role: '', image: '' }) }, defaults: { subtitle: '', title: 'Meet the team', tone: 'plain', items: [{ name: 'Your name', role: 'Owner', image: '' }] } },
   Banner: { label: 'Offer strip', fields: { title: text('Heading'), text: area('Description'), buttonText: text('Button'), buttonLink: link('Button opens') }, defaults: { title: 'Ready to order?', text: '', buttonText: 'Contact us', buttonLink: '/contact/' } },
   Spacer: { label: 'Empty space', fields: { size: options('Height', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']]) }, defaults: { size: 'medium' } },
   Divider: { label: 'Dividing line', fields: {}, defaults: {} },
@@ -93,7 +94,7 @@ const SPLITTABLE: Record<string, 'hero' | 'imageText' | 'cta'> = { Hero: 'hero',
 /** Library entries that are a block with different starting settings. Saved pages hold the base type. */
 const VARIANTS: Record<string, { base: string; label: string; defaults: () => Record<string, unknown> }> = {
   TextLead: { base: 'Text', label: 'Large intro text', defaults: () => ({ size: 'large' }) },
-  TextQuote: { base: 'Text', label: 'Quote', defaults: () => ({ format: 'quote', text: 'The best bread in town.' }) },
+  TextQuote: { base: 'Text', label: 'Quote', defaults: () => ({ format: 'quote', text: 'The best shop in town.' }) },
   TextList: { base: 'Text', label: 'Bullet list', defaults: () => ({ format: 'list', text: 'First point\nSecond point\nThird point' }) },
   ButtonOutline: { base: 'Button', label: 'Outline button', defaults: () => ({ variant: 'outline' }) },
   ButtonPair: { base: 'Button', label: 'Two buttons', defaults: () => ({ secondLabel: 'See products', secondLink: '/product/' }) },
@@ -123,20 +124,31 @@ export function toSaved(blocks: unknown): BlockData[] {
   });
 }
 
+/** Which parts of each block have ready-made looks. Containers reach everything inside them. */
+const EVERY_LOOK: LookKind[] = ['section', 'heading', 'button', 'card', 'image'];
+const LOOKS_FOR: Record<string, LookKind[]> = {
+  Heading: ['heading', 'section'], Text: ['section'], Button: ['button', 'section'], Image: ['image', 'section'], Collage: ['image', 'heading', 'section'],
+  Spacer: ['section'], Divider: [], Cards: ['card', 'heading', 'section'], Reviews: ['card', 'heading', 'section'], Faq: ['heading', 'section'],
+  PriceList: ['heading', 'section'], Hours: ['heading', 'section'], Team: ['image', 'heading', 'section'], Banner: ['button', 'heading', 'section'],
+  Products: ['card', 'image', 'button', 'heading', 'section'], Categories: ['image', 'heading', 'section'],
+};
+
 export function builderConfig(env: BuilderEnv): Config {
+  // Starting drawings follow the kind of shop.
+  const suited = (props: Record<string, unknown>) => (props.art === 'bakery' || props.art === 'general' ? { ...props, art: env.kind ?? 'general' } : props);
   const component = (type: string, spec: Spec) => {
     const Block = BLOCKS[type]!;
     const split = SPLITTABLE[type];
     const fields: Fields = {
       ...(split ? { split: { type: 'custom', label: 'Pieces', render: () => <SplitField build={(props) => composed(split, props, uid)} /> } } : {}),
+      design: { type: 'custom', label: 'Design', render: ({ value, onChange }) => <DesignField value={value as Design} onChange={onChange} looks={LOOKS_FOR[type] ?? EVERY_LOOK} /> },
       ...spec.fields,
-      design: { type: 'custom', label: 'Design', render: ({ value, onChange }) => <DesignField value={value as Design} onChange={onChange} /> },
       keep: { type: 'custom', label: 'Reuse', render: () => <SaveSectionField /> },
     };
     return {
       label: spec.label,
       fields,
-      defaultProps: spec.defaults,
+      defaultProps: suited(spec.defaults),
       render: (props: Record<string, unknown>) => {
         const block =
           type === 'Collage' && !(props.items as Photo[] | undefined)?.length ? (
@@ -161,16 +173,16 @@ export function builderConfig(env: BuilderEnv): Config {
     const base = SPECS[v.base]!;
     const item = component(v.base, { ...base, label: v.label });
     // Sections arrive already filled; everything else is the base settings with a few changed.
-    components[key] = { ...item, defaultProps: { ...base.defaults, ...v.defaults() } };
+    components[key] = { ...item, defaultProps: suited({ ...base.defaults, ...v.defaults() }) };
   }
   return {
     categories: {
-      layout: { title: 'Layout', components: ['Section', 'Columns', 'Spacer', 'Divider'] },
-      words: { title: 'Text', components: ['Heading', 'Text', 'TextLead', 'TextQuote', 'TextList'] },
-      buttons: { title: 'Buttons', components: ['Button', 'ButtonOutline', 'ButtonPair'] },
-      images: { title: 'Images', components: ['Image', 'ImageWide', 'ImageCircle', 'Collage', 'CollageBento', 'CollageFeature', 'CollageStrip'] },
+      layout: { defaultExpanded: false, title: 'Layout', components: ['Section', 'Columns', 'Spacer', 'Divider'] },
+      words: { defaultExpanded: false, title: 'Text', components: ['Heading', 'Text', 'TextLead', 'TextQuote', 'TextList'] },
+      buttons: { defaultExpanded: false, title: 'Buttons', components: ['Button', 'ButtonOutline', 'ButtonPair'] },
+      images: { defaultExpanded: false, title: 'Images', components: ['Image', 'ImageWide', 'ImageCircle', 'Collage', 'CollageBento', 'CollageFeature', 'CollageStrip'] },
       editable: { title: 'Sections you can rearrange', components: ['BuildHero', 'BuildImageText', 'BuildCards', 'BuildCta'] },
-      ready: { title: 'One-piece sections', components: ['Hero', 'ImageText', 'Cards', 'Reviews', 'Faq', 'PriceList', 'Hours', 'Team', 'Banner'] },
+      ready: { defaultExpanded: false, title: 'One-piece sections', components: ['Hero', 'ImageText', 'Cards', 'Reviews', 'Faq', 'PriceList', 'Hours', 'Team', 'Banner'] },
       shop: { title: 'Your shop', components: ['Products', 'Categories'] },
     },
     components,

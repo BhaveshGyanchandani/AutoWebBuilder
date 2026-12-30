@@ -1,5 +1,7 @@
 import type { TemplateDefinition } from '@website-platform/template-contract';
 import type { TemplateModule } from '../types';
+import { builderCss } from '../builder/blocks';
+import { classicHomeLayout } from '../builder/default-layout';
 import { storeModule } from './build';
 import { Layout } from './classic-layout';
 import { AboutPage, HomePage } from './classic-pages';
@@ -25,11 +27,14 @@ export function classicStore(definition: TemplateDefinition, look: { kind?: Shop
   return storeModule({
     definition,
     listing: { path: '/shop/', page: 'shop', label: 'Shop' },
+    kind,
+    nav: [['home', '/', 'Home'], ['shop', '/shop/', 'Shop'], ['about', '/about/', 'About'], ['contact', '/contact/', 'Contact']],
+    builderLayout: (ctx) => classicHomeLayout(ctx, kind === 'instrument' ? 'instrument' : 'general'),
     style: (custom) => {
       const theme = resolveTheme(custom, look.theme);
       const art = kind === 'instrument' ? `${artCss(Array(8).fill([theme.alt ?? '#f4efe8', theme.line ?? '#e6dfd4']), theme.primary, INSTRUMENTS)}.ph span{display:none}` : '';
       const story = '.story-grid{display:grid;gap:44px;align-items:center}@media(min-width:900px){.story-grid{grid-template-columns:1fr 1fr}}';
-      return { css: [buildCss(theme), sceneCss, story, art, look.css ?? ''].join('\n'), themeColor: theme.primary };
+      return { css: [buildCss(theme), sceneCss, story, art, look.css ?? '', builderCss].join('\n'), themeColor: theme.primary };
     },
     layout: Layout,
     home: (ctx, { featured, categories }) => HomePage({ ctx, kind, featured, categories }),

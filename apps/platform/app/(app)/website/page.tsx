@@ -74,9 +74,9 @@ export default function WebsitePage() {
         ))}
       </div>
 
-      {tab === 'edit' && site.templateId === 'bakery-01' && (
+      {tab === 'edit' && /^(bakery|instrument|ecommerce)-/.test(site.templateId) && (
         <div className="card row spread">
-          <div><strong>Design your home page</strong><p className="muted small">Drag, drop, add and remove sections. New, and for this design only so far.</p></div>
+          <div><strong>Design your home page</strong><p className="muted small">Drag, drop, add and remove sections, and add new pages.</p></div>
           <Link className="btn" href={'/builder/' + site.id}>Open page builder</Link>
         </div>
       )}

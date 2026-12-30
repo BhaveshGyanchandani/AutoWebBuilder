@@ -135,5 +135,5 @@ export const bakery01 = bakeryTemplate({
 `,
   layout: Layout,
   home,
-  builder: true,
+  start: 'warm',
 });

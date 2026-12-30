@@ -25,6 +25,8 @@ export interface BuilderEnv {
   /** Newest first. */
   products: PublicProduct[];
   categories: Array<PublicCategory & { cover?: string }>;
+  /** Which built-in drawings suit this shop. */
+  kind?: ShopKind;
 }
 
 /** A nested drop zone: Puck passes one in the editor, `renderBlocks` passes one when publishing. */
@@ -282,25 +284,46 @@ const Products = ({ env, ...p }: Props) => {
   );
 };
 
-const Categories = ({ env, ...p }: Props) =>
-  env.categories.length ? (
+const Categories = ({ env, ...p }: Props) => {
+  if (!env.categories.length) return <div className="b-block wrap"><p className="empty-note">Product categories will appear here.</p></div>;
+  const view = pick(p.view, ['tiles', 'circles', 'menu'], 'tiles');
+  const shown = env.categories.slice(0, view === 'menu' ? 4 : 6);
+  return (
     <section className={`sec ${tone(p.tone)}`}>
       <div className="wrap">
         <header className="sec-head center"><Heading2 title={p.title} text={p.text} /></header>
-        <div className="cat-grid">
-          {env.categories.slice(0, 6).map((c) => (
-            <a key={c.id} className={`cat-tile ph-${phIndex(c.name)}`} href={env.ctx.categoryHref(c)}>
-              {c.cover && <img src={c.cover} alt="" width={480} height={360} />}
-              <span className="cat-shade" />
-              <span className="cat-info"><strong>{c.name}</strong><small>{c.count} {c.count === 1 ? 'item' : 'items'}</small></span>
-            </a>
-          ))}
-        </div>
+        {view === 'menu' ? (
+          <div className="b-menu">
+            {shown.map((c) => (
+              <div key={c.id}>
+                <h3><a href={env.ctx.categoryHref(c)}>{c.name}</a></h3>
+                <ul>
+                  {env.products.filter((x) => x.category?.id === c.id).slice(0, 5).map((x) => (
+                    <li key={x.id}><a href={env.ctx.productHref(x)}>{x.name}</a><span className="dots" /><span>{env.ctx.money(x.discountPrice ?? x.price)}</span></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className={view === 'circles' ? 'b-circles' : 'cat-grid'}>
+            {shown.map((c) => (
+              <a key={c.id} className={view === 'circles' ? undefined : `cat-tile ph-${phIndex(c.name)}`} href={env.ctx.categoryHref(c)}>
+                {view === 'circles' ? <span className={`b-circle ph-${phIndex(c.name)}`}>{c.cover && <img src={c.cover} alt="" width={160} height={160} />}</span> : c.cover && <img src={c.cover} alt="" width={480} height={360} />}
+                {view === 'circles' ? <strong>{c.name}</strong> : (
+                  <>
+                    <span className="cat-shade" />
+                    <span className="cat-info"><strong>{c.name}</strong><small>{c.count} {c.count === 1 ? 'item' : 'items'}</small></span>
+                  </>
+                )}
+              </a>
+            ))}
+          </div>
+        )}
       </div>
     </section>
-  ) : (
-    <div className="b-block wrap"><p className="empty-note">Product categories will appear here.</p></div>
   );
+};
 
 const Section = (p: Props) => {
   const Content = p.content as Slot;
@@ -403,5 +426,7 @@ export const builderCss = `
 .b-team{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));max-width:960px;margin-inline:auto}.b-team figure{margin:0;text-align:center}.b-team img,.b-initial{width:140px;height:140px;border-radius:50%;object-fit:cover;margin:0 auto 10px}.b-initial{display:grid;place-items:center;background:var(--alt);color:var(--ink);font-size:2.4rem}.b-team small{display:block;opacity:.7}
 .b-whatsapp{position:fixed;right:16px;bottom:16px;z-index:50;padding:12px 18px;border-radius:99px;background:#1f8f4e;color:#fff;font-weight:600;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 @media(prefers-reduced-motion:no-preference){@keyframes b-fade{from{opacity:0}}@keyframes b-rise{from{opacity:0;transform:translateY(28px)}}@keyframes b-zoom{from{opacity:0;transform:scale(.94)}}}
+.b-circles{display:flex;flex-wrap:wrap;justify-content:center;gap:30px}.b-circles a{display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none}.b-circle{display:block;width:140px;height:140px;border-radius:50%;overflow:hidden;box-shadow:var(--shadow)}.b-circle img{width:100%;height:100%;object-fit:cover}
+.b-menu{display:grid;gap:44px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}.b-menu h3 a,.b-menu li a{text-decoration:none}.b-menu ul{list-style:none;margin:0;padding:0}.b-menu li{display:flex;align-items:baseline;gap:10px;padding:7px 0}.b-menu .dots{flex:1;border-bottom:1px dotted var(--line)}
 .b-rule{border:0;border-top:1px solid var(--line);margin:24px 0}
 `;

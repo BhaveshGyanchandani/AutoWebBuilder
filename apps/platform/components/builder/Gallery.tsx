@@ -3,7 +3,7 @@
 /** The section gallery and the owner's own saved sections ("My sections"). */
 import { usePuck } from '@puckeditor/core';
 import { layoutCss, renderBlocks, type BlockData, type BuilderEnv } from '@website-platform/templates/dist/builder/blocks';
-import { SECTION_TEMPLATES, withNewIds } from '@website-platform/templates/dist/builder/library';
+import { PAGE_TEMPLATES, SECTION_TEMPLATES, withNewIds } from '@website-platform/templates/dist/builder/library';
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -27,14 +27,15 @@ export interface Library {
 export const LibraryContext = createContext<Library | null>(null);
 export const uid = () => Math.random().toString(36).slice(2, 10);
 const MINE = 'My sections';
+const PAGES = 'Whole pages';
 const ROOT = 'root:default-zone';
 
 /** A true miniature of the section, drawn with the shop's own styles. */
-function Thumb({ block, env, css }: { block: BlockData; env: BuilderEnv; css: string }) {
+function Thumb({ blocks, env, css }: { blocks: BlockData[]; env: BuilderEnv; css: string }) {
   const html = useMemo(() => {
-    const doc = { content: [block] };
+    const doc = { content: blocks };
     return `<!doctype html><style>${css}${layoutCss(doc)}a{pointer-events:none}body{margin:0;overflow:hidden}</style>${renderToStaticMarkup(<>{renderBlocks(doc, env)}</>)}`;
-  }, [block, env, css]);
+  }, [blocks, env, css]);
   return <span className="gallery-thumb"><iframe title="" tabIndex={-1} sandbox="" loading="lazy" srcDoc={html} /></span>;
 }
 
@@ -50,16 +51,20 @@ export function GalleryButton() {
     if (open && !dialog.current?.open) dialog.current?.showModal();
   }, [open]);
 
-  const groups = [...new Set(SECTION_TEMPLATES.map((s) => s.group)), MINE];
-  const designs = useMemo(() => SECTION_TEMPLATES.map((s) => ({ key: s.key, group: s.group, name: s.name, block: s.build(uid) })), []);
-  const shown = group === MINE ? library.saved.map((s) => ({ key: s.id, group: MINE, name: s.name, block: s.block })) : designs.filter((d) => d.group === group);
+  const groups = [...new Set(SECTION_TEMPLATES.map((s) => s.group)), PAGES, MINE];
+  const designs = useMemo(() => {
+    const sections = SECTION_TEMPLATES.map((s) => ({ key: s.key, group: s.group, name: s.name, blocks: [s.build(uid, library.env.kind)] }));
+    const pages = PAGE_TEMPLATES.map((p) => ({ key: p.key, group: PAGES, name: p.name, blocks: p.sections.map((k) => SECTION_TEMPLATES.find((s) => s.key === k)!.build(uid, library.env.kind)) }));
+    return [...sections, ...pages];
+  }, [library.env.kind]);
+  const shown = group === MINE ? library.saved.map((s) => ({ key: s.id, group: MINE, name: s.name, blocks: [s.block] })) : designs.filter((d) => d.group === group);
 
   /** Goes under the selected section, or at the end of the page. Undo takes it away again. */
-  function add(block: BlockData) {
+  function add(blocks: BlockData[]) {
     const content = [...appState.data.content];
     const at = appState.ui.itemSelector;
     const index = at && (at.zone ?? ROOT) === ROOT ? at.index + 1 : content.length;
-    content.splice(index, 0, withNewIds(block, uid) as never);
+    content.splice(index, 0, ...blocks.map((block) => withNewIds(block, uid) as never));
     dispatch({ type: 'setData', data: { ...appState.data, content }, recordHistory: true });
     dispatch({ type: 'setUi', ui: { itemSelector: { index, zone: ROOT } } });
     setOpen(false);
@@ -92,8 +97,8 @@ export function GalleryButton() {
           <div className="gallery-grid">
             {shown.map((d) => (
               <div className="gallery-card" key={d.key}>
-                <button type="button" className="gallery-use" aria-label={`Add ${d.name}`} onClick={() => add(d.block)}>
-                  <Thumb block={d.block} env={library.env} css={library.css} />
+                <button type="button" className="gallery-use" aria-label={`Add ${d.name}`} onClick={() => add(d.blocks)}>
+                  <Thumb blocks={d.blocks} env={library.env} css={library.css} />
                   <span>{d.name}</span>
                 </button>
                 {group === MINE && <button type="button" onClick={() => void forget(d.key)}>Remove</button>}

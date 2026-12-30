@@ -3,6 +3,7 @@
  * Every value is re-checked here, so nothing an owner types can leave its own rule.
  */
 import { scopeCss } from './code';
+import { looksCss } from './looks';
 
 export type Design = Record<string, unknown>;
 
@@ -67,6 +68,7 @@ export function designCss(id: unknown, design: unknown): string {
   if (width) own.push(`max-width:${width}`, 'margin-inline:auto', 'width:100%');
   const shadow = typeof d.shadow === 'string' ? SHADOWS[d.shadow] : undefined;
   if (shadow) own.push(`box-shadow:${shadow}`);
+  const looks = looksCss(d.looks, `${sel} `);
   const custom = safeDeclarations(d.css);
   if (custom) own.push(custom);
   // A hand-written text colour must also reach the softer paragraph text.
@@ -79,5 +81,5 @@ export function designCss(id: unknown, design: unknown): string {
   if (d.hideOn === 'phone') rules.push(`@media(max-width:759px){${sel}{display:none!important}}`);
   if (d.hideOn === 'desktop') rules.push(`@media(min-width:760px){${sel}{display:none!important}}`);
   // The owner's own code goes last, so it wins over the controls above.
-  return `${own.length ? `${sel}{${own.join(';')}}` : ''}${rules.join('')}${scopeCss(d.code, sel).css}`;
+  return `${looks}${own.length ? `${sel}{${own.join(';')}}` : ''}${rules.join('')}${scopeCss(d.code, sel).css}`;
 }

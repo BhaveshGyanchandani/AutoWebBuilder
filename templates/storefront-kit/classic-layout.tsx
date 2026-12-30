@@ -1,16 +1,16 @@
-import type { ReactNode } from 'react';
+import type { LayoutProps } from './build';
 import { CartButton, CartDrawer, SearchForm, Social, safeLogo } from './components';
-import type { Ctx } from './context';
 import { Icon } from './icons';
 
 /** Header, announcement bar, cart drawer and footer shared by every page. */
-export function Layout({ ctx, page, categoryNav, children }: { ctx: Ctx; page: string; categoryNav: Array<{ name: string; href: string }>; children: ReactNode }) {
+export function Layout({ ctx, page, categoryNav, children, nav }: LayoutProps) {
   const logo = safeLogo(ctx.site.config.logo);
   const announcement = ctx.text('global', 'announcement', 'text');
   const email = ctx.text('global', 'footer', 'email');
   const phone = ctx.text('global', 'footer', 'phone');
   const address = ctx.text('global', 'footer', 'address');
-  const nav: Array<[string, string, string]> = [['shop', '/shop/', 'Shop'], ['about', '/about/', 'About'], ['contact', '/contact/', 'Contact']];
+  // The shop's name already links home.
+  const links = nav.filter((n) => n.key !== 'home');
 
   return (
     <>
@@ -24,7 +24,7 @@ export function Layout({ ctx, page, categoryNav, children }: { ctx: Ctx; page: s
             <span>{ctx.companyName}</span>
           </a>
           <nav id="primary-nav" className="nav" aria-label="Primary">
-            {nav.map(([key, path, label]) => <a key={key} href={ctx.href(path)} {...(page === key ? { 'aria-current': 'page' as const } : {})}>{label}</a>)}
+            {links.map(({ key, href, label }) => <a key={key} href={href} {...(page === key ? { 'aria-current': 'page' as const } : {})}>{label}</a>)}
             {categoryNav.slice(0, 4).map((c) => <a key={c.href} className="nav-cat" href={c.href}>{c.name}</a>)}
           </nav>
           <div className="actions">
@@ -53,8 +53,7 @@ export function Layout({ ctx, page, categoryNav, children }: { ctx: Ctx; page: s
           <div>
             <h2 className="foot-h">Company</h2>
             <ul>
-              <li><a href={ctx.href('/about/')}>About us</a></li>
-              <li><a href={ctx.href('/contact/')}>Contact</a></li>
+              {links.filter((n) => n.key !== 'shop').map((n) => <li key={n.key}><a href={n.href}>{n.label}</a></li>)}
               <li><a href={ctx.href('/cart/')}>Your cart</a></li>
             </ul>
           </div>

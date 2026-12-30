@@ -1,3 +1,5 @@
+import { LOOKS, looksCss } from '../builder/looks';
+import { PAGE_TEMPLATES } from '../builder/library';
 import { layoutSchema, saveSectionsSchema, saveSiteSchema, saveStyleSchema } from '../../packages/validation/src/layout';
 import { styleCss } from '../builder/style';
 import { PARTS, partsCss } from '../theme/colours';
@@ -8,6 +10,9 @@ import { layoutCss, renderBlocks, type BuilderEnv } from '../builder/blocks';
 import { designCss } from '../builder/design';
 import { scopeCss } from '../builder/code';
 import { composed } from '../builder/presets';
+import { buildSite } from '../build-site';
+import { builderFor } from '../builder/server';
+import type { SiteData } from '../types';
 import { SECTION_TEMPLATES, withNewIds } from '../builder/library';
 
 const env = { ctx: { companyName: 'Crumb', href: (p: string) => `/base${p}` }, products: [], categories: [] } as unknown as BuilderEnv;
@@ -198,5 +203,62 @@ describe('more blocks and controls', () => {
     expect(css).toContain('animation:b-rise');
     expect(css).toContain('@media(max-width:759px){.d-A1 :is(p,li,.lead,.b-text){font-size:15px}}');
     expect(designCss('A1', { animate: 'x}body{', phoneText: 900 })).toBe('');
+  });
+});
+
+const makeSite = (templateId: string): SiteData => ({
+  websiteId: 'w1',
+  apiUrl: 'http://api.test',
+  config: { templateId, companyName: 'Crumb & Co', currency: 'INR', content: {} },
+  products: [],
+  categories: [],
+});
+
+describe('builder on every shop design', () => {
+  const ids = ['bakery-01', 'bakery-02', 'bakery-03', 'instrument-01', 'instrument-02', 'ecommerce-01', 'ecommerce-02', 'ecommerce-03'];
+
+  it.each(ids)('%s starts from a page the server accepts and publishes it with the owner menu', (templateId) => {
+    const site = makeSite(templateId);
+    const support = builderFor(site)!;
+    const parsed = layoutSchema.safeParse(support.defaultLayout);
+    expect(parsed.success ? '' : parsed.error.issues[0]?.message).toBe('');
+
+    const heading = { type: 'Heading', props: { id: 'Heading-x', title: 'Built by me', subtitle: '', size: 'hero', align: 'center' } };
+    const pages = [{ slug: 'our-news', title: 'Our news' }];
+    site.config.content = { home: { _layout: { document: { content: [...support.defaultLayout.content, heading] }, pages } } };
+    const files = buildSite(site, { mode: 'preview', basePath: '' });
+    const home = files.find((f) => f.path === 'index.html')!.content;
+    expect(home).toContain('Built by me');
+    expect(home).toContain('href="/our-news/"');
+    expect(files.some((f) => f.path === 'our-news/index.html')).toBe(true);
+  });
+});
+
+describe('style library', () => {
+  it('every look stays inside the block it was given to', () => {
+    for (const [kind, looks] of Object.entries(LOOKS)) {
+      for (const key of Object.keys(looks)) {
+        const css = designCss('abc', { looks: { [kind]: key } });
+        const selectors = css.replace(/\{[^}]*\}/g, '\n').split('\n').filter(Boolean).flatMap((line) => line.split(/,(?![^(]*\))/));
+        expect({ kind, key, loose: selectors.filter((x) => !x.startsWith('.d-abc')) }).toEqual({ kind, key, loose: [] });
+      }
+    }
+  });
+
+  it('ignores a look it does not have', () => {
+    expect(looksCss({ button: 'x}body{display:none', nope: 'pill', heading: 'toString' })).toBe('');
+    expect(styleCss({ looks: { button: 'pill' } })).toContain('.btn{border-radius:99px}');
+  });
+
+  it('keeps looks through the server check, for a block and for the whole shop', () => {
+    const block = { type: 'Banner', props: { id: 'b1', design: { looks: { button: 'glow' } } } };
+    const parsed = layoutSchema.parse({ content: [block] });
+    expect((parsed.content[0]!.props.design as { looks: unknown }).looks).toEqual({ button: 'glow' });
+    expect(saveStyleSchema.parse({ looks: { header: 'dark' } }).looks).toEqual({ header: 'dark' });
+  });
+
+  it('page designs only use sections that exist', () => {
+    const keys = new Set(SECTION_TEMPLATES.map((s) => s.key));
+    for (const page of PAGE_TEMPLATES) expect(page.sections.filter((k) => !keys.has(k))).toEqual([]);
   });
 });

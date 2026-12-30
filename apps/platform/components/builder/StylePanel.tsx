@@ -1,10 +1,11 @@
 'use client';
 
 /** Colours, fonts, corners and spacing for the whole shop, shown live on the canvas beside it. */
-import { FONTS, type SiteStyle } from '@website-platform/templates/dist/builder/style';
+import { FONTS, styleCss, type SiteStyle } from '@website-platform/templates/dist/builder/style';
 import { PARTS } from '@website-platform/templates/dist/theme/colours';
 import { useState } from 'react';
 import { api } from '../../lib/api';
+import { LookPicker } from './LookPicker';
 import { errorText } from '../../lib/hooks';
 
 const COLOURS = [['primary', 'Main colour'], ['accent', 'Highlight colour'], ['bg', 'Background'], ['ink', 'Text']] as const;
@@ -38,7 +39,7 @@ export function StylePanel({ websiteId, value, designCss, onChange, onCancel, on
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const set = (key: Exclude<keyof SiteStyle, 'parts'>, next: string) => onChange({ ...value, [key]: next });
+  const set = (key: Exclude<keyof SiteStyle, 'parts' | 'looks'>, next: string) => onChange({ ...value, [key]: next });
   const shown = (key: (typeof COLOURS)[number][0]) => value[key] || designColour(designCss, key);
 
   const warnings = [
@@ -65,7 +66,7 @@ export function StylePanel({ websiteId, value, designCss, onChange, onCancel, on
     else delete parts[name];
     onChange({ ...value, parts });
   };
-  const choose = (label: string, key: Exclude<keyof SiteStyle, 'parts'>, options: Array<[string, string]>) => (
+  const choose = (label: string, key: Exclude<keyof SiteStyle, 'parts' | 'looks'>, options: Array<[string, string]>) => (
     <label>
       {label}
       <select value={value[key] ?? ''} onChange={(e) => set(key, e.target.value)}>
@@ -93,6 +94,9 @@ export function StylePanel({ websiteId, value, designCss, onChange, onCancel, on
       {choose('Text font', 'bodyFont', fonts)}
       {choose('Corners', 'corners', [['square', 'Square'], ['soft', 'Soft'], ['round', 'Round']])}
       {choose('Spacing', 'spacing', [['compact', 'Compact'], ['roomy', 'Roomy']])}
+      <h4>Ready-made looks</h4>
+      <LookPicker kinds={['button', 'heading', 'card', 'image', 'section', 'header', 'footer']} value={value.looks ?? {}} onChange={(looks) => onChange({ ...value, looks })} css={`${designCss}${styleCss({ ...value, looks: {} })}`} />
+      <p className="muted">Header and footer looks show in Preview.</p>
       <details>
         <summary>Colours for separate parts</summary>
         <p>Each part follows the colours above until you give it its own.</p>
