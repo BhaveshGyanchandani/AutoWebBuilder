@@ -1,49 +1,53 @@
-import { TEMPLATE_DEFINITIONS } from '@website-platform/templates/dist/registry';
-import { VERTICALS } from '@website-platform/templates/dist/verticals';
 import Link from 'next/link';
+import type { CSSProperties, ReactNode } from 'react';
+import type { Design } from './catalogue';
 
-/** Every design on offer, grouped by kind of shop, from the same list the sign-up flow uses. */
-export const KINDS = VERTICALS.map((v) => ({
-  id: v.id,
-  label: v.label,
-  group: v.group,
-  description: v.description,
-  designs: v.templates.flatMap((id) => TEMPLATE_DEFINITIONS.filter((t) => t.metadata.id === id).map((t) => ({ id, name: t.metadata.name, description: t.metadata.description }))),
-}));
-/** Kinds under their headings, in the order of the list. */
-export const GROUPS = [...new Set(KINDS.map((k) => k.group))].map((name) => ({ name, id: name.toLowerCase().replace(/[^a-z]+/g, '-'), kinds: KINDS.filter((k) => k.group === name) }));
-export const DESIGN_COUNT = KINDS.reduce((n, k) => n + k.designs.length, 0);
-
-/** A live miniature of a demo shop inside a browser frame. */
-export function Frame({ id, title }: { id: string; title: string }) {
+/** A live miniature of a demo shop inside a browser or phone. */
+export function Frame({ id, title, device = 'desktop' }: { id: string; title: string; device?: 'desktop' | 'phone' }) {
   return (
-    <div className="mk-frame">
+    <div className={`mk-frame ${device}`}>
       <div className="mk-frame-bar" aria-hidden="true"><i /><i /><i /></div>
       <div className="mk-frame-view"><iframe src={`/demos/${id}`} title={title} loading="lazy" tabIndex={-1} sandbox="allow-same-origin" scrolling="no" /></div>
     </div>
   );
 }
 
-export function DesignCard({ id, name, description }: { id: string; name: string; description: string }) {
+export function DesignCard({ id, name, description, kind, style }: Pick<Design, 'id' | 'name' | 'description' | 'kind'> & { style?: CSSProperties }) {
   return (
-    <article className="mk-design">
-      <Frame id={id} title={`${name} preview`} />
-      <h3>{name}</h3>
-      <p>{description}</p>
-      <div className="mk-actions">
-        <a className="mk-link" href={`/demos/${id}`} target="_blank" rel="noreferrer">Open demo<span className="mk-sr"> of {name}</span></a>
-        <Link className="mk-link" href={`/create?design=${id}`}>Use this design</Link>
+    <article className="mk-design" style={style}>
+      <div className="mk-design-shot">
+        <Frame id={id} title={`${name} preview`} />
+        <div className="mk-design-over">
+          <a className="mk-btn light" href={`/demos/${id}`} target="_blank" rel="noreferrer">Live demo<span className="mk-sr"> of {name}</span></a>
+          <Link className="mk-btn" href={`/create?design=${id}`}>Use design<span className="mk-sr"> {name}</span></Link>
+        </div>
       </div>
+      <p className="mk-tag">{kind}</p>
+      <h3>{name}</h3>
+      <p className="mk-clamp">{description}</p>
     </article>
   );
 }
 
-export function PageHead({ title, text }: { title: string; text: string }) {
+export function SectionHead({ eyebrow, title, text, center, children }: { eyebrow: string; title: ReactNode; text?: string; center?: boolean; children?: ReactNode }) {
+  return (
+    <div className={`mk-sechead${center ? ' center' : ''}`} data-reveal>
+      <p className="mk-eyebrow">{eyebrow}</p>
+      <h2>{title}</h2>
+      {text && <p>{text}</p>}
+      {children}
+    </div>
+  );
+}
+
+export function PageHead({ eyebrow, title, text, children }: { eyebrow: string; title: ReactNode; text: string; children?: ReactNode }) {
   return (
     <section className="mk-head">
       <div className="mk-wrap">
+        <p className="mk-eyebrow">{eyebrow}</p>
         <h1>{title}</h1>
         <p className="mk-lead">{text}</p>
+        {children}
       </div>
     </section>
   );
@@ -52,11 +56,12 @@ export function PageHead({ title, text }: { title: string; text: string }) {
 export function CallToAction() {
   return (
     <section className="mk-cta">
-      <div className="mk-wrap">
-        <h2>Have a look, then make it yours.</h2>
+      <div className="mk-wrap" data-reveal>
+        <h2>Your shop could be <em>online</em> with your own words on it.</h2>
+        <p>Pick a design, add what you sell, check the private preview and publish.</p>
         <div className="mk-actions">
-          <Link className="mk-btn" href="/create">Start your website</Link>
-          <Link className="mk-link" href="/enquire">Or ask us a question</Link>
+          <Link className="mk-btn lime" href="/create">Start your website</Link>
+          <Link className="mk-btn ghost" href="/enquire">Ask us a question</Link>
         </div>
       </div>
     </section>

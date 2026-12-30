@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
-import { useAuth } from '../../lib/auth';
-import { errorText } from '../../lib/hooks';
+import { useAuth } from '../../../lib/auth';
+import { errorText } from '../../../lib/hooks';
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -27,7 +27,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="auth">
+    <div className="auth">
       <h1>Create your account</h1>
       <p className="sub">Pick a template, add your business info, go live.</p>
       <form className="card" onSubmit={submit}>
@@ -44,11 +44,11 @@ export default function RegisterPage() {
           <input id="password" name="password" type="password" autoComplete="new-password" required minLength={10} maxLength={128} />
         </div>
         {error && <p className="err" role="alert">{error}</p>}
-        <button className="btn" disabled={busy}>{busy ? 'Creating…' : 'Create account'}</button>
+        <button className="mk-btn" disabled={busy}>{busy ? 'Creating…' : 'Create account'}</button>
       </form>
       <p>
         Already have an account? <Link href="/login">Sign in</Link>
       </p>
-    </main>
+    </div>
   );
 }

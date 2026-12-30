@@ -3,11 +3,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { GoogleButton } from '../../components/GoogleButton';
-import { api } from '../../lib/api';
-import { useAuth } from '../../lib/auth';
-import { errorText } from '../../lib/hooks';
-import type { Branch } from '../../lib/tree';
+import { GoogleButton } from '../../../components/GoogleButton';
+import { api } from '../../../lib/api';
+import { useAuth } from '../../../lib/auth';
+import { errorText } from '../../../lib/hooks';
+import type { Branch } from '../../../lib/tree';
 
 /** Sign in -> choose the branch -> choose the leaf -> name it -> the site is created for this customer. */
 export default function CreatePage() {
@@ -65,23 +65,22 @@ export default function CreatePage() {
     }
   }
 
-  if (loading) return <main className="auth"><p className="muted">Loading…</p></main>;
+  if (loading) return <div className="auth"><p className="muted">Loading…</p></div>;
 
   if (!user) {
     return (
-      <main className="auth">
-        <p><Link href="/">← Home</Link></p>
+      <div className="auth">
         <h1>Create your site</h1>
         <p className="sub">First, sign in so your site and its data are saved to you.</p>
         <div className="card"><GoogleButton /></div>
         <p>Or <Link href="/register">use email and password</Link>.</p>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="site">
-      <p><Link href="/">← Home</Link> · Signed in as {user.email} · <Link href="/dashboard">My dashboard</Link></p>
+    <div className="site">
+      <p>Signed in as {user.email} · <Link href="/dashboard">My dashboard</Link></p>
       <h1>Create your site</h1>
       <h2>1. What kind of business?</h2>
       <div className="field"><label htmlFor="find">Find yours</label><input id="find" type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Shoes, clinic, wedding…" autoComplete="off" /></div>
@@ -119,10 +118,10 @@ export default function CreatePage() {
         <form className="card" onSubmit={submit}>
           <h2>3. Name your business</h2>
           <div className="field"><label htmlFor="businessName">Business name</label><input id="businessName" name="businessName" required minLength={2} maxLength={80} /></div>
-          <button className="btn" disabled={busy}>{busy ? 'Creating…' : 'Create my site'}</button>
+          <button className="mk-btn" disabled={busy}>{busy ? 'Creating…' : 'Create my site'}</button>
         </form>
       )}
       {error && <p className="err" role="alert">{error}</p>}
-    </main>
+    </div>
   );
 }
