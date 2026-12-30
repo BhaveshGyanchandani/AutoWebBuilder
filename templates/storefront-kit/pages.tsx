@@ -1,6 +1,6 @@
 import type { PublicCategory, PublicProduct } from '../types';
 import { Breadcrumbs, Pagination, Placeholder, ProductCard, ProductGrid, SectionHead, excerpt } from './components';
-import { discountPercent, type Ctx } from './context';
+import { discountPercent, enquireHref, type Ctx } from './context';
 import { Icon } from './icons';
 
 
@@ -30,7 +30,7 @@ export function ShopPage({ ctx, products, total, page, totalPages, base, categor
           <aside className="filters" aria-label="Filters">
             <h2 className="filters-h">Categories</h2>
             <ul className="cat-list">
-              <li><a href={ctx.href(ctx.listing.path)} {...(!category ? { 'aria-current': 'page' as const } : {})}>All products</a></li>
+              <li><a href={ctx.href(ctx.listing.path)} {...(!category ? { 'aria-current': 'page' as const } : {})}>{ctx.words.all}</a></li>
               {categories.map((c) => (
                 <li key={c.id}><a href={ctx.categoryHref(c)} {...(category?.id === c.id ? { 'aria-current': 'page' as const } : {})}>{c.name} <small>{c.count}</small></a></li>
               ))}
@@ -44,7 +44,7 @@ export function ShopPage({ ctx, products, total, page, totalPages, base, categor
           </aside>
           <div className="results">
             <div className="toolbar">
-              <p className="count" id="result-count" aria-live="polite">{total === 0 ? 'No products' : `Showing ${from}–${to} of ${total}`}</p>
+              <p className="count" id="result-count" aria-live="polite">{total === 0 ? `No ${ctx.words.many}` : `Showing ${from}–${to} of ${total}`}</p>
               <div className="toolbar-controls">
                 <label className="sr" htmlFor="shop-search">Search in this list</label>
                 <input id="shop-search" type="search" placeholder="Search" maxLength={80} autoComplete="off" />
@@ -55,8 +55,8 @@ export function ShopPage({ ctx, products, total, page, totalPages, base, categor
                 </select>
               </div>
             </div>
-            {products.length ? <ProductGrid products={products} ctx={ctx} lcpFirst /> : <p className="empty-note" id="product-grid">No products here yet. Check back soon.</p>}
-            <p className="empty-note" id="no-results" hidden>No products match your filters. <button type="button" className="linklike" data-reset>Clear filters</button></p>
+            {products.length ? <ProductGrid products={products} ctx={ctx} lcpFirst id="product-grid" /> : <p className="empty-note" id="product-grid">No {ctx.words.many} here yet. Check back soon.</p>}
+            <p className="empty-note" id="no-results" hidden>No {ctx.words.many} match your filters. <button type="button" className="linklike" data-reset>Clear filters</button></p>
             <Pagination ctx={ctx} base={base} page={page} totalPages={totalPages} />
           </div>
         </div>
@@ -83,7 +83,7 @@ export function ProductPage({ ctx, p, related }: { ctx: Ctx; p: PublicProduct; r
       <section className="wrap product" data-product-page data-id={p.id}>
         <div className="gallery" data-gallery>
           <div className="gallery-main">
-            {p.images[0] ? <img id="gallery-img" src={p.images[0].url} alt={p.images[0].alt || p.name} width={900} height={1100} data-lcp="" /> : <Placeholder name={p.name} className="big" />}
+            {p.images[0] ? <img id="gallery-img" src={p.images[0].url} alt={p.images[0].alt || p.name} width={900} height={1100} data-lcp="" /> : <Placeholder name={p.name} className="big" art={ctx.art} />}
             {off ? <span className="badge sale lg">−{off}%</span> : null}
           </div>
           {p.images.length > 1 && (
@@ -100,22 +100,26 @@ export function ProductPage({ ctx, p, related }: { ctx: Ctx; p: PublicProduct; r
           <p className="price lg">
             {p.discountPrice ? <><strong>{ctx.money(p.discountPrice)}</strong> <s>{ctx.money(p.price)}</s> <span className="badge sale">Save {off}%</span></> : <strong>{ctx.money(p.price)}</strong>}
           </p>
-          <p className={`stock ${p.stock}`}><Icon name={out ? 'close' : 'check'} size={16} /> {out ? 'Currently sold out' : p.stock === 'low' ? 'Selling fast: low stock' : 'In stock and ready to ship'}</p>
+          <p className={`stock ${p.stock}`}><Icon name={out ? 'close' : 'check'} size={16} /> {ctx.enquire ? (out ? 'Not available just now' : 'Available: ask us for a date') : out ? 'Currently sold out' : p.stock === 'low' ? 'Selling fast: low stock' : ctx.words.ready}</p>
           {p.description && <p className="short">{excerpt(p.description, 220)}</p>}
 
+          {ctx.enquire ? (
+            <div className="buy-row"><a className="btn lg grow" href={enquireHref(ctx, p)}>{ctx.enquire}</a></div>
+          ) : (<>
           <div className="buy-row">
             <div className="qty" role="group" aria-label="Quantity">
               <button type="button" data-qty-dec aria-label="Decrease quantity"><Icon name="minus" size={16} /></button>
               <input id="qty" type="number" inputMode="numeric" min={1} max={99} defaultValue={1} aria-label="Quantity" />
               <button type="button" data-qty-inc aria-label="Increase quantity"><Icon name="plus" size={16} /></button>
             </div>
-            <button className="btn lg grow" type="button" data-add={p.id} data-qty-from="#qty" disabled={out}>{out ? 'Sold out' : 'Add to cart'}</button>
+            <button className="btn lg grow" type="button" data-add={p.id} data-qty-from="#qty" disabled={out}>{out ? 'Sold out' : ctx.words.add}</button>
           </div>
           <button className="btn ghost lg full" type="button" data-buy-now={p.id} data-qty-from="#qty" disabled={out}>Buy it now</button>
 
           <ul className="assure">
-            <li><Icon name="truck" size={18} /> Tracked delivery</li><li><Icon name="refresh" size={18} /> Easy returns</li><li><Icon name="shield" size={18} /> Secure ordering</li>
+            {ctx.words.assure.map((line, i) => <li key={line}><Icon name={['truck', 'refresh', 'shield'][i % 3]!} size={18} /> {line}</li>)}
           </ul>
+          </>)}
 
           <div className="faq pdp-acc">
             {p.description && <details open><summary>Description</summary><div className="prose">{p.description.split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}</div></details>}
@@ -124,17 +128,17 @@ export function ProductPage({ ctx, p, related }: { ctx: Ctx; p: PublicProduct; r
                 <table className="spec"><tbody>{attrs.map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td>{String(v)}</td></tr>)}</tbody></table>
               </details>
             )}
-            {shipping && <details><summary>Shipping</summary><div className="prose"><p>{shipping}</p></div></details>}
-            {returns && <details><summary>Returns</summary><div className="prose"><p>{returns}</p></div></details>}
+            {shipping && <details><summary>{ctx.enquire ? 'Booking' : 'Shipping'}</summary><div className="prose"><p>{shipping}</p></div></details>}
+            {returns && <details><summary>{ctx.enquire ? 'Changes and cancellations' : 'Returns'}</summary><div className="prose"><p>{returns}</p></div></details>}
           </div>
-          <p className="sku">SKU: {p.sku}</p>
+          {!ctx.enquire && <p className="sku">SKU: {p.sku}</p>}
         </div>
       </section>
 
-      <div className="mbar" data-mbar>
+      {!ctx.enquire && <div className="mbar" data-mbar>
         <div><strong>{ctx.money(p.discountPrice ?? p.price)}</strong><small>{p.name}</small></div>
-        <button className="btn" type="button" data-add={p.id} data-qty-from="#qty" disabled={out}>{out ? 'Sold out' : 'Add to cart'}</button>
-      </div>
+        <button className="btn" type="button" data-add={p.id} data-qty-from="#qty" disabled={out}>{out ? 'Sold out' : ctx.words.add}</button>
+      </div>}
 
       {related.length > 0 && (
         <section className="sec alt">
@@ -156,7 +160,7 @@ export function CartPage({ ctx }: { ctx: Ctx }) {
     <section className="sec tight">
       <div className="wrap">
         <Breadcrumbs ctx={ctx} trail={[{ name: 'Cart' }]} />
-        <h1 className="page-h">Your cart</h1>
+        <h1 className="page-h">{ctx.words.cart}</h1>
         <div className="cart-layout" data-cart-page>
           <div>
             <ul className="cart-list" id="cart-list" />
@@ -272,7 +276,7 @@ export function NotFoundPage({ ctx }: { ctx: Ctx }) {
         <p className="pill">404</p>
         <h1>This page wandered off.</h1>
         <p className="lead">The page you are looking for does not exist or has moved.</p>
-        <div className="cta-row center"><a className="btn lg" href={ctx.href('/')}>Back to home</a><a className="btn ghost lg" href={ctx.href(ctx.listing.path)}>Browse the shop</a></div>
+        <div className="cta-row center"><a className="btn lg" href={ctx.href('/')}>Back to home</a><a className="btn ghost lg" href={ctx.href(ctx.listing.path)}>{ctx.words.all}</a></div>
       </div>
     </section>
   );

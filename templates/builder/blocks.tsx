@@ -8,10 +8,11 @@
 import type { ReactElement, ReactNode } from 'react';
 import type { PublicCategory, PublicProduct } from '../types';
 import { designClass, designCss } from './design';
-import { ProductGrid } from '../storefront-kit/components';
+import { ProductCard, ProductGrid } from '../storefront-kit/components';
 import { phIndex, type Ctx } from '../storefront-kit/context';
 import { Icon } from '../storefront-kit/icons';
-import { Scene, type SceneName, type ShopKind } from '../storefront-kit/scenes';
+import { SCENE_NAMES, SHOP_KINDS, Scene, type SceneName, type ShopKind } from '../storefront-kit/scenes';
+import { studioBlockCss } from './studio-css';
 
 export interface BlockData {
   type: string;
@@ -56,12 +57,14 @@ function Button({ env, label, link, variant }: { env: BuilderEnv; label: unknown
 }
 
 /** The owner's picture, else one of the built-in illustrations, else nothing. */
-function Picture({ url, art, scene, alt, shape, priority }: { url: unknown; art: unknown; scene: SceneName; alt: string; shape?: unknown; priority?: boolean }) {
+function Picture({ url, art, scene, view, alt, shape, priority }: { url: unknown; art: unknown; scene: SceneName; view?: unknown; alt: string; shape?: unknown; priority?: boolean }) {
   const src = imageUrl(url);
   const form = `shape-${pick(shape, ['natural', 'wide', 'square', 'tall', 'circle'], 'natural')}`;
+  const name = pick(view, SCENE_NAMES, scene);
   if (src) return <img className={`b-img ${form}`} src={src} alt={alt} width={960} height={720} {...(priority ? { 'data-lcp': '' } : {})} />;
-  const kind = pick(art, ['bakery', 'instrument', 'general', 'none'], 'none');
-  return kind === 'none' ? null : <Scene kind={kind as ShopKind} name={scene} label={alt} />;
+  const kind = pick(art, [...SHOP_KINDS, 'none'] as const, 'none');
+  if (kind === 'none') return null;
+  return shape && shape !== 'natural' ? <span className={`b-art ${form}`}><Scene kind={kind} name={name} label={alt} /></span> : <Scene kind={kind} name={name} label={alt} />;
 }
 
 function Heading2({ title, subtitle, text }: { title: unknown; subtitle?: unknown; text?: unknown }) {
@@ -74,9 +77,49 @@ function Heading2({ title, subtitle, text }: { title: unknown; subtitle?: unknow
   );
 }
 
+export const HERO_LAYOUTS = ['split', 'centered', 'full', 'poster', 'editorial', 'bento', 'card', 'shelf', 'arch', 'stage'] as const;
+const lines = (v: unknown) => s(v).split('\n').map((l) => l.trim()).filter(Boolean);
+
+/** A second, smaller picture: something from the shop, else another of the drawings. */
+function Small({ env, art, n }: { env: BuilderEnv; art: unknown; n: number }) {
+  const photo = env.products.map((x) => x.images[0]).filter((x) => x && imageUrl(x.url))[n];
+  return <span className="hx-small" aria-hidden="true"><Picture url={photo?.url} art={art} scene={n % 2 ? 'item1' : 'item2'} alt="" /></span>;
+}
+
+/** The larger opening layouts. They share one set of parts, arranged by the stylesheet. */
+function BigHero({ env, primary, layout, ...p }: Props & { primary?: boolean; layout: string }) {
+  const Title = primary ? 'h1' : 'h2';
+  const points = lines(p.points).slice(0, 4);
+  const shelf = layout === 'shelf' ? env.products.slice(0, 4) : [];
+  return (
+    <section className={`hx hx-${layout} ${tone(p.tone)}`}>
+      <div className="wrap hx-in">
+        <div className="hx-copy">
+          {s(p.eyebrow) && <p className="eyebrow">{s(p.eyebrow)}</p>}
+          <Title>{s(p.title)}</Title>
+          {s(p.text) && <p className="lead">{s(p.text)}</p>}
+          <div className="cta-row">
+            <Button env={env} label={p.buttonText} link={p.buttonLink} />
+            <Button env={env} label={p.secondText} link={p.secondLink} variant="outline" />
+          </div>
+        </div>
+        {shelf.length ? (
+          <div className="grid hx-shelf">{shelf.map((x) => <ProductCard key={x.id} p={x} ctx={env.ctx} />)}</div>
+        ) : (
+          <div className="hx-art"><Picture url={p.image} art={p.art} scene="hero" view={p.scene} alt={s(p.title)} priority={primary} /></div>
+        )}
+        {points.length > 0 && <ul className="hx-points">{points.map((x, i) => <li key={i}>{x}</li>)}</ul>}
+        {(layout === 'bento' || layout === 'arch' || layout === 'stage') && <Small env={env} art={p.art} n={0} />}
+        {layout === 'stage' && <Small env={env} art={p.art} n={1} />}
+      </div>
+    </section>
+  );
+}
+
 function Hero({ env, primary, ...p }: Props & { primary?: boolean }) {
   const Title = primary ? 'h1' : 'h2';
-  const layout = pick(p.layout, ['split', 'centered'], 'split');
+  const layout = pick(p.layout, HERO_LAYOUTS, 'split');
+  if (layout !== 'split' && layout !== 'centered') return <BigHero env={env} primary={primary} {...p} layout={layout} />;
   return (
     <section className={`hero hero-xl ${tone(p.tone)}`}>
       <div className={layout === 'split' ? 'wrap hero-grid' : 'wrap al-center b-stack'}>
@@ -89,7 +132,7 @@ function Hero({ env, primary, ...p }: Props & { primary?: boolean }) {
             <Button env={env} label={p.secondText} link={p.secondLink} variant="outline" />
           </div>
         </div>
-        <Picture url={p.image} art={p.art} scene="hero" alt={s(p.title)} priority={primary} />
+        <Picture url={p.image} art={p.art} scene="hero" view={p.scene} alt={s(p.title)} priority={primary} />
       </div>
     </section>
   );
@@ -139,16 +182,16 @@ const ButtonRow = (p: Props) => {
 
 const ImageBlock = (p: Props) => (
   <figure className={`b-block wrap b-figure w-${pick(p.width, ['small', 'medium', 'full'], 'full')} ${align(p.align)}`}>
-    <Picture url={p.image} art={p.art} scene="story" alt={s(p.alt)} shape={p.shape} />
+    <Picture url={p.image} art={p.art} scene="story" view={p.scene} alt={s(p.alt)} shape={p.shape} />
     {s(p.caption) && <figcaption className="muted small">{s(p.caption)}</figcaption>}
   </figure>
 );
 
 const ImageText = ({ env, ...p }: Props) => (
-  <section className={`sec ${tone(p.tone)}`}>
+  <section className={`sec it-${pick(p.layout, ['side', 'overlap', 'wide', 'panel'], 'side')} ${tone(p.tone)}`}>
     <div className={`wrap story-grid${pick(p.imageSide, ['left', 'right'], 'left') === 'right' ? ' flip' : ''}`}>
-      <div className="story-art"><Picture url={p.image} art={p.art} scene="story" alt={s(p.title)} /></div>
-      <div>
+      <div className="story-art"><Picture url={p.image} art={p.art} scene="story" view={p.scene} alt={s(p.title)} /></div>
+      <div className="story-copy">
         <Heading2 title={p.title} subtitle={p.subtitle} text={p.text} />
         <Button env={env} label={p.buttonText} link={p.buttonLink} variant="outline" />
       </div>
@@ -157,9 +200,9 @@ const ImageText = ({ env, ...p }: Props) => (
 );
 
 const Cards = (p: Props) => (
-  <section className={`sec highlights ${tone(p.tone)}`}>
+  <section className={`sec highlights cl-${pick(p.layout, ['grid', 'rows', 'bento', 'split'], 'grid')} ${tone(p.tone)}`}>
     <div className="wrap">
-      <header className="sec-head center"><Heading2 title={p.title} subtitle={p.subtitle} /></header>
+      {heading(p)}
       <div className="benefit-grid three">
         {list(p.items).map((c, i) => (
           <div className="benefit" key={i}>
@@ -174,7 +217,7 @@ const Cards = (p: Props) => (
 );
 
 const Reviews = (p: Props) => (
-  <section className={`sec ${tone(p.tone)}`}>
+  <section className={`sec rv-${pick(p.layout, ['grid', 'single', 'wall'], 'grid')} ${tone(p.tone)}`}>
     <div className="wrap">
       <header className="sec-head center"><Heading2 title={p.title} /></header>
       <div className="quote-grid">
@@ -191,7 +234,7 @@ const Reviews = (p: Props) => (
 
 /** Opens and closes with no script: the browser does it. */
 const Faq = (p: Props) => (
-  <section className={`sec ${tone(p.tone)}`}>
+  <section className={`sec fq-${pick(p.layout, ['centre', 'split'], 'centre')} ${tone(p.tone)}`}>
     <div className="wrap">
       <header className="sec-head center"><Heading2 title={p.title} subtitle={p.subtitle} /></header>
       <div className="b-faq">
@@ -206,7 +249,9 @@ const Faq = (p: Props) => (
   </section>
 );
 
-const heading = (p: Props) => <header className="sec-head center"><Heading2 title={p.title} subtitle={p.subtitle} /></header>;
+function heading(p: Props) {
+  return s(p.title) || s(p.subtitle) ? <header className="sec-head center"><Heading2 title={p.title} subtitle={p.subtitle} /></header> : null;
+}
 
 const PriceList = (p: Props) => (
   <section className={`sec ${tone(p.tone)}`}>
@@ -249,9 +294,10 @@ const Team = (p: Props) => (
 );
 
 const Banner = ({ env, ...p }: Props) => (
-  <section className="promo">
+  <section className={`promo bn-${pick(p.layout, ['strip', 'picture', 'ticket', 'giant'], 'strip')}`}>
+    {p.layout === 'picture' && <div className="bn-art"><Picture url={p.image} art={p.art} scene="detail" view={p.scene} alt="" /></div>}
     <div className="wrap promo-in">
-      <div><h2>{s(p.title)}</h2><p>{s(p.text)}</p></div>
+      <div><h2>{s(p.title)}</h2>{s(p.text) && <p>{s(p.text)}</p>}</div>
       <Button env={env} label={p.buttonText} link={p.buttonLink} variant="light" />
     </div>
   </section>
@@ -259,7 +305,10 @@ const Banner = ({ env, ...p }: Props) => (
 
 const Collage = (p: Props) => {
   const photos = list(p.items).map((i) => ({ src: imageUrl(i.image), alt: s(i.alt) })).filter((i) => i.src).slice(0, 12);
-  if (!photos.length) return <></>;
+  // Until there are photos, the shop's own drawings keep the place.
+  const kind = pick(p.art, [...SHOP_KINDS, 'none'] as const, 'none');
+  if (!photos.length && kind === 'none') return <></>;
+  const stand: SceneName[] = ['detail', 'item1', 'item4', 'story', 'item3', 'item6', 'item0', 'item5'];
   const classes = [
     'b-collage',
     `lay-${pick(p.layout, ['grid', 'feature', 'strip', 'bento'], 'grid')}`,
@@ -271,7 +320,7 @@ const Collage = (p: Props) => {
     <section className="b-block wrap">
       {s(p.title) && <h2 className="al-center">{s(p.title)}</h2>}
       <div className={classes.join(' ')}>
-        {photos.map((photo, i) => <img key={i} src={photo.src} alt={photo.alt} width={640} height={640} />)}
+        {photos.length ? photos.map((photo, i) => <img key={i} src={photo.src} alt={photo.alt} width={640} height={640} />) : stand.slice(0, p.layout === 'grid' ? 6 : 7).map((name, i) => <span className="b-art" key={i}><Scene kind={kind as ShopKind} name={name} label="" /></span>)}
       </div>
     </section>
   );
@@ -281,10 +330,13 @@ const Products = ({ env, ...p }: Props) => {
   const count = Math.min(Math.max(Number(p.count) || 8, 1), 24);
   const items = env.products.slice(0, count);
   return (
-    <section className={`sec ${tone(p.tone)}`}>
+    <section className={`sec pv-${pick(p.view, ['grid', 'slider', 'feature', 'list'], 'grid')} ${tone(p.tone)}`}>
       <div className="wrap">
-        <header className="sec-head"><Heading2 title={p.title} text={p.text} /></header>
-        {items.length ? <ProductGrid products={items} ctx={env.ctx} /> : <p className="empty-note">Products will appear here once you add them.</p>}
+        <div className="sec-row">
+          <header className="sec-head"><Heading2 title={p.title} subtitle={p.subtitle} text={p.text} /></header>
+          {s(p.more) && items.length > 0 && <a className="link-arrow" href={env.ctx.href(env.ctx.listing.path)}>{s(p.more)} <Icon name="arrow" size={16} /></a>}
+        </div>
+        {items.length ? <ProductGrid products={items} ctx={env.ctx} /> : <p className="empty-note">{env.ctx.enquire ? 'What you offer' : 'Products'} will appear here once you add {env.ctx.enquire ? 'it' : 'them'}.</p>}
       </div>
     </section>
   );
@@ -292,13 +344,15 @@ const Products = ({ env, ...p }: Props) => {
 
 const Categories = ({ env, ...p }: Props) => {
   if (!env.categories.length) return <div className="b-block wrap"><p className="empty-note">Product categories will appear here.</p></div>;
-  const view = pick(p.view, ['tiles', 'circles', 'menu'], 'tiles');
+  const view = pick(p.view, ['tiles', 'circles', 'menu', 'mosaic', 'index', 'strip'], 'tiles');
   const shown = env.categories.slice(0, view === 'menu' ? 4 : 6);
   return (
     <section className={`sec ${tone(p.tone)}`}>
       <div className="wrap">
-        <header className="sec-head center"><Heading2 title={p.title} text={p.text} /></header>
-        {view === 'menu' ? (
+        <header className="sec-head center"><Heading2 title={p.title} subtitle={p.subtitle} text={p.text} /></header>
+        {view === 'index' || view === 'strip' ? (
+          <ul className={`b-cat-${view}`}>{shown.map((c) => <li key={c.id}><a href={env.ctx.categoryHref(c)}><span className={`b-circle ph-${phIndex(c.name, env.ctx.art)}`}>{c.cover && <img src={c.cover} alt="" width={160} height={160} />}</span><strong>{c.name}</strong><small>{c.count} {c.count === 1 ? 'item' : 'items'}</small></a></li>)}</ul>
+        ) : view === 'menu' ? (
           <div className="b-menu">
             {shown.map((c) => (
               <div key={c.id}>
@@ -312,10 +366,10 @@ const Categories = ({ env, ...p }: Props) => {
             ))}
           </div>
         ) : (
-          <div className={view === 'circles' ? 'b-circles' : 'cat-grid'}>
+          <div className={view === 'circles' ? 'b-circles' : `cat-grid${view === 'mosaic' ? ' mosaic' : ''}`}>
             {shown.map((c) => (
-              <a key={c.id} className={view === 'circles' ? undefined : `cat-tile ph-${phIndex(c.name)}`} href={env.ctx.categoryHref(c)}>
-                {view === 'circles' ? <span className={`b-circle ph-${phIndex(c.name)}`}>{c.cover && <img src={c.cover} alt="" width={160} height={160} />}</span> : c.cover && <img src={c.cover} alt="" width={480} height={360} />}
+              <a key={c.id} className={view === 'circles' ? undefined : `cat-tile ph-${phIndex(c.name, env.ctx.art)}`} href={env.ctx.categoryHref(c)}>
+                {view === 'circles' ? <span className={`b-circle ph-${phIndex(c.name, env.ctx.art)}`}>{c.cover && <img src={c.cover} alt="" width={160} height={160} />}</span> : c.cover && <img src={c.cover} alt="" width={480} height={360} />}
                 {view === 'circles' ? <strong>{c.name}</strong> : (
                   <>
                     <span className="cat-shade" />
@@ -367,6 +421,44 @@ const Plans = (p: Props) => (
   </section>
 );
 
+/** Work, rooms, courses, places: a picture and a few words each, with a link if there is one. */
+const Showcase = ({ env, ...p }: Props) => {
+  const kind = pick(p.art, [...SHOP_KINDS, 'none'] as const, 'none');
+  return (
+    <section className={`sec ${tone(p.tone)}`}>
+      <div className="wrap">
+        {heading({ env, ...p })}
+        <div className={`b-show show-${pick(p.layout, ['grid', 'mosaic', 'rows', 'slider', 'overlay'], 'grid')}`}>
+          {list(p.items).map((r, i) => {
+            const href = linkTo(env.ctx, r.link);
+            const inside = (
+              <>
+                <span className="show-pic"><Picture url={r.image} art={kind} scene={`item${i % 8}` as SceneName} view={r.scene} alt={s(r.title)} /></span>
+                <span className="show-cap">{s(r.note) && <small>{s(r.note)}</small>}<strong>{s(r.title)}</strong>{s(r.text) && <span>{s(r.text)}</span>}</span>
+              </>
+            );
+            return href ? <a className="show-item" key={i} href={href}>{inside}</a> : <div className="show-item" key={i}>{inside}</div>;
+          })}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/** Where to come and when, beside a picture. */
+const Visit = ({ env, ...p }: Props) => (
+  <section className={`sec b-visit ${tone(p.tone)}`}>
+    <div className="wrap visit-in">
+      <div className="visit-copy">
+        <Heading2 title={p.title} subtitle={p.subtitle} text={p.text} />
+        <dl>{list(p.items).map((r, i) => <div key={i}><dt>{s(r.label)}</dt><dd>{s(r.value)}</dd></div>)}</dl>
+        <Button env={env} label={p.buttonText} link={p.buttonLink} />
+      </div>
+      <div className="visit-art"><Picture url={p.image} art={p.art} scene="story" view={p.scene} alt={s(p.title)} /></div>
+    </div>
+  </section>
+);
+
 /** A moving line of short words. The list is drawn twice so that it can loop. */
 const Marquee = (p: Props) => {
   const words = list(p.items).map((r) => s(r.title)).filter(Boolean);
@@ -396,7 +488,7 @@ const Spacer = (p: Props) => <div className={`b-space sp-${pick(p.size, ['small'
 const Divider = () => <div className="wrap"><hr className="b-rule" /></div>;
 
 export const BLOCKS: Record<string, (p: Props) => ReactElement> = {
-  Hero, Heading, Text, Button: ButtonBlock, ButtonRow, Image: ImageBlock, Collage, ImageText, Cards, Reviews, Faq, PriceList, Hours, Team, Banner, Stats, Steps, Plans, Marquee, Products, Categories, Section, Columns, Spacer, Divider,
+  Hero, Heading, Text, Button: ButtonBlock, ButtonRow, Image: ImageBlock, Collage, ImageText, Cards, Reviews, Faq, PriceList, Hours, Team, Banner, Stats, Steps, Plans, Marquee, Showcase, Visit, Products, Categories, Section, Columns, Spacer, Divider,
 };
 /** Props that hold nested blocks. */
 export const SLOTS: Record<string, string[]> = { Section: ['content'], Columns: ['first', 'second', 'third'], ButtonRow: ['content'] };
@@ -443,7 +535,7 @@ export function layoutCss(doc: LayoutDocument): string {
   return walk(doc.content, 0);
 }
 
-export const builderCss = `
+export const builderCss = `${studioBlockCss}
 .b-buttons,.b-buttons-in{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.b-buttons{margin-block:14px}.b-buttons-in{width:100%}
 .b-buttons.al-center,.al-center .b-buttons-in{justify-content:center}.b-buttons.al-right,.al-right .b-buttons-in{justify-content:flex-end}
 .b-buttons .b-block{margin:0;padding:0;max-width:none}.b-buttons .cta-row{margin:0}
