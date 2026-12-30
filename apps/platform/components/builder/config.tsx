@@ -5,6 +5,7 @@ import { BLOCKS, SLOTS, type BlockData, type BuilderEnv } from '@website-platfor
 import { designClass, designCss, type Design } from '@website-platform/templates/dist/builder/design';
 import { composed } from '@website-platform/templates/dist/builder/presets';
 import { DesignField, SplitField } from './DesignField';
+import { SaveSectionField } from './Gallery';
 import { ImageField, PhotosField, type Photo } from './ImageField';
 
 type Fields = Record<string, Field>;
@@ -25,7 +26,7 @@ const items = (label: string, arrayFields: Fields, defaultItemProps: Record<stri
   arrayFields,
   defaultItemProps,
   max: 12,
-  getItemSummary: (item: Record<string, unknown>) => String(item.title || item.name || 'New item'),
+  getItemSummary: (item: Record<string, unknown>) => String(item.title || item.name || item.question || item.day || 'New item'),
 });
 
 interface Spec {
@@ -75,6 +76,10 @@ const SPECS: Record<string, Spec> = {
   Reviews: { label: 'Customer reviews', fields: { title: text('Heading'), tone, items: items('Reviews', { name: text('Name'), quote: area('What they said') }, { name: 'Customer', quote: '' }) }, defaults: { title: 'What customers say', tone: 'soft', items: [] } },
   Products: { label: 'Products', fields: { title: text('Heading'), text: area('Description'), count: { type: 'number', label: 'How many to show', min: 1, max: 24 }, tone }, defaults: { title: 'Popular now', text: '', count: 8, tone: 'plain' } },
   Categories: { label: 'Product categories', fields: { title: text('Heading'), text: area('Description'), tone }, defaults: { title: 'Shop by category', text: '', tone: 'plain' } },
+  Faq: { label: 'Questions and answers', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('Questions', { question: text('Question'), answer: area('Answer') }, { question: 'New question', answer: '' }) }, defaults: { subtitle: '', title: 'Common questions', tone: 'plain', items: [{ question: 'Do you deliver?', answer: 'Yes, within a few kilometres.' }] } },
+  PriceList: { label: 'Price list', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('Prices', { name: text('Item'), note: text('Note'), price: text('Price') }, { name: 'New item', note: '', price: '' }) }, defaults: { subtitle: '', title: 'Our prices', tone: 'plain', items: [{ name: 'Sourdough loaf', note: 'Baked daily', price: '180' }] } },
+  Hours: { label: 'Opening hours', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('Days', { day: text('Day'), time: text('Hours') }, { day: 'New day', time: '' }) }, defaults: { subtitle: '', title: 'Opening hours', tone: 'plain', items: [{ day: 'Monday to Saturday', time: '7am to 7pm' }, { day: 'Sunday', time: 'Closed' }] } },
+  Team: { label: 'Team', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('People', { name: text('Name'), role: text('What they do'), image }, { name: 'New person', role: '', image: '' }) }, defaults: { subtitle: '', title: 'Who bakes for you', tone: 'plain', items: [{ name: 'Your name', role: 'Head baker', image: '' }] } },
   Banner: { label: 'Offer strip', fields: { title: text('Heading'), text: area('Description'), buttonText: text('Button'), buttonLink: link('Button opens') }, defaults: { title: 'Ready to order?', text: '', buttonText: 'Contact us', buttonLink: '/contact/' } },
   Spacer: { label: 'Empty space', fields: { size: options('Height', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']]) }, defaults: { size: 'medium' } },
   Divider: { label: 'Dividing line', fields: {}, defaults: {} },
@@ -124,6 +129,7 @@ export function builderConfig(env: BuilderEnv): Config {
       ...(split ? { split: { type: 'custom', label: 'Pieces', render: () => <SplitField build={(props) => composed(split, props, uid)} /> } } : {}),
       ...spec.fields,
       design: { type: 'custom', label: 'Design', render: ({ value, onChange }) => <DesignField value={value as Design} onChange={onChange} /> },
+      keep: { type: 'custom', label: 'Reuse', render: () => <SaveSectionField /> },
     };
     return {
       label: spec.label,
@@ -162,7 +168,7 @@ export function builderConfig(env: BuilderEnv): Config {
       buttons: { title: 'Buttons', components: ['Button', 'ButtonOutline', 'ButtonPair'] },
       images: { title: 'Images', components: ['Image', 'ImageWide', 'ImageCircle', 'Collage', 'CollageBento', 'CollageFeature', 'CollageStrip'] },
       editable: { title: 'Sections you can rearrange', components: ['BuildHero', 'BuildImageText', 'BuildCards', 'BuildCta'] },
-      ready: { title: 'One-piece sections', components: ['Hero', 'ImageText', 'Cards', 'Reviews', 'Banner'] },
+      ready: { title: 'One-piece sections', components: ['Hero', 'ImageText', 'Cards', 'Reviews', 'Faq', 'PriceList', 'Hours', 'Team', 'Banner'] },
       shop: { title: 'Your shop', components: ['Products', 'Categories'] },
     },
     components,

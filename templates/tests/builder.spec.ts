@@ -1,4 +1,4 @@
-import { layoutSchema, saveSiteSchema, saveStyleSchema } from '../../packages/validation/src/layout';
+import { layoutSchema, saveSectionsSchema, saveSiteSchema, saveStyleSchema } from '../../packages/validation/src/layout';
 import { styleCss } from '../builder/style';
 import { PARTS, partsCss } from '../theme/colours';
 import { menuFor } from '../builder/site';
@@ -6,7 +6,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement, Fragment } from 'react';
 import { layoutCss, renderBlocks, type BuilderEnv } from '../builder/blocks';
 import { designCss } from '../builder/design';
+import { scopeCss } from '../builder/code';
 import { composed } from '../builder/presets';
+import { SECTION_TEMPLATES, withNewIds } from '../builder/library';
 
 const env = { ctx: { companyName: 'Crumb', href: (p: string) => `/base${p}` }, products: [], categories: [] } as unknown as BuilderEnv;
 const html = (content: unknown[]) => renderToStaticMarkup(createElement(Fragment, null, renderBlocks({ content: content as never }, env)));
@@ -111,5 +113,90 @@ describe('block design and composed sections', () => {
     expect(html(doc.content).match(/<h1/g)).toHaveLength(1);
     expect(layoutCss(doc)).toContain('color:#222222');
     expect(html(doc.content)).toContain('class="d-Section');
+  });
+});
+
+describe('section gallery', () => {
+  let n = 0;
+  const id = () => String(++n);
+
+  it('offers only designs the server accepts and the publisher can draw', () => {
+    for (const template of SECTION_TEMPLATES) {
+      const block = template.build(id);
+      const doc = { content: [block] };
+      const parsed = layoutSchema.safeParse(doc);
+      expect([template.key, parsed.success ? '' : parsed.error.issues[0]?.message]).toEqual([template.key, '']);
+      expect(html([block])).not.toContain('style=');
+    }
+    expect(new Set(SECTION_TEMPLATES.map((s) => s.key)).size).toBe(SECTION_TEMPLATES.length);
+  });
+
+  it('gives a reused design new ids all the way down', () => {
+    const block = SECTION_TEMPLATES[0]!.build(id);
+    const ids = (value: unknown) => JSON.stringify(value).match(/"id":"[^"]+"/g)!;
+    const copy = withNewIds(block, id);
+    expect(ids(copy)).toHaveLength(ids(block).length);
+    expect(ids(copy).filter((x) => ids(block).includes(x))).toEqual([]);
+  });
+
+  it('limits saved designs to the same safe blocks', () => {
+    const entry = (b: unknown) => ({ sections: [{ id: 'a', name: 'Mine', block: b }] });
+    expect(saveSectionsSchema.safeParse(entry(SECTION_TEMPLATES[0]!.build(id))).success).toBe(true);
+    expect(saveSectionsSchema.safeParse(entry({ type: 'Script', props: { id: 'x' } })).success).toBe(false);
+  });
+});
+
+describe('block CSS code', () => {
+  const scope = '.d-Box1';
+  const run = (code: string) => scopeCss(code, scope);
+
+  it('keeps every rule inside its own block', () => {
+    expect(run('h2 { color: red }').css).toBe('.d-Box1 h2{color: red}');
+    expect(run('& { padding: 4px; --gap: 2px } &:hover, > p { opacity: .5 }').css).toBe('.d-Box1{padding: 4px;--gap: 2px}.d-Box1:hover,.d-Box1 > p{opacity: .5}');
+    expect(run('@media (max-width: 759px) { h2 { font-size: 1rem } }').css).toBe('@media (max-width: 759px){.d-Box1 h2{font-size: 1rem}}');
+    expect(run('body { color: red }').css).toBe('.d-Box1 body{color: red}');
+  });
+
+  it('refuses anything that reaches outside, loads a file or ends the style tag', () => {
+    for (const bad of ['& ~ div { color: red }', '& + p { color: red }', '&:not(a b) ~ p { color: red }', '~ p { color: red }', 'div :is(& ~ p) { color: red }', '&x { color: red }', 'a) b { color: red }', '</style><script> { color: red }', '@import url(//evil.test/a.css);', '@font-face { font-family: x }', 'p { background: url(//evil.test/x) }', 'p { color: red</style> }']) {
+      const { css, skipped } = run(bad);
+      expect([bad, css]).toEqual([bad, '']);
+      expect(skipped.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('is part of the block design', () => {
+    expect(designCss('Box1', { code: 'h2 { color: red }' })).toBe('.d-Box1 h2{color: red}');
+    expect(layoutSchema.safeParse({ content: [block('Heading', { title: 'x', design: { code: 'h2 { color: red }' } })] }).success).toBe(true);
+  });
+});
+
+describe('questions block', () => {
+  it('opens without script and escapes what the owner typed', () => {
+    const out = html([block('Faq', { title: 'Help', items: [{ question: '<b>Why?</b>', answer: 'Because' }] })]);
+    expect(out).toContain('<details><summary>&lt;b&gt;Why?&lt;/b&gt;</summary><p>Because</p></details>');
+    expect(layoutSchema.safeParse({ content: [block('Faq', { items: [{ question: 'a', answer: 'b' }] })] }).success).toBe(true);
+  });
+});
+
+describe('more blocks and controls', () => {
+  it('draws price lists, hours and team from safe values only', () => {
+    const blocks = [
+      block('PriceList', { items: [{ name: 'Loaf', price: '180' }] }),
+      block('Hours', { items: [{ day: 'Sunday', time: 'Closed' }] }),
+      block('Team', { items: [{ name: 'Asha', role: 'Baker', image: 'javascript:alert(1)' }] }),
+    ];
+    const out = html(blocks);
+    expect(out).toContain('Loaf');
+    expect(out).toContain('Closed');
+    expect(out).not.toContain('javascript:');
+    expect(layoutSchema.safeParse({ content: [block('Hours', { items: [{ day: 'a', time: 'b' }] })] }).success).toBe(true);
+  });
+
+  it('turns movement and phone settings into fixed rules', () => {
+    const css = designCss('A1', { animate: 'rise', hover: 'lift', phonePad: 8, phoneText: 15 });
+    expect(css).toContain('animation:b-rise');
+    expect(css).toContain('@media(max-width:759px){.d-A1 :is(p,li,.lead,.b-text){font-size:15px}}');
+    expect(designCss('A1', { animate: 'x}body{', phoneText: 900 })).toBe('');
   });
 });

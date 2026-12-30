@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, HttpCode, Param, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { RATE_LIMIT_PRESETS } from '@website-platform/templates';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
@@ -18,6 +18,11 @@ const bodySchema = z
 @Roles('TENANT_OWNER', 'TENANT_ADMIN')
 export class UploadsController {
   constructor(private readonly uploads: UploadsService) {}
+
+  @Get()
+  list(@CurrentUser() user: AuthenticatedUser): Promise<MediaDto[]> {
+    return this.uploads.list(user.tenantId);
+  }
 
   @Post()
   @Throttle({ default: { limit: RATE_LIMIT_PRESETS.upload, ttl: 60_000 } })

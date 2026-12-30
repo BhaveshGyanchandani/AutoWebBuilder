@@ -12,6 +12,8 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { api } from '../../lib/api';
 import { errorText } from '../../lib/hooks';
 import { builderConfig, toSaved } from './config';
+import { GalleryButton, LibraryContext, type Library, type SavedSection } from './Gallery';
+import { PageSettings, type SiteSettings } from './PageSettings';
 import { HistoryDialog } from './HistoryDialog';
 import { StylePanel } from './StylePanel';
 import { PagesMenu, type MenuEntry, type SitePage } from './PagesMenu';
@@ -24,6 +26,8 @@ interface Loaded {
   pages: SitePage[];
   menu: MenuEntry[];
   style: SiteStyle;
+  saved: SavedSection[];
+  settings: SiteSettings;
 }
 
 /** The canvas styles travel by context, so changing a colour does not rebuild the whole canvas. */
@@ -80,6 +84,7 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
   const [managing, setManaging] = useState(false);
   const [styling, setStyling] = useState(false);
   const [browsing, setBrowsing] = useState(false);
+  const [configuring, setConfiguring] = useState(false);
   const [style, setStyle] = useState<SiteStyle>({});
   const data = useRef<Data | null>(null);
   const saved = useRef('');
@@ -105,12 +110,25 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
     return () => window.removeEventListener('beforeunload', warn);
   }, []);
 
-  const config = useMemo(() => (loaded ? builderConfig(envFor(loaded.site)) : null), [loaded]);
   const css = `${loaded?.css ?? ''}${styleCss(style)}`;
   const overrides = useMemo(
-    () => ({ headerActions: () => <></>, iframe: ({ children, document: frame }: { children: ReactNode; document?: Document }) => <Canvas frame={frame}>{children}</Canvas> }),
+    () => ({ headerActions: () => <GalleryButton />, iframe: ({ children, document: frame }: { children: ReactNode; document?: Document }) => <Canvas frame={frame}>{children}</Canvas> }),
     [],
   );
+
+  const env = useMemo(() => (loaded ? envFor(loaded.site) : null), [loaded?.site]);
+  const library: Library | null = loaded && env && {
+    env,
+    css,
+    saved: loaded.saved,
+    store: async (next) => {
+      const { sections } = await api<{ sections: SavedSection[] }>(`/websites/${websiteId}/layout/sections`, { method: 'PUT', body: { sections: next } });
+      setLoaded((l) => (l ? { ...l, saved: sections } : l));
+    },
+    clean: (block) => toSaved([block])[0]!,
+  };
+
+  const config = useMemo(() => (env ? builderConfig(env) : null), [env]);
 
   async function run(action: () => Promise<string>) {
     setBusy(true);
@@ -132,6 +150,19 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
       saved.current = JSON.stringify(data.current!.content);
       return 'Saved. Publish your website to make it live.';
     });
+
+  // Ctrl+S (Cmd+S on a Mac) saves, wherever the cursor is, instead of saving the web page to disk.
+  const shortcut = useRef<(e: KeyboardEvent) => void>(() => {});
+  shortcut.current = (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 's') return;
+    e.preventDefault();
+    if (loaded && !busy) void save();
+  };
+  useEffect(() => {
+    const press = (e: KeyboardEvent) => shortcut.current(e);
+    window.addEventListener('keydown', press);
+    return () => window.removeEventListener('keydown', press);
+  }, []);
 
   const preview = () =>
     run(async () => {
@@ -169,6 +200,7 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
         </select>
         <button className="btn ghost small" type="button" onClick={() => setManaging(true)} disabled={!loaded}>Pages &amp; menu</button>
         <button className="btn ghost small" type="button" onClick={() => setStyling(true)} disabled={!loaded}>Style</button>
+        <button className="btn ghost small" type="button" onClick={() => setConfiguring(true)} disabled={!loaded}>Settings</button>
         <button className="btn ghost small" type="button" onClick={() => setBrowsing(true)} disabled={!loaded}>History</button>
         <span className="builder-status" role="status">{error ? <span className="err">{error}</span> : status}</span>
         <button className="btn ghost small" type="button" onClick={reset} disabled={busy || !loaded}>Start again</button>
@@ -177,6 +209,7 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
       </div>
       {loaded && config && (
         <div className="builder-canvas">
+          <LibraryContext.Provider value={library}>
           <CanvasCss.Provider value={css}>
           <Puck
             key={`${page}-${revision}`}
@@ -191,6 +224,7 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
             <Puck.Layout />
           </Puck>
           </CanvasCss.Provider>
+          </LibraryContext.Provider>
         </div>
       )}
       {styling && loaded && (
@@ -205,6 +239,19 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
             setStyle(next);
             setStyling(false);
             setStatus('Style saved. Publish your website to make it live.');
+          }}
+        />
+      )}
+      {configuring && loaded && (
+        <PageSettings
+          websiteId={websiteId}
+          page={page}
+          value={loaded.settings}
+          onClose={() => setConfiguring(false)}
+          onSaved={(settings) => {
+            setLoaded((l) => (l ? { ...l, settings } : l));
+            setConfiguring(false);
+            setStatus('Settings saved. Publish your website to make them live.');
           }}
         />
       )}

@@ -181,6 +181,65 @@ const Reviews = (p: Props) => (
   </section>
 );
 
+/** Opens and closes with no script: the browser does it. */
+const Faq = (p: Props) => (
+  <section className={`sec ${tone(p.tone)}`}>
+    <div className="wrap">
+      <header className="sec-head center"><Heading2 title={p.title} subtitle={p.subtitle} /></header>
+      <div className="b-faq">
+        {list(p.items).map((q, i) => (
+          <details key={i}>
+            <summary>{s(q.question)}</summary>
+            <p>{s(q.answer)}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+const heading = (p: Props) => <header className="sec-head center"><Heading2 title={p.title} subtitle={p.subtitle} /></header>;
+
+const PriceList = (p: Props) => (
+  <section className={`sec ${tone(p.tone)}`}>
+    <div className="wrap">
+      {heading(p)}
+      <ul className="b-rows">
+        {list(p.items).map((r, i) => (
+          <li key={i}><span><strong>{s(r.name)}</strong>{s(r.note) && <small>{s(r.note)}</small>}</span><span>{s(r.price)}</span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+);
+
+const Hours = (p: Props) => (
+  <section className={`sec ${tone(p.tone)}`}>
+    <div className="wrap">
+      {heading(p)}
+      <ul className="b-rows">
+        {list(p.items).map((r, i) => <li key={i}><strong>{s(r.day)}</strong><span>{s(r.time)}</span></li>)}
+      </ul>
+    </div>
+  </section>
+);
+
+const Team = (p: Props) => (
+  <section className={`sec ${tone(p.tone)}`}>
+    <div className="wrap">
+      {heading(p)}
+      <div className="b-team">
+        {list(p.items).map((m, i) => (
+          <figure key={i}>
+            {imageUrl(m.image) ? <img src={imageUrl(m.image)} alt="" width={320} height={320} /> : <span className="b-initial" aria-hidden="true">{(s(m.name)[0] ?? '·').toUpperCase()}</span>}
+            <figcaption><strong>{s(m.name)}</strong><small>{s(m.role)}</small></figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
 const Banner = ({ env, ...p }: Props) => (
   <section className="promo">
     <div className="wrap promo-in">
@@ -262,7 +321,7 @@ const Spacer = (p: Props) => <div className={`b-space sp-${pick(p.size, ['small'
 const Divider = () => <div className="wrap"><hr className="b-rule" /></div>;
 
 export const BLOCKS: Record<string, (p: Props) => ReactElement> = {
-  Hero, Heading, Text, Button: ButtonBlock, Image: ImageBlock, Collage, ImageText, Cards, Reviews, Banner, Products, Categories, Section, Columns, Spacer, Divider,
+  Hero, Heading, Text, Button: ButtonBlock, Image: ImageBlock, Collage, ImageText, Cards, Reviews, Faq, PriceList, Hours, Team, Banner, Products, Categories, Section, Columns, Spacer, Divider,
 };
 /** Props that hold nested blocks. */
 export const SLOTS: Record<string, string[]> = { Section: ['content'], Columns: ['first', 'second', 'third'] };
@@ -338,5 +397,11 @@ export const builderCss = `
 .b-list{list-style:disc;padding-left:1.2em;text-align:left;display:inline-block}.b-quote{margin:0;font:italic 1.35rem/1.5 var(--serif);border-left:4px solid var(--accent);padding-left:18px;text-align:left}
 .b-collage.lay-bento{grid-auto-rows:140px;grid-auto-flow:dense}.b-collage.lay-bento img{aspect-ratio:auto;height:100%}.b-collage.lay-bento img:nth-child(6n+1){grid-column:span 2;grid-row:span 2}
 @media(min-width:760px){.b-collage.lay-bento{grid-template-columns:repeat(4,1fr);grid-auto-rows:190px}.b-collage.lay-bento img:nth-child(6n+4){grid-column:span 2}}
+.b-faq{max-width:760px;margin-inline:auto}.b-faq details{border-bottom:1px solid var(--line);padding:14px 0}.b-faq summary{cursor:pointer;font-weight:600}.b-faq p{margin:10px 0 0;white-space:pre-line;color:var(--muted)}
+.tone-brand .b-faq p,.tone-dark .b-faq p{color:inherit;opacity:.85}
+.b-rows{list-style:none;margin:0 auto;padding:0;max-width:680px}.b-rows li{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:1px solid var(--line)}.b-rows small{display:block;opacity:.7}
+.b-team{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));max-width:960px;margin-inline:auto}.b-team figure{margin:0;text-align:center}.b-team img,.b-initial{width:140px;height:140px;border-radius:50%;object-fit:cover;margin:0 auto 10px}.b-initial{display:grid;place-items:center;background:var(--alt);color:var(--ink);font-size:2.4rem}.b-team small{display:block;opacity:.7}
+.b-whatsapp{position:fixed;right:16px;bottom:16px;z-index:50;padding:12px 18px;border-radius:99px;background:#1f8f4e;color:#fff;font-weight:600;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+@media(prefers-reduced-motion:no-preference){@keyframes b-fade{from{opacity:0}}@keyframes b-rise{from{opacity:0;transform:translateY(28px)}}@keyframes b-zoom{from{opacity:0;transform:scale(.94)}}}
 .b-rule{border:0;border-top:1px solid var(--line);margin:24px 0}
 `;

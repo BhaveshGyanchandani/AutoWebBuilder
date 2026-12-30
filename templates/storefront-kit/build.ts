@@ -98,6 +98,17 @@ function buildStore(spec: StoreSpec, site: SiteData, build: BuildContext): Templ
     .filter((m) => !m.hidden)
     .map((m) => ({ key: m.key, href: ctx.href(m.path), label: m.label }));
 
+  const settings = (builderData?.settings ?? {}) as { whatsapp?: unknown; seo?: Record<string, { title?: unknown; description?: unknown }> };
+  const whatsapp = typeof settings.whatsapp === 'string' && /^\d{8,15}$/.test(settings.whatsapp) ? settings.whatsapp : '';
+  const chat = whatsapp ? `<a class="b-whatsapp" href="https://wa.me/${whatsapp}" target="_blank" rel="noopener">Chat on WhatsApp</a>` : '';
+  /** The owner's own search title and description, where they wrote them. */
+  const described = (key: string, meta: PageMeta): PageMeta => {
+    const own = settings.seo?.[key];
+    const title = typeof own?.title === 'string' && own.title ? own.title : meta.title;
+    const description = typeof own?.description === 'string' && own.description ? own.description : meta.description;
+    return { ...meta, title, description };
+  };
+
   // CSS/JS are inline ON PURPOSE: the system-design pipeline extracts, minifies, fingerprints and CDN-routes them.
   const document = (s: Shell): string => {
     const body = renderToStaticMarkup(spec.layout({ ctx, page: s.page, categoryNav, nav, children: s.body }));
@@ -109,7 +120,7 @@ function buildStore(spec: StoreSpec, site: SiteData, build: BuildContext): Templ
       mode: build.mode,
       catalogUrl: ctx.href('/assets/catalog.json'),
     });
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="${themeColor}"><style>${css}</style>${s.css ? `<style>${s.css}</style>` : ''}${s.head ?? ''}</head><body data-page="${s.page}">${body}<script type="application/json" id="sf-config">${config}</script><script>${STOREFRONT_JS}</script></body></html>`;
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="${themeColor}"><style>${css}</style>${s.css ? `<style>${s.css}</style>` : ''}${s.head ?? ''}</head><body data-page="${s.page}">${body}${chat}<script type="application/json" id="sf-config">${config}</script><script>${STOREFRONT_JS}</script></body></html>`;
   };
 
   const files: TemplateFile[] = [];
@@ -123,7 +134,7 @@ function buildStore(spec: StoreSpec, site: SiteData, build: BuildContext): Templ
   const hero = layout?.content.find((b) => b?.type === 'Hero')?.props;
   const heading = typeof hero?.title === 'string' ? hero.title : ctx.text('home', 'hero', 'title');
   const summary = typeof hero?.text === 'string' ? hero.text : ctx.text('home', 'hero', 'description');
-  page('index.html', { page: 'home', css: layout ? layoutCss(layout) : '', body: layout ? renderBlocks(layout, { ctx, products, categories }) : spec.home(ctx, data) }, {
+  page('index.html', { page: 'home', css: layout ? layoutCss(layout) : '', body: layout ? renderBlocks(layout, { ctx, products, categories }) : spec.home(ctx, data) }, described('home', {
     title: `${company} · ${heading}`.slice(0, 70),
     description: summary,
     image: products[0]?.images[0]?.url,
@@ -132,7 +143,7 @@ function buildStore(spec: StoreSpec, site: SiteData, build: BuildContext): Templ
       { '@type': spec.schemaType ?? 'Organization', name: company, ...(abs('/') ? { url: abs('/') } : {}), ...(logo ? { logo } : {}) },
       { '@type': 'WebSite', name: company, ...(abs('/') ? { url: abs('/'), potentialAction: { '@type': 'SearchAction', target: `${abs(listingPath)}?q={search_term_string}`, 'query-input': 'required name=search_term_string' } } : {}) },
     ],
-  });
+  }));
 
   // ---- product + category listings: static, crawlable pagination (the browser script adds search/sort/filter) ----
   const listing = (base: string, list: PublicProduct[], category: PublicCategory | null, heading: string) => {
@@ -203,11 +214,11 @@ function buildStore(spec: StoreSpec, site: SiteData, build: BuildContext): Templ
     const doc = builderData?.[`page-${extra.slug}`] as LayoutDocument | undefined;
     const document = doc && Array.isArray(doc.content) ? doc : starterPage(extra.title);
     const words = document.content.find((b) => typeof b?.props?.text === 'string' && b.props.text)?.props.text;
-    page(path, { page: extra.slug, css: layoutCss(document), body: renderBlocks(document, { ctx, products, categories }, extra.title) }, {
+    page(path, { page: extra.slug, css: layoutCss(document), body: renderBlocks(document, { ctx, products, categories }, extra.title) }, described(extra.slug, {
       title: `${extra.title} · ${company}`.slice(0, 70),
       description: typeof words === 'string' ? excerpt(words, 155) : `${extra.title} at ${company}.`,
       priority: 0.6,
-    });
+    }));
   }
 
   // ---- data: one small JSON catalogue powers search, filters, cart and checkout in the browser ----

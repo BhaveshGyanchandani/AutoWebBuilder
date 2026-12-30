@@ -21,7 +21,9 @@ const design = z
     image: image.optional(), align: z.enum(['', 'left', 'center', 'right']).optional(),
     padY: px(200), padX: px(120), marginY: px(160), minHeight: px(900), radius: px(80), borderWidth: px(16),
     width: z.enum(['', 'narrow', 'medium', 'wide']).optional(), shadow: z.enum(['', 'soft', 'strong']).optional(),
-    hideOn: z.enum(['', 'phone', 'desktop']).optional(), css: z.string().max(1000).optional(),
+    hideOn: z.enum(['', 'phone', 'desktop']).optional(), animate: z.enum(['', 'fade', 'rise', 'zoom']).optional(), hover: z.enum(['', 'lift']).optional(),
+    phonePad: px(120), phoneText: z.number().min(12).max(28).nullish(), css: z.string().max(1000).optional(),
+    code: z.string().max(12_000).optional(),
   })
   .optional();
 
@@ -44,6 +46,10 @@ const block = z.lazy(() =>
     of('ImageText', { title: short, subtitle: short, text: long, image, art, imageSide: z.enum(['left', 'right']).default('left'), buttonText: short, buttonLink: link, tone }),
     of('Cards', { title: short, subtitle: short, tone, items: z.array(z.object({ icon: z.string().max(20).default(''), title: short, text: long })).max(12).default([]) }),
     of('Reviews', { title: short, tone, items: z.array(z.object({ name: short, quote: long })).max(12).default([]) }),
+    of('Faq', { title: short, subtitle: short, tone, items: z.array(z.object({ question: short, answer: long })).max(12).default([]) }),
+    of('PriceList', { title: short, subtitle: short, tone, items: z.array(z.object({ name: short, note: short, price: short })).max(12).default([]) }),
+    of('Hours', { title: short, subtitle: short, tone, items: z.array(z.object({ day: short, time: short })).max(12).default([]) }),
+    of('Team', { title: short, subtitle: short, tone, items: z.array(z.object({ name: short, role: short, image })).max(12).default([]) }),
     of('Banner', { title: short, text: long, buttonText: short, buttonLink: link }),
     of('Products', { title: short, text: long, count: z.coerce.number().int().min(1).max(24).default(8), tone }),
     of('Categories', { title: short, text: long, tone }),
@@ -69,17 +75,30 @@ function depth(list: LayoutBlock[]): number {
   return max;
 }
 
+/** The owner's own reusable designs. Each block is held to the same rules as a block on a page. */
+export const saveSectionsSchema = z
+  .object({ sections: z.array(z.object({ id: z.string().min(1).max(40), name: z.string().trim().min(1).max(60), block }).strict()).max(30) })
+  .strict()
+  .refine((d) => JSON.stringify(d).length <= 400_000, 'Your saved designs are too large. Remove one first.')
+  .refine((d) => depth(d.sections.map((s) => s.block)) <= 5, 'Blocks are nested too deeply');
+export type SaveSectionsInput = z.infer<typeof saveSectionsSchema>;
+
 /** Addresses the shop already uses, which an added page may not take. */
 const RESERVED = new Set(['home', 'index', 'product', 'product-detail', 'category', 'cart', 'checkout', 'service', 'gallery', 'contact', 'shop', 'about', 'assets', 'page', 'api', 'preview', 'notfound', '404']);
 export const pageSlugSchema = z.string().min(1).max(40).regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Use letters, numbers and dashes').refine((s) => !RESERVED.has(s), 'That page address is already used by your shop');
 
 export const saveSiteSchema = z
   .object({
-    pages: z.array(z.object({ slug: pageSlugSchema, title: z.string().trim().min(1).max(60) })).max(20).refine((list) => new Set(list.map((p) => p.slug)).size === list.length, 'Two pages have the same address'),
+    pages: z.array(z.object({ slug: pageSlugSchema, title: z.string().trim().min(1).max(60), copyOf: z.union([z.literal('home'), pageSlugSchema]).optional() })).max(20).refine((list) => new Set(list.map((p) => p.slug)).size === list.length, 'Two pages have the same address'),
     menu: z.array(z.object({ path: z.string().max(45).regex(/^\/([a-z0-9-]+\/)?$/), label: z.string().trim().min(1).max(30), hidden: z.boolean().default(false) })).max(30),
   })
   .strict();
 export type SaveSiteInput = z.infer<typeof saveSiteSchema>;
+
+export const saveSettingsSchema = z
+  .object({ title: z.string().trim().max(70), description: z.string().trim().max(160), whatsapp: z.string().regex(/^$|^\d{8,15}$/, 'Enter the number with its country code, digits only') })
+  .strict();
+export type SaveSettingsInput = z.infer<typeof saveSettingsSchema>;
 
 const colour = z.string().regex(/^$|^#[0-9a-fA-F]{6}$/, 'Use a colour like #7a3e1d').default('');
 const font = z.enum(['', 'classic', 'modern', 'friendly', 'elegant', 'typewriter']).default('');

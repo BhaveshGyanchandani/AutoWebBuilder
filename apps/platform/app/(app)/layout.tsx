@@ -23,13 +23,16 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     if (!loading && !user) router.replace('/login');
   }, [loading, user, router]);
 
+  const admin = user?.role === 'PLATFORM_ADMIN';
+  const links = admin ? [...NAV, ['/enquiries', 'Enquiries', '✉️'] as const] : NAV;
+
   if (loading || !user) return <main className="auth"><p className="muted">Loading…</p></main>;
 
   return (
     <div className="shell">
       <aside className="side">
-        <div className="brand">{user.tenant.name}</div>
-        {NAV.map(([href, label, icon]) => (
+        <div className="brand">{user.tenant.name}{admin && <> <span className="badge info">Admin</span></>}</div>
+        {links.map(([href, label, icon]) => (
           <Link key={href} href={href} className={`nav${path.startsWith(href) ? ' active' : ''}`}>
             <span aria-hidden="true">{icon}</span> {label}
           </Link>

@@ -74,6 +74,11 @@ export class UploadsService {
     }
   }
 
+  async list(tenantId: string): Promise<MediaDto[]> {
+    const rows = await this.prisma.forTenant(tenantId).media.findMany({ orderBy: { createdAt: 'desc' }, take: 120 });
+    return rows.map(toMediaDto);
+  }
+
   async remove(tenantId: string, id: string): Promise<void> {
     const db = this.prisma.forTenant(tenantId);
     const media = await db.media.findUnique({ where: { id } });

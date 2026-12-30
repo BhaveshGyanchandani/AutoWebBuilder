@@ -23,7 +23,7 @@ export class SiteSnapshotService {
     if (!website) throw new NotFoundException('Website not found');
 
     const settings = website.configuration as unknown as WebsiteSettings;
-    const rows = await db.pageContent.findMany({ where: { websiteId, sectionKey: { not: '_history' } }, include: { page: { select: { slug: true } } } });
+    const rows = await db.pageContent.findMany({ where: { websiteId, sectionKey: { notIn: ['_history', '_saved'] } }, include: { page: { select: { slug: true } } } });
     const content: WebsiteConfig['content'] = {};
     for (const r of rows) ((content[r.page.slug] ??= {})[r.sectionKey] ??= {})[r.fieldKey] = r.value;
 

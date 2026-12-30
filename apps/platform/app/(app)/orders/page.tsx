@@ -2,6 +2,7 @@
 
 import { Fragment, useState } from 'react';
 import { api } from '../../../lib/api';
+import { downloadCsv } from '../../../lib/csv';
 import { errorText, money, useApi } from '../../../lib/hooks';
 
 interface Order {
@@ -32,6 +33,22 @@ export default function OrdersPage() {
     }
   }
 
+  /** Every order matching the filter, not just the ones on screen. */
+  async function download() {
+    try {
+      const all: Order[] = [];
+      for (let page = 1; page <= 100; page++) {
+        const next = await api<{ items: Order[]; total: number }>(`/orders?pageSize=100&page=${page}${status ? `&status=${status}` : ''}`);
+        all.push(...next.items);
+        if (!next.items.length || all.length >= next.total) break;
+      }
+      downloadCsv('orders', ['Order', 'Date', 'Customer', 'Email', 'Items', 'Total', 'Currency', 'Status'], all.map((o) => [o.id, new Date(o.createdAt).toLocaleString(), o.customer.name, o.customer.email, o.items.map((i) => `${i.quantity} x ${i.productName}`).join('; '), Number(o.total), o.currency, o.status]));
+      setError('');
+    } catch (e) {
+      setError(errorText(e));
+    }
+  }
+
   return (
     <>
       <h1>Orders</h1>
@@ -39,6 +56,7 @@ export default function OrdersPage() {
       <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by status" style={{ width: 'auto', marginBottom: 12 }}>
         <option value="">All statuses</option>{Object.keys(NEXT).map((s) => <option key={s}>{s}</option>)}
       </select>
+      <button className="btn ghost small" type="button" style={{ marginLeft: 8 }} disabled={!orders.data?.total} onClick={() => void download()}>Download spreadsheet</button>
       {(error || orders.error) && <p className="err">{error || orders.error}</p>}
       <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
         <table>

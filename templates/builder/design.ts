@@ -2,6 +2,8 @@
  * Per-block design, turned into a stylesheet rule (the shop's CSP forbids style attributes). Browser-safe.
  * Every value is re-checked here, so nothing an owner types can leave its own rule.
  */
+import { scopeCss } from './code';
+
 export type Design = Record<string, unknown>;
 
 const colour = (v: unknown) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : '');
@@ -16,13 +18,13 @@ const balanced = (v: string) => (v.split('"').length - 1) % 2 === 0 && (v.split(
  * Hand-written CSS is accepted as "property: value" pairs only: no selectors, braces, at-rules,
  * escapes, comments or anything that loads a file.
  */
-export function safeDeclarations(css: unknown): string {
+export function safeDeclarations(css: unknown, limit = 1000): string {
   if (typeof css !== 'string') return '';
   return css
-    .slice(0, 1000)
+    .slice(0, limit)
     .split(';')
     .map((d) => d.trim())
-    .filter((d) => /^-?[a-z][a-z-]*\s*:[^{}<>\\@]+$/i.test(d) && !/url\s*\(|image-set|expression|\/\*|\*\//i.test(d) && balanced(d))
+    .filter((d) => /^(--|-)?[a-z][a-z0-9-]*\s*:[^{}<>\\@]+$/i.test(d) && !/url\s*\(|image-set|expression|\/\*|\*\//i.test(d) && balanced(d))
     .join(';');
 }
 
@@ -69,7 +71,13 @@ export function designCss(id: unknown, design: unknown): string {
   if (custom) own.push(custom);
   // A hand-written text colour must also reach the softer paragraph text.
   if (/(^|;)\s*color\s*:/i.test(custom)) rules.push(`${sel} :is(.lead,.b-text){color:inherit}`);
+  if (d.animate === 'fade' || d.animate === 'rise' || d.animate === 'zoom') own.push(`animation:b-${d.animate} .9s ease both`);
+  if (d.hover === 'lift') rules.push(`${sel} :is(.btn,.card,.benefit,.quote,img){transition:transform .2s}`, `${sel} :is(.btn,.card,.benefit,.quote,img):hover{transform:translateY(-4px)}`);
+  const [phonePad, phoneText] = [num(d.phonePad, 0, 120), num(d.phoneText, 12, 28)];
+  if (phonePad !== null) rules.push(`@media(max-width:759px){${sel},${sel}>*{padding-block:${phonePad}px}}`);
+  if (phoneText !== null) rules.push(`@media(max-width:759px){${sel} :is(p,li,.lead,.b-text){font-size:${phoneText}px}}`);
   if (d.hideOn === 'phone') rules.push(`@media(max-width:759px){${sel}{display:none!important}}`);
   if (d.hideOn === 'desktop') rules.push(`@media(min-width:760px){${sel}{display:none!important}}`);
-  return `${own.length ? `${sel}{${own.join(';')}}` : ''}${rules.join('')}`;
+  // The owner's own code goes last, so it wins over the controls above.
+  return `${own.length ? `${sel}{${own.join(';')}}` : ''}${rules.join('')}${scopeCss(d.code, sel).css}`;
 }

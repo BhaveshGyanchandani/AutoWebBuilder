@@ -4,6 +4,7 @@
 import { usePuck } from '@puckeditor/core';
 import type { BlockData } from '@website-platform/templates/dist/builder/blocks';
 import { safeDeclarations, type Design } from '@website-platform/templates/dist/builder/design';
+import { CodeButton } from './CodeEditor';
 import { ImageField } from './ImageField';
 
 export function DesignField({ value, onChange }: { value?: Design; onChange: (design: Design) => void }) {
@@ -45,6 +46,7 @@ export function DesignField({ value, onChange }: { value?: Design; onChange: (de
   return (
     <div className="design-field builder-image">
       <span>Design</span>
+      <CodeButton value={(d.code as string) ?? ''} onApply={(code) => set('code', code)} />
       <details>
         <summary>Background</summary>
         {colour('bg', 'Colour')}
@@ -74,7 +76,14 @@ export function DesignField({ value, onChange }: { value?: Design; onChange: (de
         {choose('shadow', 'Shadow', [['soft', 'Soft'], ['strong', 'Strong']])}
       </details>
       <details>
+        <summary>Movement</summary>
+        {choose('animate', 'When the page opens', [['fade', 'Fade in'], ['rise', 'Rise up'], ['zoom', 'Zoom in']])}
+        {choose('hover', 'Under the mouse', [['lift', 'Lift buttons, cards and pictures']])}
+      </details>
+      <details>
         <summary>Screens</summary>
+        {number('phonePad', 'Space inside on phones', 120)}
+        {number('phoneText', 'Text size on phones', 28)}
         {choose('hideOn', 'Hide on', [['phone', 'Phones'], ['desktop', 'Computers']])}
       </details>
       <details>
@@ -93,9 +102,12 @@ export function SplitField({ build }: { build: (props: Record<string, unknown>) 
   const { appState, dispatch, selectedItem } = usePuck();
   const at = appState.ui.itemSelector;
   return (
-    <div className="builder-image">
+    <div className="builder-image split-box">
+      <strong>Want to edit each part?</strong>
+      <p>Turns this into a section of separate text, buttons and pictures. Undo brings it back.</p>
       <button
         type="button"
+        className="split-button"
         disabled={!at || !selectedItem}
         onClick={() => {
           if (!at?.zone || !selectedItem) return;
@@ -107,7 +119,6 @@ export function SplitField({ build }: { build: (props: Record<string, unknown>) 
       >
         Make every part movable
       </button>
-      <p>Turns this into a section of separate text, buttons and pictures. Undo brings it back.</p>
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { BadRequestException, Body, Controller, Delete, Get, HttpCode, NotFoundE
 import type { Prisma } from '@website-platform/database';
 import { builderFor, customPages, menuFor, starterPage, type SiteData } from '@website-platform/templates';
 import type { AuthenticatedUser } from '@website-platform/types';
-import { saveLayoutSchema, saveSiteSchema, saveStyleSchema, type SaveLayoutInput, type SaveSiteInput, type SaveStyleInput } from '@website-platform/validation';
+import { saveLayoutSchema, saveSectionsSchema, saveSettingsSchema, saveSiteSchema, saveStyleSchema, type SaveLayoutInput, type SaveSectionsInput, type SaveSettingsInput, type SaveSiteInput, type SaveStyleInput } from '@website-platform/validation';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
@@ -16,6 +16,8 @@ const FIELD = 'document';
 /** Earlier states of everything above, newest kept. Never part of the public site. */
 const HISTORY = '_history';
 const KEEP = 20;
+/** The owner's reusable designs. Kept apart so restoring a version never takes them away. */
+const SAVED = '_saved';
 
 /** Key order does not survive the database, so compare with keys sorted. */
 const stable = (v: unknown): string =>
@@ -41,7 +43,7 @@ export class LayoutController {
     const saved = fields[fieldFor(page)] as { content?: unknown } | undefined;
     const isDefault = !Array.isArray(saved?.content);
     const starting = page === 'home' ? builder.defaultLayout : starterPage(title);
-    return { layout: isDefault ? starting : saved, isDefault, css: builder.css, site, pages, menu: menuFor(builder.nav, pages, fields.menu), style: fields.style ?? {} };
+    return { layout: isDefault ? starting : saved, isDefault, css: builder.css, site, pages, menu: menuFor(builder.nav, pages, fields.menu), style: fields.style ?? {}, settings: fields.settings ?? {}, saved: await this.savedSections(u.tenantId, websiteId) };
   }
 
   @Put()
@@ -67,14 +69,20 @@ export class LayoutController {
     @Param('websiteId') websiteId: string,
     @Body(new ZodValidationPipe(saveSiteSchema)) body: SaveSiteInput,
   ) {
-    const { pages, builder } = await this.load(u.tenantId, websiteId);
+    const { pages, builder, fields } = await this.load(u.tenantId, websiteId);
     const kept = new Set(body.pages.map((p) => p.slug));
     const removed = pages.filter((p) => !kept.has(p.slug)).map((p) => fieldFor(p.slug));
     await this.record(u.tenantId, websiteId, 'Before changing pages and menu');
-    await this.write(u.tenantId, websiteId, 'pages', body.pages);
+    // A copied page starts with whatever the page it came from shows now.
+    for (const p of body.pages) {
+      if (!p.copyOf || pages.some((old) => old.slug === p.slug)) continue;
+      const from = p.copyOf === 'home' ? builder.defaultLayout : starterPage(pages.find((old) => old.slug === p.copyOf)?.title ?? p.title);
+      await this.write(u.tenantId, websiteId, fieldFor(p.slug), fields[fieldFor(p.copyOf)] ?? from);
+    }
+    await this.write(u.tenantId, websiteId, 'pages', body.pages.map(({ slug, title }) => ({ slug, title })));
     await this.write(u.tenantId, websiteId, 'menu', body.menu);
     if (removed.length) await this.remove(u.tenantId, websiteId, removed);
-    const next = customPages(body.pages);
+    const next = customPages(body.pages.map(({ slug, title }) => ({ slug, title })));
     return { pages: next, menu: menuFor(builder.nav, next, body.menu) };
   }
 
@@ -100,6 +108,35 @@ export class LayoutController {
     await this.record(u.tenantId, websiteId, 'Before changing the style');
     await this.write(u.tenantId, websiteId, 'style', body);
     return { style: body };
+  }
+
+  @Put('settings')
+  @Roles('TENANT_OWNER', 'TENANT_ADMIN', 'TENANT_EDITOR')
+  async saveSettings(
+    @CurrentUser() u: AuthenticatedUser,
+    @Param('websiteId') websiteId: string,
+    @Body(new ZodValidationPipe(saveSettingsSchema)) body: SaveSettingsInput,
+    @Query('page') page = 'home',
+  ) {
+    const { pages, fields } = await this.load(u.tenantId, websiteId);
+    this.titleOf(pages, page);
+    const old = (fields.settings ?? {}) as { seo?: Record<string, unknown> };
+    const settings = { whatsapp: body.whatsapp, seo: { ...old.seo, [page]: { title: body.title, description: body.description } } };
+    await this.record(u.tenantId, websiteId, 'Before changing page settings');
+    await this.write(u.tenantId, websiteId, 'settings', settings);
+    return { settings };
+  }
+
+  @Put('sections')
+  @Roles('TENANT_OWNER', 'TENANT_ADMIN', 'TENANT_EDITOR')
+  async saveSections(
+    @CurrentUser() u: AuthenticatedUser,
+    @Param('websiteId') websiteId: string,
+    @Body(new ZodValidationPipe(saveSectionsSchema)) body: SaveSectionsInput,
+  ) {
+    await this.load(u.tenantId, websiteId);
+    await this.write(u.tenantId, websiteId, 'sections', body.sections, SAVED);
+    return { sections: body.sections };
   }
 
   @Get('history')
@@ -135,6 +172,12 @@ export class LayoutController {
     const page = await this.homePage(tenantId, websiteId);
     const rows = await this.prisma.forTenant(tenantId).pageContent.findMany({ where: { pageId: page.id, sectionKey: SECTION } });
     return Object.fromEntries(rows.map((r) => [r.fieldKey, r.value]));
+  }
+
+  private async savedSections(tenantId: string, websiteId: string): Promise<unknown> {
+    const page = await this.homePage(tenantId, websiteId);
+    const row = await this.prisma.forTenant(tenantId).pageContent.findFirst({ where: { pageId: page.id, sectionKey: SAVED, fieldKey: 'sections' } });
+    return row?.value ?? [];
   }
 
   private async versions(tenantId: string, websiteId: string) {

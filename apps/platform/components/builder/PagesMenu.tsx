@@ -29,6 +29,7 @@ export function PagesMenu({ websiteId, pages, menu, onSaved, onClose }: {
   const [items, setItems] = useState(menu);
   const [name, setName] = useState('');
   const [added, setAdded] = useState<string>();
+  const [copies, setCopies] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -55,13 +56,23 @@ export function PagesMenu({ websiteId, pages, menu, onSaved, onClose }: {
     setError('');
   }
 
+  function copy(m: MenuEntry) {
+    const from = m.path === '/' ? 'home' : m.path.slice(1, -1);
+    let n = 1;
+    let slug = `${from}-copy`;
+    while (items.some((x) => x.path === `/${slug}/`)) slug = `${from}-copy-${++n}`;
+    setItems((list) => [...list, { path: `/${slug}/`, label: `${m.label} copy`.slice(0, 30), hidden: true, custom: true }]);
+    setCopies((c) => ({ ...c, [slug]: from }));
+    setAdded(slug);
+  }
+
   async function save() {
     setBusy(true);
     setError('');
     try {
       const nextPages = items.filter((m) => m.custom).map((m) => {
         const slug = m.path.slice(1, -1);
-        return { slug, title: pages.find((p) => p.slug === slug)?.title ?? m.label };
+        return { slug, title: pages.find((p) => p.slug === slug)?.title ?? m.label, ...(copies[slug] ? { copyOf: copies[slug] } : {}) };
       });
       const result = await api<{ pages: SitePage[]; menu: MenuEntry[] }>(`/websites/${websiteId}/layout/site`, {
         method: 'PUT',
@@ -84,6 +95,8 @@ export function PagesMenu({ websiteId, pages, menu, onSaved, onClose }: {
           <label><input type="checkbox" checked={!m.hidden} disabled={m.path === '/'} onChange={(e) => patch(i, { hidden: !e.target.checked })} />In menu</label>
           <button type="button" aria-label={`Move ${m.label} up`} disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
           <button type="button" aria-label={`Move ${m.label} down`} disabled={i === items.length - 1} onClick={() => move(i, 1)}>↓</button>
+          {/* Only pages made in the builder can be copied: the shop's own pages have no blocks. */}
+          <button type="button" aria-label={`Copy ${m.label}`} disabled={!(m.path === '/' || pages.some((p) => m.path === `/${p.slug}/`))} onClick={() => copy(m)}>Copy</button>
           <button
             type="button"
             aria-label={`Delete ${m.label}`}
