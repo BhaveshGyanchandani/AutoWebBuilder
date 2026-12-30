@@ -1,4 +1,5 @@
 import { classicDefinition } from '../storefront-kit/classic-definition';
+import { longHome } from '../builder/library';
 import { classicStore } from '../storefront-kit/classic-store';
 
 export const cafe01Definition = classicDefinition(
@@ -13,4 +14,5 @@ export const cafe01 = classicStore(cafe01Definition, {
   kind: 'cafe',
   theme: { primary: '#2f4034', accent: '#b4552d', bg: '#f3ecdf', alt: '#e9dfcc', line: '#cdbfa4', radius: '4px' },
   css: ".hero{background:var(--primary);color:#f3ecdf}.hero .lead,.hero .pill,.hero .eyebrow{color:#f3ecdf}.hero.hero-xl h1{font-size:clamp(3rem,6vw,5.4rem);font-style:italic;font-weight:400}.hero .btn{background:#f3ecdf;border-color:#f3ecdf;color:#1d281f}.hero .btn.ghost{background:transparent;color:#f3ecdf}.hero .scene{background:#f3ecdf;border-radius:4px;padding:20px}",
+  start: (ctx) => longHome({ eyebrow: ctx.text('home', 'hero', 'eyebrow'), title: ctx.text('home', 'hero', 'title'), text: ctx.text('home', 'hero', 'description'), buttonText: ctx.text('home', 'hero', 'buttonText'), buttonLink: ctx.listing.path }, ['marquee-brand','shop-menu','shop-fresh','about-zigzag','prices-dark','gallery-three','reviews-cards','hours-week','faq-long','cta-band'], 'cafe'),
 });

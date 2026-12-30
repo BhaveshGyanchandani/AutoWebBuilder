@@ -44,6 +44,8 @@ export interface StoreSpec {
   home(ctx: Ctx, data: StoreData): ReactNode;
   /** Lets owners redesign the home page in the page builder, starting from this document. */
   builderLayout?(ctx: Ctx): LayoutDocument;
+  /** Publish builderLayout as the home page until the owner saves their own. */
+  publishLayout?: boolean;
   /** Which built-in drawings suit this shop. */
   kind?: ShopKind;
   /** The design's own menu: [page key, path, label]. */
@@ -133,7 +135,7 @@ function buildStore(spec: StoreSpec, site: SiteData, build: BuildContext): Templ
   const listingPath = spec.listing.path;
   // A saved page-builder layout replaces the design's own home page.
   const saved = site.config.content.home?._layout?.document as LayoutDocument | undefined;
-  const layout = spec.builderLayout && saved && Array.isArray(saved.content) ? saved : null;
+  const layout = spec.builderLayout && saved && Array.isArray(saved.content) ? saved : spec.publishLayout ? spec.builderLayout!(ctx) : null;
   const hero = layout?.content.find((b) => b?.type === 'Hero')?.props;
   const heading = typeof hero?.title === 'string' ? hero.title : ctx.text('home', 'hero', 'title');
   const summary = typeof hero?.text === 'string' ? hero.text : ctx.text('home', 'hero', 'description');

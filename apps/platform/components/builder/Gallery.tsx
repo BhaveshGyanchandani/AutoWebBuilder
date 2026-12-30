@@ -31,7 +31,7 @@ const PAGES = 'Whole pages';
 const ROOT = 'root:default-zone';
 
 /** A true miniature of the section, drawn with the shop's own styles. */
-function Thumb({ blocks, env, css }: { blocks: BlockData[]; env: BuilderEnv; css: string }) {
+export function Thumb({ blocks, env, css }: { blocks: BlockData[]; env: BuilderEnv; css: string }) {
   const html = useMemo(() => {
     const doc = { content: blocks };
     return `<!doctype html><style>${css}${layoutCss(doc)}a{pointer-events:none}body{margin:0;overflow:hidden}</style>${renderToStaticMarkup(<>{renderBlocks(doc, env)}</>)}`;

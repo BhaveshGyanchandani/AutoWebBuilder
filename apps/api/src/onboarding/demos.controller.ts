@@ -24,6 +24,12 @@ const SHOPS: Record<string, { company: string; categories: string[]; products: A
   flowers: { company: 'Petal & Stem', categories: ['Bouquets', 'Plants', 'Gifts'], products: [['Rose bouquet', 850], ['Lily arrangement', 1100], ['Peace lily', 650], ['Succulent trio', 540], ['Dried flower wreath', 1400], ['Gift hamper', 1900]] },
   grocery: { company: 'Daily Basket', categories: ['Staples', 'Fresh', 'Snacks'], products: [['Basmati rice 5kg', 620], ['Cold pressed oil', 390], ['Seasonal fruit box', 450], ['Farm eggs', 110], ['Trail mix', 280], ['Jaggery', 120]] },
   custom: { company: 'Your Business', categories: ['First group', 'Second group'], products: [['Sample item one', 500], ['Sample item two', 750], ['Sample item three', 900], ['Sample item four', 1200]] },
+  salon: { company: 'Still Water', categories: ['Hair', 'Skin', 'Products'], products: [['Cut and finish', 700], ['Full colour', 2400], ['Head massage', 500], ['Facial', 1500], ['Hair oil', 450], ['Gift voucher', 1000]] },
+  jewellery: { company: 'Lumen', categories: ['Rings', 'Chains', 'Earrings'], products: [['Plain band', 3200], ['Stone ring', 5400], ['Fine chain', 4100], ['Pendant', 2800], ['Small hoops', 1900], ['Drop earrings', 2600]] },
+  books: { company: 'Paper Lantern', categories: ['Fiction', 'Ideas', 'Stationery'], products: [['A quiet novel', 399], ['Short stories', 299], ['History of places', 550], ['On making things', 450], ['Ruled notebook', 180], ['Ink pen', 320]] },
+  decor: { company: 'Hearthstone', categories: ['Light', 'Linen', 'Table'], products: [['Table lamp', 2400], ['Floor lamp', 4800], ['Linen throw', 1800], ['Cushion pair', 1100], ['Stoneware set', 2200], ['Wooden tray', 750]] },
+  sweets: { company: 'Mithai Junction', categories: ['Mithai', 'Namkeen', 'Boxes'], products: [['Kaju katli 500g', 520], ['Besan ladoo 500g', 360], ['Masala mix', 180], ['Banana chips', 160], ['Festival box', 1100], ['Wedding box', 2400]] },
+  portfolio: { company: 'Northlight', categories: ['Sessions', 'Prints', 'Kits'], products: [['Half day session', 6000], ['Full day session', 11000], ['Framed print', 2500], ['Poster set', 900], ['Starter kit', 1500], ['Gift card', 1000]] },
   general: {
     company: 'Everyday Store',
     categories: ['Home', 'Gifts', 'Essentials'],

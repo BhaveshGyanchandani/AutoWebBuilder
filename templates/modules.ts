@@ -11,6 +11,12 @@ import { fashion01 } from './fashion-01';
 import { flowers01 } from './flowers-01';
 import { grocery01 } from './grocery-01';
 import { custom01 } from './custom-01';
+import { salon01 } from './salon-01';
+import { jewel01 } from './jewel-01';
+import { books01 } from './books-01';
+import { decor01 } from './decor-01';
+import { sweets01 } from './sweets-01';
+import { studio01 } from './studio-01';
 import { legacyModule } from './legacy/module';
 import { LEGACY_TEMPLATE_DEFINITIONS } from './legacy/definitions';
 import type { TemplateModule } from './types';
@@ -33,5 +39,11 @@ export const TEMPLATE_MODULES: Record<string, TemplateModule> = {
   'flowers-01': flowers01,
   'grocery-01': grocery01,
   'custom-01': custom01,
+  'salon-01': salon01,
+  'jewel-01': jewel01,
+  'books-01': books01,
+  'decor-01': decor01,
+  'sweets-01': sweets01,
+  'studio-01': studio01,
   ...Object.fromEntries(LEGACY_TEMPLATE_DEFINITIONS.map((d) => [d.metadata.id, legacyModule(d)])),
 };

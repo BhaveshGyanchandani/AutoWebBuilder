@@ -83,6 +83,10 @@ const SPECS: Record<string, Spec> = {
   PriceList: { label: 'Price list', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('Prices', { name: text('Item'), note: text('Note'), price: text('Price') }, { name: 'New item', note: '', price: '' }) }, defaults: { subtitle: '', title: 'Our prices', tone: 'plain', items: [{ name: 'First item', note: 'A short note', price: '180' }] } },
   Hours: { label: 'Opening hours', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('Days', { day: text('Day'), time: text('Hours') }, { day: 'New day', time: '' }) }, defaults: { subtitle: '', title: 'Opening hours', tone: 'plain', items: [{ day: 'Monday to Saturday', time: '7am to 7pm' }, { day: 'Sunday', time: 'Closed' }] } },
   Team: { label: 'Team', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('People', { name: text('Name'), role: text('What they do'), image }, { name: 'New person', role: '', image: '' }) }, defaults: { subtitle: '', title: 'Meet the team', tone: 'plain', items: [{ name: 'Your name', role: 'Owner', image: '' }] } },
+  Stats: { label: 'Big numbers', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('Numbers', { value: text('Number'), label: text('What it counts') }, { value: '10+', label: 'New number' }) }, defaults: { subtitle: '', title: '', tone: 'plain', items: [{ value: '10+', label: 'years here' }, { value: '500', label: 'happy customers' }, { value: '4.8', label: 'average rating' }] } },
+  Steps: { label: 'Numbered steps', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('Steps', { title: text('Title'), text: area('Description') }, { title: 'New step', text: '' }) }, defaults: { subtitle: '', title: 'How it works', tone: 'plain', items: [{ title: 'Choose', text: 'Pick what you like.' }, { title: 'Order', text: 'Tell us when you want it.' }, { title: 'Collect', text: 'It is ready and waiting.' }] } },
+  Plans: { label: 'Packages and prices', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('Packages', { name: text('Name'), price: text('Price'), features: area('What is included (one per line)'), buttonText: text('Button'), buttonLink: link('Button opens') }, { name: 'New package', price: '', features: '', buttonText: 'Choose', buttonLink: '/contact/' }) }, defaults: { subtitle: '', title: 'Pick a package', tone: 'plain', items: [{ name: 'Small', price: '499', features: 'First thing\nSecond thing', buttonText: 'Choose', buttonLink: '/contact/' }, { name: 'Large', price: '999', features: 'Everything in Small\nAnd more', buttonText: 'Choose', buttonLink: '/contact/' }] } },
+  Marquee: { label: 'Moving words', fields: { tone, items: items('Words', { title: text('Words') }, { title: 'New words' }) }, defaults: { tone: 'plain', items: [{ title: 'Fresh every day' }, { title: 'Made with care' }, { title: 'Order ahead' }] } },
   Banner: { label: 'Offer strip', fields: { title: text('Heading'), text: area('Description'), buttonText: text('Button'), buttonLink: link('Button opens') }, defaults: { title: 'Ready to order?', text: '', buttonText: 'Contact us', buttonLink: '/contact/' } },
   Spacer: { label: 'Empty space', fields: { size: options('Height', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']]) }, defaults: { size: 'medium' } },
   Divider: { label: 'Dividing line', fields: {}, defaults: {} },
@@ -130,6 +134,7 @@ const LOOKS_FOR: Record<string, LookKind[]> = {
   Heading: ['heading', 'section'], Text: ['section'], Button: ['button', 'section'], Image: ['image', 'section'], Collage: ['image', 'heading', 'section'],
   Spacer: ['section'], Divider: [], Cards: ['card', 'heading', 'section'], Reviews: ['card', 'heading', 'section'], Faq: ['heading', 'section'],
   PriceList: ['heading', 'section'], Hours: ['heading', 'section'], Team: ['image', 'heading', 'section'], Banner: ['button', 'heading', 'section'],
+  Stats: ['heading', 'section'], Steps: ['heading', 'section'], Plans: ['button', 'heading', 'section'], Marquee: ['section'],
   Products: ['card', 'image', 'button', 'heading', 'section'], Categories: ['image', 'heading', 'section'],
 };
 
@@ -141,8 +146,8 @@ export function builderConfig(env: BuilderEnv): Config {
     const split = SPLITTABLE[type];
     const fields: Fields = {
       ...(split ? { split: { type: 'custom', label: 'Pieces', render: () => <SplitField build={(props) => composed(split, props, uid)} /> } } : {}),
-      design: { type: 'custom', label: 'Design', render: ({ value, onChange }) => <DesignField value={value as Design} onChange={onChange} looks={LOOKS_FOR[type] ?? EVERY_LOOK} /> },
       ...spec.fields,
+      design: { type: 'custom', label: 'Design', render: ({ value, onChange }) => <DesignField value={value as Design} onChange={onChange} looks={LOOKS_FOR[type] ?? EVERY_LOOK} /> },
       keep: { type: 'custom', label: 'Reuse', render: () => <SaveSectionField /> },
     };
     return {
@@ -194,7 +199,7 @@ export function builderConfig(env: BuilderEnv): Config {
           render: () => (
             <div className="builder-image select-hint">
               <strong>Please select a part of the page to start editing</strong>
-              <p>Click any heading, picture or section on the page. To add something new, click it in the list on the left (or drag it where you want it), or use “+ Section designs”.</p>
+              <p>Click any heading, picture or section on the page. To add something new, open “Add new” in the panel on the left.</p>
             </div>
           ),
         },

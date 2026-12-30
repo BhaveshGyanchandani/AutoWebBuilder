@@ -149,3 +149,34 @@ label.check{margin:4px 0 12px}label.check input{width:auto}
 .builder-image .tone-swatches button{display:grid;gap:4px;justify-items:center;padding:5px;font-size:12px}
 .builder-image .tone-swatches button[aria-pressed=true]{border:2px solid var(--primary);padding:4px;font-weight:600}
 .tone-sample{display:grid;place-items:center;width:100%;height:34px;border-radius:4px;border:1px solid var(--tool-line);font-weight:700}
+
+/* Left panel of the editor: the page as sections, and designs to add */
+.side-panel{display:grid;gap:10px;padding:12px;align-content:start;font-size:13px;color:var(--tool-text)}
+.side-panel button{font:inherit;color:inherit;cursor:pointer;background:var(--tool-bg);border:1px solid var(--tool-line);border-radius:8px}
+.side-panel button:disabled{opacity:.35;cursor:default}
+.side-panel button:not(:disabled):hover{border-color:var(--primary)}
+.side-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;position:sticky;top:0;z-index:2;background:var(--tool-bg);padding:2px 0}
+.side-panel .side-tabs button{padding:9px;font-weight:600}
+.side-panel .side-tabs button[aria-selected=true],.side-panel .side-chips button[aria-pressed=true]{background:var(--button-bg);border-color:var(--button-bg);color:var(--button-text)}
+.side-hint{margin:0;opacity:.7}
+.side-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.side-list li{border:1px solid var(--tool-line);border-radius:10px;overflow:hidden}
+.side-list li.on{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary)}
+.side-panel .side-item{display:flex;gap:10px;align-items:flex-start;width:100%;border:0;border-radius:0;padding:9px 10px;text-align:left}
+.side-item b{opacity:.45;min-width:14px}.side-item span{min-width:0;display:grid}.side-item small{opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side-actions{display:flex;justify-content:flex-end;gap:4px;padding:0 6px 6px}
+.side-panel .side-actions button{width:28px;height:26px;padding:0}
+.side-panel .side-add{padding:11px;font-weight:600;border-style:dashed}
+.side-panel input[type=search]{width:100%;margin:0;padding:8px 10px;border:1px solid var(--tool-line);border-radius:8px;background:var(--tool-bg);color:var(--tool-text)}
+.side-chips{display:flex;flex-wrap:wrap;gap:5px}.side-panel .side-chips button{padding:4px 10px;border-radius:99px;font-size:12px}
+.side-cards{display:grid;gap:10px}
+.side-panel .side-card{display:grid;gap:6px;padding:6px;text-align:left;border:1px solid var(--tool-line);border-radius:10px}
+.side-card .gallery-thumb{height:140px}.side-card .gallery-thumb iframe{transform:translateX(-50%) scale(.22)}
+.side-row{display:flex;flex-wrap:wrap;gap:6px}.side-panel .side-row button{padding:6px 9px;flex:1}
+.side-pieces{display:grid;grid-template-columns:1fr 1fr;gap:6px}.side-panel .side-pieces button{padding:12px 8px}
+/* Room for the previews; the thumbnail is 1100px wide, scaled to the card. */
+.builder{--puck-user-sidebar-left-width:340px;--puck-user-sidebar-right-width:300px}
+.side-panel .side-card{container-type:inline-size}
+.side-card .gallery-thumb{height:150px}.side-card .gallery-thumb iframe{left:0;transform-origin:top left;transform:scale(.22)}
+@container (max-width:225px){.side-card .gallery-thumb{height:112px}.side-card .gallery-thumb iframe{transform:scale(.16)}}
+@container (min-width:265px){.side-card .gallery-thumb{height:170px}.side-card .gallery-thumb iframe{transform:scale(.245)}}

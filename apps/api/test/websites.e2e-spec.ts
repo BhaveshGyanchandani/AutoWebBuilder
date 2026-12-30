@@ -49,7 +49,7 @@ describe('templates, websites, pages (e2e)', () => {
     it('lists every seeded template', async () => {
       const res = await http().get('/api/templates').set(auth(owner)).expect(200);
       expect(res.body.map((t: { id: string }) => t.id).sort()).toEqual(
-        ['bakery-01', 'bakery-02', 'bakery-03', 'business-01', 'cafe-01', 'custom-01', 'ecommerce-01', 'ecommerce-02', 'ecommerce-03', 'fashion-01', 'flowers-01', 'grocery-01', 'instrument-01', 'instrument-02', 'portfolio-01', 'restaurant-01'],
+        ['bakery-01', 'bakery-02', 'bakery-03', 'books-01', 'business-01', 'cafe-01', 'custom-01', 'decor-01', 'ecommerce-01', 'ecommerce-02', 'ecommerce-03', 'fashion-01', 'flowers-01', 'grocery-01', 'instrument-01', 'instrument-02', 'jewel-01', 'portfolio-01', 'restaurant-01', 'salon-01', 'studio-01', 'sweets-01'],
       );
       expect(res.body.find((t: { id: string }) => t.id === 'business-01')).toMatchObject({ pageTypes: ['home'], name: expect.any(String), features: expect.any(Array) });
     });

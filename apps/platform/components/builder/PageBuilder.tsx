@@ -12,7 +12,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { api } from '../../lib/api';
 import { errorText } from '../../lib/hooks';
 import { builderConfig, toSaved } from './config';
-import { DrawerItem } from './DrawerItem';
+import { SidePanel } from './SidePanel';
 import { LibraryContext, type Library, type SavedSection } from './Gallery';
 import { PageSettings, type SiteSettings } from './PageSettings';
 import { HistoryDialog } from './HistoryDialog';
@@ -116,7 +116,7 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
 
   const css = `${loaded?.css ?? ''}${styleCss(style)}`;
   const overrides = useMemo(
-    () => ({ header: () => <Toolbar />, drawerItem: DrawerItem, iframe: ({ children, document: frame }: { children: ReactNode; document?: Document }) => <Canvas frame={frame}>{children}</Canvas> }),
+    () => ({ header: () => <Toolbar />, drawer: SidePanel, iframe: ({ children, document: frame }: { children: ReactNode; document?: Document }) => <Canvas frame={frame}>{children}</Canvas> }),
     [],
   );
 

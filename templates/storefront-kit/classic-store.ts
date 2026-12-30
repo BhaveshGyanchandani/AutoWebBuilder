@@ -32,6 +32,7 @@ export function classicStore(definition: TemplateDefinition, look: { kind?: Shop
     kind,
     nav: [['home', '/', 'Home'], ['shop', '/shop/', 'Shop'], ['about', '/about/', 'About'], ['contact', '/contact/', 'Contact']],
     builderLayout: (ctx) => look.start ? look.start(ctx) : classicHomeLayout(ctx, kind),
+    publishLayout: !!look.start,
     style: (custom) => {
       const theme = resolveTheme(custom, look.theme);
       const art = kind === 'instrument' ? `${artCss(Array(8).fill([theme.alt ?? '#f4efe8', theme.line ?? '#e6dfd4']), theme.primary, INSTRUMENTS)}.ph span{display:none}` : '';

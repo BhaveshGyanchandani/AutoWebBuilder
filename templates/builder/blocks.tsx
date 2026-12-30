@@ -325,6 +325,52 @@ const Categories = ({ env, ...p }: Props) => {
   );
 };
 
+const Stats = (p: Props) => (
+  <section className={`sec ${tone(p.tone)}`}>
+    <div className="wrap">
+      {s(p.title) && heading(p)}
+      <ul className="b-stats">{list(p.items).map((r, i) => <li key={i}><strong>{s(r.value)}</strong><span>{s(r.label)}</span></li>)}</ul>
+    </div>
+  </section>
+);
+
+const Steps = (p: Props) => (
+  <section className={`sec ${tone(p.tone)}`}>
+    <div className="wrap">
+      {heading(p)}
+      <ol className="b-steps">{list(p.items).map((r, i) => <li key={i}><h3>{s(r.title)}</h3><p>{s(r.text)}</p></li>)}</ol>
+    </div>
+  </section>
+);
+
+const Plans = (p: Props) => (
+  <section className={`sec ${tone(p.tone)}`}>
+    <div className="wrap">
+      {heading(p)}
+      <div className="b-plans">
+        {list(p.items).map((r, i) => (
+          <article key={i}>
+            <h3>{s(r.name)}</h3>
+            <p className="b-price">{s(r.price)}</p>
+            <ul>{s(r.features).split('\n').filter((line) => line.trim()).map((line, j) => <li key={j}>{line}</li>)}</ul>
+            <Button env={p.env} label={r.buttonText} link={r.buttonLink} />
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+/** A moving line of short words. The list is drawn twice so that it can loop. */
+const Marquee = (p: Props) => {
+  const words = list(p.items).map((r) => s(r.title)).filter(Boolean);
+  return (
+    <div className={`b-marquee ${tone(p.tone)}`}>
+      <div>{[0, 1].map((copy) => <ul key={copy} {...(copy ? { 'aria-hidden': true } : {})}>{words.map((w, i) => <li key={i}>{w}</li>)}</ul>)}</div>
+    </div>
+  );
+};
+
 const Section = (p: Props) => {
   const Content = p.content as Slot;
   return <section className={`b-section pad-${pick(p.padding, ['none', 'small', 'large'], 'large')} ${tone(p.tone)}`}>{Content ? <Content /> : null}</section>;
@@ -344,7 +390,7 @@ const Spacer = (p: Props) => <div className={`b-space sp-${pick(p.size, ['small'
 const Divider = () => <div className="wrap"><hr className="b-rule" /></div>;
 
 export const BLOCKS: Record<string, (p: Props) => ReactElement> = {
-  Hero, Heading, Text, Button: ButtonBlock, Image: ImageBlock, Collage, ImageText, Cards, Reviews, Faq, PriceList, Hours, Team, Banner, Products, Categories, Section, Columns, Spacer, Divider,
+  Hero, Heading, Text, Button: ButtonBlock, Image: ImageBlock, Collage, ImageText, Cards, Reviews, Faq, PriceList, Hours, Team, Banner, Stats, Steps, Plans, Marquee, Products, Categories, Section, Columns, Spacer, Divider,
 };
 /** Props that hold nested blocks. */
 export const SLOTS: Record<string, string[]> = { Section: ['content'], Columns: ['first', 'second', 'third'] };
@@ -392,11 +438,22 @@ export function layoutCss(doc: LayoutDocument): string {
 }
 
 export const builderCss = `
+.b-stats{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));text-align:center}
+.b-stats strong{display:block;font:600 clamp(2.2rem,5vw,3.6rem)/1.05 var(--serif)}.b-stats span{opacity:.75}
+.b-steps{list-style:none;padding:0;counter-reset:step;display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.b-steps li{counter-increment:step;border-top:2px solid currentColor;padding-top:14px}.b-steps li::before{content:counter(step,decimal-leading-zero);font:italic 1.5rem var(--serif);opacity:.55}.b-steps p{opacity:.8;margin:0}
+.b-plans{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));align-items:stretch}
+.b-plans article{display:flex;flex-direction:column;gap:10px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+.b-plans .b-price{font:600 2.2rem/1 var(--serif);margin:0}.b-plans li{padding:8px 0;border-bottom:1px solid var(--line)}.b-plans .btn{margin-top:auto;align-self:flex-start}
+.b-marquee{overflow:hidden;padding:16px 0;border-block:1px solid var(--line)}.b-marquee>div{display:flex;width:max-content;animation:b-marquee 28s linear infinite}
+.b-marquee ul{display:flex}.b-marquee li{padding:0 28px;white-space:nowrap;font:600 1.25rem var(--serif)}.b-marquee li::after{content:"✦";margin-left:56px;opacity:.45}
+@keyframes b-marquee{to{transform:translateX(-50%)}}
 .al-left{text-align:left}.al-center{text-align:center}.al-right{text-align:right}
 .al-center .cta-row{justify-content:center}.al-center .lead{margin-inline:auto}
 .tone-soft{background:var(--alt)}
 .tone-brand{background:var(--primary);color:#fff}.tone-dark{background:var(--dark);color:#fff}
-.tone-brand .lead,.tone-dark .lead,.tone-brand .eyebrow,.tone-dark .eyebrow{color:inherit;opacity:.85}
+.tone-brand .lead,.tone-dark .lead,.tone-brand .eyebrow,.tone-dark .eyebrow,.tone-brand .b-text,.tone-dark .b-text{color:inherit;opacity:.85}
+.tone-brand .sec-head h2,.tone-dark .sec-head h2,.tone-brand h2,.tone-dark h2{border-color:currentColor}
 .tone-brand .benefit,.tone-dark .benefit,.tone-brand .quote,.tone-dark .quote,.tone-brand .card,.tone-dark .card{color:var(--ink)}
 .tone-brand .btn:not(.light),.tone-dark .btn:not(.light){background:#fff;color:#17140f;border-color:#fff}
 .b-block{margin-block:14px}.b-text{color:var(--muted)}

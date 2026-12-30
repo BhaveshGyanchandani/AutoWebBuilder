@@ -299,3 +299,16 @@ describe('every shop design', () => {
     expect(() => layoutSchema.parse(builder.defaultLayout)).not.toThrow();
   });
 });
+
+describe('section and page designs', () => {
+  it('has no repeated keys, and every page design names real sections', () => {
+    const keys = SECTION_TEMPLATES.map((s) => s.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const page of PAGE_TEMPLATES) for (const key of page.sections) expect(keys).toContain(key);
+  });
+
+  it('keeps every design through the server check', () => {
+    let n = 0;
+    for (const section of SECTION_TEMPLATES) expect(() => layoutSchema.parse({ content: [section.build(() => String(++n))] })).not.toThrow();
+  });
+});

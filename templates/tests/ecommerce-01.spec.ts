@@ -30,7 +30,7 @@ describe('ecommerce-01 registry', () => {
     const def = getTemplateDefinition('ecommerce-01')!;
     expect(def.pages.map((p) => p.pageType)).toEqual(['home', 'shop', 'about', 'contact', 'global']);
     expect(def.metadata.version).toBe('2.0.0');
-    expect(TEMPLATE_DEFINITIONS.map((t) => t.metadata.id)).toEqual(['ecommerce-01', 'ecommerce-02', 'ecommerce-03', 'bakery-01', 'bakery-02', 'bakery-03', 'instrument-01', 'instrument-02', 'cafe-01', 'fashion-01', 'flowers-01', 'grocery-01', 'custom-01', 'business-01', 'restaurant-01', 'portfolio-01']);
+    expect(TEMPLATE_DEFINITIONS.map((t) => t.metadata.id)).toEqual(['ecommerce-01', 'ecommerce-02', 'ecommerce-03', 'bakery-01', 'bakery-02', 'bakery-03', 'instrument-01', 'instrument-02', 'cafe-01', 'fashion-01', 'flowers-01', 'grocery-01', 'custom-01', 'salon-01', 'jewel-01', 'books-01', 'decor-01', 'sweets-01', 'studio-01', 'business-01', 'restaurant-01', 'portfolio-01']);
   });
 
   it('every page schema and default value is consistent', () => {
