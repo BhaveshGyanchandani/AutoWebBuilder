@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import { CallToAction, DESIGN_COUNT, DesignCard, Frame, KINDS } from '../../components/site/parts';
 
+/** A varied handful for the front page. The rest are one click away. */
+const SHOWN = ['restaurant-02', 'footwear-01', 'yoga-01', 'furniture-01', 'electronics-01', 'hotel-01', 'sweets-01', 'gym-01', 'photography-01'];
+
 const WORK = [
   ['Pages', 'Drag sections where you want them. Click a line to rewrite it. Pictures can be cropped or made into a collage.'],
   ['Looks', 'Buttons, cards, headings, header and footer each come in several styles, previewed in your own colours.'],
@@ -19,7 +22,7 @@ export default function HomePage() {
           <h1>A website for your shop that you can <em>change yourself.</em></h1>
           <div className="mk-hero-row">
             <div>
-              <p className="mk-lead">Pick a finished design for your bakery, music shop or store. Put in your products and words, move things around, and publish.</p>
+              <p className="mk-lead">Pick a finished design for your shop, restaurant, clinic or studio. Put in your products and words, move things around, and publish.</p>
               <div className="mk-actions">
                 <Link className="mk-btn" href="/create">Start your website</Link>
                 <Link className="mk-link" href="/designs">Look at the {DESIGN_COUNT} designs</Link>
@@ -52,10 +55,10 @@ export default function HomePage() {
         <div className="mk-wrap">
           <div className="mk-row">
             <h2>Start close to what you sell</h2>
-            <Link className="mk-link" href="/designs">All designs</Link>
+            <Link className="mk-link" href="/designs">All {DESIGN_COUNT} designs</Link>
           </div>
           <div className="mk-designs">
-            {KINDS.map((k) => k.designs[0] && <DesignCard key={k.id} {...k.designs[0]} />)}
+            {KINDS.flatMap((k) => k.designs).filter((d) => SHOWN.includes(d.id)).sort((a, b) => SHOWN.indexOf(a.id) - SHOWN.indexOf(b.id)).map((d) => <DesignCard key={d.id} {...d} />)}
           </div>
         </div>
       </section>

@@ -43,7 +43,7 @@ export class LayoutController {
     const saved = fields[fieldFor(page)] as { content?: unknown } | undefined;
     const isDefault = !Array.isArray(saved?.content);
     const starting = page === 'home' ? builder.defaultLayout : starterPage(title);
-    return { layout: isDefault ? starting : saved, isDefault, css: builder.css, listing: builder.listing, kind: builder.kind, site, pages, menu: menuFor(builder.nav, pages, fields.menu), style: fields.style ?? {}, settings: fields.settings ?? {}, saved: await this.savedSections(u.tenantId, websiteId) };
+    return { layout: isDefault ? starting : saved, isDefault, css: builder.css, listing: builder.listing, kind: builder.kind, options: builder.options, site, pages, menu: menuFor(builder.nav, pages, fields.menu), style: fields.style ?? {}, settings: fields.settings ?? {}, saved: await this.savedSections(u.tenantId, websiteId) };
   }
 
   @Put()

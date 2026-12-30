@@ -2,6 +2,8 @@
 export interface Branch {
   id: string;
   label: string;
+  /** Heading it is listed under when there are many. */
+  group: string;
   description: string;
   templates: Array<{ id: string; name: string; description: string }>;
 }

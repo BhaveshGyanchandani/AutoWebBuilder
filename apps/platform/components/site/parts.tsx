@@ -6,9 +6,12 @@ import Link from 'next/link';
 export const KINDS = VERTICALS.map((v) => ({
   id: v.id,
   label: v.label,
+  group: v.group,
   description: v.description,
   designs: v.templates.flatMap((id) => TEMPLATE_DEFINITIONS.filter((t) => t.metadata.id === id).map((t) => ({ id, name: t.metadata.name, description: t.metadata.description }))),
 }));
+/** Kinds under their headings, in the order of the list. */
+export const GROUPS = [...new Set(KINDS.map((k) => k.group))].map((name) => ({ name, id: name.toLowerCase().replace(/[^a-z]+/g, '-'), kinds: KINDS.filter((k) => k.group === name) }));
 export const DESIGN_COUNT = KINDS.reduce((n, k) => n + k.designs.length, 0);
 
 /** A live miniature of a demo shop inside a browser frame. */
@@ -29,7 +32,7 @@ export function DesignCard({ id, name, description }: { id: string; name: string
       <p>{description}</p>
       <div className="mk-actions">
         <a className="mk-link" href={`/demos/${id}`} target="_blank" rel="noreferrer">Open demo<span className="mk-sr"> of {name}</span></a>
-        <Link className="mk-link" href="/create">Use this design</Link>
+        <Link className="mk-link" href={`/create?design=${id}`}>Use this design</Link>
       </div>
     </article>
   );

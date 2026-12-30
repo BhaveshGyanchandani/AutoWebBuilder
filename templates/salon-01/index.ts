@@ -1,17 +1,65 @@
-import { longHome } from '../builder/library';
-import { classicDefinition } from '../storefront-kit/classic-definition';
-import { classicStore } from '../storefront-kit/classic-store';
+import { studioTemplate } from '../studio-kit/design';
 
-export const salon01Definition = classicDefinition(
-  { id: 'salon-01', name: "Still Water Salon", category: 'ecommerce', version: '1.0.0', description: "Haircuts, care and calm. One long home page.", features: ['products', 'categories', 'search', 'filters', 'cart', 'checkout', 'seo'] },
-  {
-    global: { announcement: { text: "Book your visit online" }, footer: { description: "Haircuts, care and calm." } },
-    home: { hero: { eyebrow: "Salon · {{company}}", title: "Look like yourself, rested.", description: "Cuts, colour and care from {{company}}, without the rush.", buttonText: "See services" } },
+/** A salon: pale water blue, clay and carved letters. One slow page, arches and a long price list. */
+export const salon01 = studioTemplate({
+  id: 'salon-01',
+  name: 'Still Water Salon',
+  version: '2.0.0',
+  description: 'A calm salon and spa with an unhurried menu of services, the people who cut, a visit in steps and gift vouchers.',
+  kind: 'salon',
+  schemaType: 'BeautySalon',
+  listing: 'Services',
+  words: { all: 'Services and products', search: 'Search services', add: 'Add', one: 'item', many: 'items', assure: ['Patch test first', 'Time to talk', 'Free fringe trims'] },
+  theme: { primary: '#2c4a5a', accent: '#c9805c', bg: '#eff4f5', surface: '#fbfdfd', alt: '#d6e4e7', ink: '#17303d', muted: '#4d6470', line: '#bfd1d6', dark: '#152d39', radius: '18px' },
+  accentInk: '#94512f',
+  head: 'marcellus',
+  body: 'outfit',
+  header: 'split',
+  footer: 'columns',
+  card: 'line',
+  contact: 'picture',
+  about: 'arch',
+  css: `h1,h2,h3{font-weight:400;letter-spacing:-.03em}:root{--fs-hero:clamp(3rem,6.8vw,6.2rem);--lh-hero:.98;--fs-h2:clamp(2.2rem,4.6vw,3.9rem);--sec:clamp(70px,8.6vw,124px)}.card-title{font:400 1.25rem/1.25 var(--serif)}.b-rows strong,.b-plans h3{font:400 1.25rem/1.3 var(--serif)}`,
+  copy: {
+    announcement: 'Quiet chairs on Wednesdays. No music, no small talk',
+    footer: 'Hair, skin and an hour to yourself.',
+    hero: { title: 'Look like yourself, rested.', text: 'Cuts, colour and care, one person at a time. We leave a quarter of an hour between visits so that nobody is ever hurried out with wet hair.', button: 'See services', second: 'Book a time' },
+    categories: ['Hair, skin, home', ''],
+    featured: ['What people come for', 'The price is the price. Long hair costs no more.'],
+    reasons: { title: 'A gentler sort of salon', items: [
+      ['One at a time', 'The person who greets you is the one who cuts, colours and dries.', 'heart'],
+      ['We talk first', 'Ten minutes, dry hair, a mirror. Then scissors.', 'mail'],
+      ['Kind colour', 'No ammonia, and always a patch test two days before.', 'leaf'],
+      ['Fringe trims are free', 'Between visits, whenever we have a free chair.', 'refresh'],
+    ] },
+    promo: ['Give somebody an hour', 'Vouchers for any amount, in a real envelope, with your words inside.', 'Order a voucher'],
+    reviews: { title: 'In the mirror', items: [['Carys', 'I fell asleep. I woke up with better hair.'], ['Bhavna', 'She said no to the fringe. She was right.'], ['Min-jun', 'The quiet chair should be a human right.']] },
+    faq: { title: 'Before you sit down', items: [
+      ['Do I need to book?', 'It is best to. We keep two chairs free each morning for anybody who walks in.'],
+      ['Should I wash my hair first?', 'Not for a cut, we do it. For colour, wash it the day before.'],
+      ['What if I do not like it?', 'Come back within ten days and we change it, free. Hair is personal.'],
+      ['How late can I cancel?', 'The evening before. We know that life happens, so just tell us.'],
+    ] },
+    listing: ['Services and products', 'Pick a treatment, or something for the shelf at home.'],
+    about: ['A room with good light', 'That was the whole plan.'],
+    story: ['No television', '{{company}} opened because our founder had worked for twelve years in salons with three televisions. She found a room with a north window, painted it the colour of water and bought four very good chairs.\n\nPeople often go quiet when they walk in. We take that as a compliment.'],
+    values: [['No rush', 'We book fewer people.'], ['Say it kindly', 'And still say it, if the red will not suit you.'], ['Keep learning', 'Mondays are for practice.']],
+    contact: ['Book a time', 'What would you like, which days suit you, and do you want the quiet chair?'],
+    hours: 'Tue to Fri, 10 to 8\nSat and Sun, 9 to 6',
+    policies: ['We confirm your time by message. Products are sent within two days.', 'Move or cancel until the evening before. Unopened products can come back within thirty days.'],
   },
-);
-
-export const salon01 = classicStore(salon01Definition, {
-  theme: { primary: '#3b4a45', accent: '#a9745b', bg: '#f6f3ee', alt: '#ebe5dc', line: '#d9d0c3', radius: '18px', heading: 'Didot,"Bodoni MT",Georgia,serif' },
-  css: ".btn{border-radius:999px}.b-plans article,.b-img,.card-media{border-radius:18px}h1,h2{font-weight:400}.hero .scene{background:var(--alt);border-radius:999px;padding:48px}",
-  start: (ctx) => longHome({ eyebrow: ctx.text('home', 'hero', 'eyebrow'), title: ctx.text('home', 'hero', 'title'), text: ctx.text('home', 'hero', 'description'), buttonText: ctx.text('home', 'hero', 'buttonText'), buttonLink: ctx.listing.path }, ['banner-blush','plans-three','about-letter','gallery-circles','prices-list','about-team','reviews-six','hours-week','faq-long','cta-huge'], 'general'),
+  home: (h) => [
+    h.hero('stage', { points: ['One person at a time', 'Patch test first', 'A quiet chair'] }),
+    h.prices('split', 'soft', 'The menu|Any length, same price', [['Cut and finish', 'Forty-five minutes, with a wash', '₹700'], ['Full colour', 'Two hours, tea twice', '₹2,400'], ['Hair spa treatment', 'Steam, oil, silence', '₹1,800'], ['Facial', 'One hour, for tired skin', '₹1,500'], ['Head massage', 'Half an hour. People sleep', '₹500'], ['Bridal makeup', 'With a trial, a month before', '₹9,500']]),
+    h.reasons('split'),
+    h.story('panel', 'right', 'plain'),
+    h.team('circles', 'soft', 'Whose chair?', [['Mira', 'Curls, and only curls'], ['Joss', 'Colour, short cuts'], ['Anjali', 'Skin and brows'], ['Tenzin', 'Head massage, legend']]),
+    h.steps('grid', 'plain', 'An hour here', [['Sit', 'Water, tea or neither.'], ['Talk', 'What you like, what you fight with every morning.'], ['Let go', 'Wash, cut, warm towel.'], ['Learn', 'We show you how to do it at home.']]),
+    h.products('slider', 9, 'plain', 'For the shelf at home, and other favourites'),
+    h.promo('picture', { scene: 'item5' }),
+    h.reviews('single', 'brand'),
+    h.plans('rows', 'plain', 'Come back often', [['Every six weeks', '₹3,600 for six', 'Six cuts; Free fringe trims; Your usual time kept'], ['Spa Sundays', '₹4,800 for three', 'Three hair spas; Three head massages'], ['Bride and two friends', '₹18,000', 'Trial and day; Hair for three; We come to you']], 'Ask about this'),
+    h.faq('split', 'soft'),
+  ],
 });
+export const salon01Definition = salon01.definition;

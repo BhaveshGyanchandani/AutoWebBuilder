@@ -1,27 +1,64 @@
-import { classicDefinition } from '../storefront-kit/classic-definition';
-import { classicStore } from '../storefront-kit/classic-store';
+import { studioTemplate } from '../studio-kit/design';
 
-export const ecommerce03Definition = classicDefinition(
-  {
-    id: 'ecommerce-03',
-    name: 'Minimal Shop',
-    category: 'ecommerce',
-    version: '2.0.0',
-    description: 'A calm black-and-white multi-page store for curated collections.',
-    features: ['products', 'categories', 'search', 'filters', 'cart', 'checkout', 'seo'],
+/** The quiet general shop: black, white, one signal colour, a grid you can feel and a name set very large. */
+export const ecommerce03 = studioTemplate({
+  id: 'ecommerce-03',
+  name: 'Minimal Shop',
+  version: '3.0.0',
+  description: 'A strict black-and-white grid for small collections, with a numbered index, a spec-style list and one signal colour.',
+  kind: 'general',
+  schemaType: 'Store',
+  listing: 'Index',
+  words: { all: 'Full index', search: 'Search the index', one: 'object', many: 'objects', assure: ['Kept in stock', 'Repairable', 'Plain packaging'] },
+  theme: { primary: '#0a0a0a', accent: '#ff4a1c', bg: '#ffffff', surface: '#ffffff', alt: '#f1f1f1', ink: '#0a0a0a', muted: '#5a5a5a', line: '#0a0a0a', dark: '#0a0a0a', radius: '0px' },
+  accentInk: '#c22f07',
+  head: 'archivo',
+  body: 'archivo',
+  header: 'block',
+  footer: 'ledger',
+  card: 'line',
+  contact: 'split',
+  about: 'poster',
+  css: `h1,h2,h3{font-weight:600;letter-spacing:-.06em}:root{--fs-poster:clamp(3rem,11.6vw,11.4rem);--lh-poster:.84;--fs-h2:clamp(2rem,4.6vw,4rem);--wrap:1440px;--sec:clamp(56px,7vw,100px)}`,
+  copy: {
+    announcement: 'Twelve objects. No more until one is bettered',
+    footer: 'A short list of good things.',
+    hero: { title: 'Fewer, better things.', text: 'A small, considered range from {{company}}. When we find something better, the old one leaves.', button: 'See the index', second: 'Write to us' },
+    categories: ['Index', ''],
+    featured: ['Objects', 'In no particular order.'],
+    reasons: { title: 'Rules', items: [
+      ['One of each kind', 'One mug. One lamp. We did the comparing.', ''],
+      ['It can be repaired', 'Or we do not list it.', ''],
+      ['No sales', 'The price is the price, all year.', ''],
+      ['Plain box', 'No leaflets, no stickers, no plastic.', ''],
+    ] },
+    promo: ['Know a better one?', 'Tell us. If you are right, we change the list and send you one.', 'Suggest an object'],
+    reviews: { title: 'Notes', items: [['Kaz', 'I stopped comparing mugs. My evenings are free.'], ['Anneli', 'The box was so plain that I kept it.'], ['R. Bhatt', 'Suggested a clock. They changed the clock.']] },
+    faq: { title: 'Details', items: [
+      ['Why so few things?', 'Because most of the work is leaving things out.'],
+      ['Delivery?', 'Two to four days.'],
+      ['Returns?', 'Thirty days, unused or lightly tried.'],
+      ['Repairs?', 'Write to us. We hold parts for everything listed.'],
+    ] },
+    listing: ['Full index', 'Everything we stand behind.'],
+    about: ['A list, not a shop', 'Although you can buy from it.'],
+    story: ['Forty-one mugs', 'We bought forty-one mugs and used each of them for a week. One was better. {{company}} sells that one.\n\nWe then did the same with lamps, clocks and notebooks. It is a slow way to run a business, and we recommend it.'],
+    values: [['Test', 'For longer than is reasonable.'], ['Choose', 'And say why.'], ['Stop', 'When the list is good.']],
+    contact: ['Write to us', 'Short messages get short answers. Long ones are welcome too.'],
+    hours: 'Mon to Fri, 10 to 5',
+    policies: ['Two to four days, in a plain box.', 'Thirty days to return it.'],
   },
-  { home: { hero: { eyebrow: 'The collection', title: 'Fewer, better things.', description: 'A small, considered range from {{company}}.' } } },
-);
-
-export const ecommerce03 = classicStore(ecommerce03Definition, {
-  theme: { primary: '#111111', accent: '#c2410c', bg: '#ffffff', alt: '#f3f3f1', line: '#111111', radius: '0px', heading: '"Helvetica Neue",Helvetica,Arial,sans-serif' },
-  css: `
-h1,h2,h3{font-weight:700;letter-spacing:-.045em}
-.site-header{border-bottom:1px solid var(--ink)}
-.hero.hero-xl{border-bottom:1px solid var(--ink)}
-@media(min-width:960px){.hero.hero-xl .hero-grid{grid-template-columns:1fr;min-height:0}}
-.hero.hero-xl h1{font-size:clamp(3.4rem,11vw,9.5rem);line-height:.9;max-width:12ch}
-.hero .scene{background:var(--alt);max-height:520px;padding:32px}.hero-photo{border-radius:0;max-width:none;aspect-ratio:21/9}
-.pill,.eyebrow{font:600 .9rem var(--sans)}
-`,
+  home: (h) => [
+    h.hero('poster', { points: ['One of each kind', 'Repairable', 'No sales'] }),
+    h.products('grid', 8),
+    h.categories('index'),
+    h.stats('giant', 'dark', [['41', 'mugs tried'], ['1', 'mug listed'], ['0', 'sales, ever']]),
+    h.feature('Desk lamp|Why this one', 'It has one switch, one joint and a bulb you can buy anywhere. The shade can be replaced without tools. We dropped it twice, on purpose, and once by mistake.', { layout: 'wide', scene: 'item6', button: 'See the index' }),
+    h.reasons('rows'),
+    h.products('list', 8, 'soft', 'The same list, with prices'),
+    h.reviews('grid'),
+    h.promo('giant'),
+    h.faq('split'),
+  ],
 });
+export const ecommerce03Definition = ecommerce03.definition;

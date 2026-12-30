@@ -91,7 +91,7 @@ export const LOOKS: Record<LookKind, Record<string, Look>> = {
     spaced: look('Wide spaced', HEAD, 'text-transform:uppercase;letter-spacing:.34em;font-weight:400;font-size:clamp(1.2rem,2.6vw,1.9rem)'),
   },
   card: {
-    flat: look('Flat', CARD, 'box-shadow:none;border:0;background:var(--alt)'),
+    flat: look('Flat', CARD, 'box-shadow:none;border:0;background:var(--alt);color:var(--ink)'),
     bordered: look('Bordered', CARD, 'box-shadow:none;border:2px solid var(--ink)'),
     floating: look('Floating', CARD, 'border:0;box-shadow:0 18px 44px rgba(0,0,0,.14)'),
     sharp: look('Sharp', CARD, 'border-radius:0'),
@@ -99,7 +99,7 @@ export const LOOKS: Record<LookKind, Record<string, Look>> = {
     stripe: look('Top stripe', CARD, 'border-top:6px solid var(--accent)'),
 
     none: look('No box', CARD, 'box-shadow:none;border:0;background:transparent;padding-inline:0'),
-    tint: look('Tinted', CARD, 'border:0;background:color-mix(in srgb,var(--accent) 14%,var(--surface))'),
+    tint: look('Tinted', CARD, 'border:0;color:var(--ink);background:color-mix(in srgb,var(--accent) 14%,var(--surface))'),
     dark: look('Dark', CARD, 'border:0;background:var(--dark);color:#fff', (s) => on(s, '.benefit h3,.benefit p,.quote blockquote,.quote strong', 'color:#fff')),
     offset: look('Offset shadow', CARD, 'border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink);border-radius:0'),
     side: look('Side stripe', CARD, 'border-left:6px solid var(--accent)'),

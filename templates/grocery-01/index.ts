@@ -1,18 +1,65 @@
-import { classicDefinition } from '../storefront-kit/classic-definition';
-import { longHome } from '../builder/library';
-import { classicStore } from '../storefront-kit/classic-store';
+import { studioTemplate } from '../studio-kit/design';
 
-export const grocery01Definition = classicDefinition(
-  { id: 'grocery-01', name: "Daily Basket", category: 'ecommerce', version: '1.0.0', description: "A bright store for groceries and daily needs.", features: ['products', 'categories', 'search', 'filters', 'cart', 'checkout', 'seo'] },
-  {
-    global: { announcement: { text: "Free delivery on larger orders nearby" }, footer: { description: "Daily needs, packed with care." } },
-    home: { hero: { eyebrow: "Groceries · {{company}}", title: "Your weekly shop, sorted.", description: "Staples and fresh picks from {{company}}, ready to order.", buttonText: "Start shopping" } },
+/** A grocer: tomato red and leaf green on white, search in the middle, shelves you can shop fast. */
+export const grocery01 = studioTemplate({
+  id: 'grocery-01',
+  name: 'Daily Basket',
+  version: '2.0.0',
+  description: 'A fast, cheerful grocer built round search, quick shelves, delivery slots and this week’s prices.',
+  kind: 'grocery',
+  schemaType: 'GroceryStore',
+  listing: 'Aisles',
+  words: { all: 'All groceries', search: 'Rice, eggs, honey…', one: 'item', many: 'items', assure: ['Here within two hours', 'Weighed honestly', 'Swap anything'] },
+  theme: { primary: '#0b6b3a', accent: '#ff5a36', bg: '#ffffff', surface: '#ffffff', alt: '#e7f6d5', ink: '#0d2b1a', muted: '#4a6153', line: '#d3e5c6', dark: '#0a3a21', radius: '20px' },
+  accentInk: '#c2330f',
+  head: 'baloo2',
+  body: 'figtree',
+  header: 'desk',
+  footer: 'columns',
+  card: 'boxed',
+  contact: 'cards',
+  about: 'strip',
+  css: `h1,h2,h3{font-weight:800;letter-spacing:-.035em}:root{--fs-hero:clamp(2.9rem,6.4vw,5.8rem);--lh-hero:.9;--lh-h2:1;--fs-h2:clamp(2rem,4vw,3.3rem)}.card .btn{border-radius:999px}.price{font-size:1.15rem;font-weight:800}`,
+  copy: {
+    announcement: 'Order by six, on the table by eight',
+    footer: 'Staples, fresh things and a few treats.',
+    hero: { title: 'Your weekly shop, sorted.', text: 'Rice to ripe mangoes, picked by somebody who squeezes them first. At your door in about two hours.', button: 'Start shopping', second: 'Set up a weekly order' },
+    categories: ['Walk the aisles', ''],
+    featured: ['Running low?', 'The things that most kitchens finish first.'],
+    reasons: { title: 'A better grocer', items: [
+      ['We squeeze the fruit', 'If we would not eat it, it does not go in your bag.', 'check'],
+      ['Two hours, door to door', 'Pick a slot. We ring once and never shout from the gate.', 'truck'],
+      ['Out of stock? We ask', 'No strange swaps. We send a message and wait for a yes.', 'mail'],
+      ['Honest weights', 'One kilo is one kilo. The scale faces you.', 'shield'],
+    ] },
+    promo: ['The same again, every week', 'Send us your list once. We bring it every week and you change what you like.', 'Send my list'],
+    reviews: { title: 'From kitchens nearby', items: [['Mrs Kulkarni', 'They rang to say the tomatoes were not good enough today. Imagine.'], ['Ed, flat 9', 'Eggs. Nine at night. Heroes.'], ['Shabana', 'My mother approves of the rice. This has never happened.']] },
+    faq: { title: 'Good to know', items: [
+      ['How soon can it come?', 'In about two hours, or in a slot that you choose, from 8 in the morning to 9 at night.'],
+      ['Is there a minimum order?', 'No. Under ₹300 there is a small delivery charge.'],
+      ['What if something is not fresh?', 'Send a picture the same day. We replace it or give the money back, no questions.'],
+      ['Can I pay at the door?', 'Yes, cash or any payment app.'],
+    ] },
+    listing: ['All groceries', 'Search, or wander.'],
+    about: ['We live here too', 'So we had better get the tomatoes right.'],
+    story: ['A shop with one scale', '{{company}} was one room, one scale and a bell that rang when the door opened. My father knew which house liked its bananas green.\n\nThe bell is an app now, more or less. But there is still a note next to your name, and if you like your bananas green, that is what it says.'],
+    values: [['Buy near', 'Most of what is fresh was grown within a day’s drive.'], ['Waste less', 'What is left at nine goes to the kitchen on Mill Road.'], ['Remember people', 'Green bananas, no coriander, ring twice.']],
+    contact: ['Send us your list', 'Write it, or take a photograph of the one on your fridge.'],
+    hours: 'Every day, 7 to 10',
+    policies: ['Delivered in about two hours, or in the slot you choose. Free over ₹300.', 'Not fresh? Tell us the same day and we replace it or refund it.'],
   },
-);
-
-export const grocery01 = classicStore(grocery01Definition, {
-  kind: 'general',
-  theme: { primary: '#1f5d2b', accent: '#e8a317', bg: '#ffffff', alt: '#fff6dc', line: '#eadfb8', radius: '14px', heading: 'ui-sans-serif,system-ui,"Segoe UI",sans-serif' },
-  css: "h1,h2{font-weight:800;letter-spacing:-.035em}.hero{background:#ffd54a;color:#1a1a12}.hero .lead,.hero .pill,.hero .eyebrow{color:#1a1a12}.hero.hero-xl h1{font-size:clamp(2.8rem,6vw,5.2rem);line-height:.98}.hero .scene{background:#fff;border-radius:14px;padding:24px}",
-  start: (ctx) => longHome({ eyebrow: ctx.text('home', 'hero', 'eyebrow'), title: ctx.text('home', 'hero', 'title'), text: ctx.text('home', 'hero', 'description'), buttonText: ctx.text('home', 'hero', 'buttonText'), buttonLink: ctx.listing.path }, ['marquee-plain','shop-circles','shop-twelve','features-four','cta-strip','stats-row','steps-four','faq-long','info-three'], 'general'),
+  home: (h) => [
+    h.hero('bento', { points: ['Here in two hours', 'We squeeze the fruit', 'Free over ₹300'] }),
+    h.categories('strip'),
+    h.products('grid', 8),
+    h.show('overlay', 'soft', 'Tonight, then?|Three dinners from what is on the shelf', [['Dal and rice', 'Toor dal, rice, ghee. Comfort in one bowl.', '25 minutes', 'item0'], ['Eggs on toast, but better', 'Farm eggs, tomatoes, too much pepper.', '10 minutes', 'item3'], ['Fruit, then more fruit', 'The seasonal box and a sharp knife.', '3 minutes', 'item2']]),
+    h.steps('cards', 'plain', 'Quicker than the queue', [['Fill the basket', 'Or send a photograph of your list.'], ['Pick a slot', 'From 8 in the morning to 9 at night.'], ['We ring once', 'You check it at the door.']]),
+    h.products('list', 9, 'soft', 'The quick shelf|Straight into the basket'),
+    h.reasons('bento'),
+    h.promo('picture', { scene: 'item2' }),
+    h.prices('split', 'plain', 'Good this week|What to buy now, says the man who buys it', [['Tomatoes', 'Firm, red, cheap at last', 'Buy lots'], ['Mangoes', 'Two more weeks. Do not wait', 'Now'], ['Spinach', 'After the rain, wash it twice', 'Good'], ['Peas', 'Frozen is better this month', 'Wait']]),
+    h.reviews('wall', 'soft'),
+    h.faq('split'),
+  ],
 });
+export const grocery01Definition = grocery01.definition;

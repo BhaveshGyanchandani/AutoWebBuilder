@@ -1,18 +1,64 @@
-import { classicDefinition } from '../storefront-kit/classic-definition';
-import { longHome } from '../builder/library';
-import { classicStore } from '../storefront-kit/classic-store';
+import { studioTemplate } from '../studio-kit/design';
 
-export const cafe01Definition = classicDefinition(
-  { id: 'cafe-01', name: "Corner Table Café", category: 'ecommerce', version: '1.0.0', description: "A warm café store with a menu feel.", features: ['products', 'categories', 'search', 'filters', 'cart', 'checkout', 'seo'] },
-  {
-    global: { announcement: { text: "Coffee roasted this week · Order ahead and skip the queue" }, footer: { description: "Coffee, plates and things to take home." } },
-    home: { hero: { eyebrow: "Café · {{company}}", title: "Pull up a chair.", description: "Good coffee and simple food from {{company}}, to eat in or take away.", buttonText: "See the menu" } },
-  },
-);
-
-export const cafe01 = classicStore(cafe01Definition, {
+/** A corner café: bottle green and brick, an oval of a picture, the day's board and a printed menu. */
+export const cafe01 = studioTemplate({
+  id: 'cafe-01',
+  name: 'Corner Table Café',
+  version: '2.0.0',
+  description: 'A warm neighbourhood café with a daily board, a printed menu, opening hours by mood and beans to take home.',
   kind: 'cafe',
-  theme: { primary: '#2f4034', accent: '#b4552d', bg: '#f3ecdf', alt: '#e9dfcc', line: '#cdbfa4', radius: '4px' },
-  css: ".hero{background:var(--primary);color:#f3ecdf}.hero .lead,.hero .pill,.hero .eyebrow{color:#f3ecdf}.hero.hero-xl h1{font-size:clamp(3rem,6vw,5.4rem);font-style:italic;font-weight:400}.hero .btn{background:#f3ecdf;border-color:#f3ecdf;color:#1d281f}.hero .btn.ghost{background:transparent;color:#f3ecdf}.hero .scene{background:#f3ecdf;border-radius:4px;padding:20px}",
-  start: (ctx) => longHome({ eyebrow: ctx.text('home', 'hero', 'eyebrow'), title: ctx.text('home', 'hero', 'title'), text: ctx.text('home', 'hero', 'description'), buttonText: ctx.text('home', 'hero', 'buttonText'), buttonLink: ctx.listing.path }, ['marquee-brand','shop-menu','shop-fresh','about-zigzag','prices-dark','gallery-three','reviews-cards','hours-week','faq-long','cta-band'], 'cafe'),
+  schemaType: 'CafeOrCoffeeShop',
+  listing: 'Menu',
+  words: { all: 'The whole menu', search: 'Search the menu', add: 'Add to order', one: 'thing', many: 'things', assure: ['Roasted this week', 'Ready in ten minutes', 'Oat milk, no extra'] },
+  theme: { primary: '#23443a', accent: '#d2622f', bg: '#f1f3ea', surface: '#fcfdf8', alt: '#d9e6c8', ink: '#18291f', muted: '#4d5f53', line: '#c3cfb4', dark: '#142820', radius: '14px' },
+  accentInk: '#a3441a',
+  head: 'bricolageGrotesque',
+  body: 'figtree',
+  header: 'split',
+  footer: 'giant',
+  card: 'plain',
+  contact: 'picture',
+  about: 'arch',
+  css: `h1,h2,h3{font-weight:700;letter-spacing:-.05em}:root{--fs-hero:clamp(3rem,7.4vw,6.8rem);--lh-hero:.9;--fs-h2:clamp(2.1rem,4.6vw,3.9rem);--giant:700;--giant-ls:-.07em}.card-media{border-radius:999px 999px 14px 14px}`,
+  copy: {
+    announcement: 'Roasted this week. Order ahead and skip the queue',
+    footer: 'Coffee, plates and things to take home.',
+    hero: { title: 'Pull up a chair.', text: 'Good coffee, simple food and a table that nobody will hurry you from. {{company}} is open before you are properly awake.', button: 'See the menu', second: 'Find us' },
+    categories: ['Drink, eat, take home', ''],
+    featured: ['On the counter', 'Made here this morning. When it is gone, it is gone.'],
+    reasons: { title: 'House habits', items: [
+      ['We roast on Tuesdays', 'Small batches in the back. The whole street knows which day it is.', 'coffee'],
+      ['Your cup, our coffee', 'Bring one and pay a little less.', 'leaf'],
+      ['Stay as long as you like', 'One coffee buys the table. The sockets are by the window.', 'clock'],
+    ] },
+    promo: ['Beans on your doorstep', 'A bag every week or two, ground for your pot, roasted the day before it leaves.', 'Start a bean order'],
+    reviews: { title: 'From table four', items: [['Ila', 'I wrote half a book here. They only sold me three coffees.'], ['Jonah W.', 'The cold brew ruined all other cold brew.'], ['Mr Sethi', 'Same chair since the first week. Nobody has said a word.']] },
+    faq: { title: 'Asked at the counter', items: [
+      ['Can I order ahead?', 'Yes. Order here and it is ready in about ten minutes.'],
+      ['Do you have oat milk?', 'Oat and soy, for no extra charge.'],
+      ['Can I work from here?', 'Please do. After one o’clock on Sundays we ask for the big tables back.'],
+      ['How should I keep the beans?', 'In the bag, closed, in a cupboard. Not in the fridge. Best within a month.'],
+    ] },
+    listing: ['The menu', 'All day, unless the board says otherwise.'],
+    about: ['The one on the corner', 'With the green door that sticks.'],
+    story: ['Four tables and a kettle', '{{company}} opened with four tables, none of them the same height. We put folded newspaper under the legs and hoped that nobody would notice. Everybody noticed, and they came back anyway.\n\nWe have proper tables now, all but one. Regulars asked us to keep it.'],
+    values: [['Know the farm', 'We buy from three, and have visited all of them.'], ['Waste little', 'Yesterday’s bread is today’s toast.'], ['Say good morning', 'And mean it.']],
+    contact: ['Come in, or call', 'For cakes, beans and big tables, a message works best.'],
+    hours: 'Mon to Fri, 7.30 to 9\nSat and Sun, 8 to 10',
+    policies: ['Orders are ready in about ten minutes. We deliver within three kilometres.', 'Something wrong with it? Tell us and we will make it again.'],
+  },
+  home: (h) => [
+    h.hero('arch', { points: ['Roasted this week', 'Open from 7.30', 'Dogs welcome'] }),
+    h.moving('brand', ['Flat white', 'Cold brew', 'Masala toast', 'Banana bread', 'Pour over', 'One more, please']),
+    h.categories('menu'),
+    h.products('slider', 9, 'soft'),
+    h.hours('split', 'plain', 'A day at the café|Come for the hour that suits you', [['7.30', 'Quiet. Newspapers. First pot'], ['10.00', 'Prams and gossip'], ['1.00', 'Toast, soup, no free chairs'], ['4.00', 'Cake, and people pretending to work'], ['8.00', 'Low lights and somebody’s guitar']]),
+    h.story('overlap', 'right'),
+    h.reasons('split', 'brand'),
+    h.prices('board', 'plain', 'Beans to take home|250 grams, ground to order', [['House roast', 'Chocolate, toasted nuts, all day', '₹650'], ['Hill estate', 'Orange peel, honey, best black', '₹780'], ['Dark Tuesday', 'Bold, smoky, stands up to milk', '₹620'], ['Decaf', 'For after dinner', '₹690']]),
+    h.promo('picture', { scene: 'item1' }),
+    h.reviews('wall', 'soft'),
+    h.faq('split'),
+  ],
 });
+export const cafe01Definition = cafe01.definition;

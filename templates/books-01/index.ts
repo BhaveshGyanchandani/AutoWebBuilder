@@ -1,17 +1,64 @@
-import { longHome } from '../builder/library';
-import { classicDefinition } from '../storefront-kit/classic-definition';
-import { classicStore } from '../storefront-kit/classic-store';
+import { studioTemplate } from '../studio-kit/design';
 
-export const books01Definition = classicDefinition(
-  { id: 'books-01', name: "Paper Lantern Books", category: 'ecommerce', version: '1.0.0', description: "Books, stationery and quiet corners. One long home page.", features: ['products', 'categories', 'search', 'filters', 'cart', 'checkout', 'seo'] },
-  {
-    global: { announcement: { text: "New arrivals every week" }, footer: { description: "Books, stationery and quiet corners." } },
-    home: { hero: { eyebrow: "Bookshop · {{company}}", title: "Find your next good book.", description: "Shelves chosen by people who read, at {{company}}.", buttonText: "Browse the shelves" } },
+/** A bookshop set like a paperback: oxblood and lamplight, contents page first, notes from the people who read. */
+export const books01 = studioTemplate({
+  id: 'books-01',
+  name: 'Paper Lantern Books',
+  version: '2.0.0',
+  description: 'A bookish, typographic shop with a contents page, staff notes, a reading club calendar and opening lines.',
+  kind: 'books',
+  schemaType: 'BookStore',
+  listing: 'Shelves',
+  words: { all: 'All the shelves', search: 'Title, author or mood', one: 'book', many: 'books', assure: ['Chosen by readers', 'Wrapped in paper', 'Any book ordered in'] },
+  theme: { primary: '#7a1f2b', accent: '#f0b429', bg: '#eef0ea', surface: '#fbfcf8', alt: '#dde2d6', ink: '#1c2320', muted: '#535f59', line: '#c4ccbd', dark: '#1c2a2a', radius: '2px' },
+  accentInk: '#7a1f2b',
+  head: 'fraunces',
+  body: 'figtree',
+  header: 'bar',
+  footer: 'columns',
+  card: 'square',
+  contact: 'split',
+  about: 'letter',
+  css: `h1,h2,h3{font-weight:600;letter-spacing:-.04em}:root{--fs-hero:clamp(3rem,7.2vw,6.8rem);--lh-hero:.92;--fs-h2:clamp(2.1rem,4.4vw,3.8rem)}.quote blockquote{font-style:normal}`,
+  copy: {
+    announcement: 'Reading club meets on the last Thursday. Come even if you did not finish it',
+    footer: 'Books, notebooks and a chair by the lamp.',
+    hero: { title: 'Find your next good book.', text: 'Tell us the last one you could not put down. Somebody here has read it, and has an opinion about what comes next.', button: 'Browse the shelves', second: 'Ask for a book' },
+    categories: ['Contents', ''],
+    featured: ['On the front table', 'Changed on Mondays, after some arguing.'],
+    reasons: { title: 'Why buy it here', items: [
+      ['We have read it', 'Every book on the front table. If we did not like it, it is not there.', 'check'],
+      ['Any book, ordered in', 'If it is in print, we can usually have it in four days.', 'truck'],
+      ['Wrapped, if you like', 'Brown paper, string and no price inside.', 'gift'],
+    ] },
+    promo: ['A book a month, a secret', 'Fill in one page about yourself. Every month we choose, wrap and post one. We are rarely wrong.', 'Start a parcel'],
+    reviews: { title: 'In the margins', items: [['Esha', 'I came in for a card. I left with four novels and a card.'], ['Old Mr Lin', 'They argue about books in there. It is wonderful.'], ['Pip, aged 7', 'The dragon one was good. More dragons.']] },
+    faq: { title: 'Appendix', items: [
+      ['Can you find a book that I half remember?', 'It was blue and there was a dog? We love these. Send what you have.'],
+      ['Do you buy second-hand books?', 'On Wednesdays, a bag at a time. We pay in cash, or a little more in books.'],
+      ['How does the reading club work?', 'One book a month, one evening, biscuits. Buy the book here and you are a member.'],
+      ['How long does delivery take?', 'Two to four days. In town, it is usually the next morning, by bicycle.'],
+    ] },
+    listing: ['All the shelves', 'By subject, by mood, or by accident.'],
+    about: ['People who read at lunch', 'And sometimes at the till. Sorry.'],
+    story: ['Chapter one', '{{company}} used to sell umbrellas. We took over the shop in a wet June, kept the lamp and the bell, and gave the last umbrella to the first customer.\n\nThere are nine thousand books here now, and one cat, who is not for sale. The lamp is still lit whenever we are open. It is how people know.'],
+    values: [['Read first', 'Sell second.'], ['Everyone reads', 'Comics count. So do recipes.'], ['Stay a while', 'There is a chair. There may be a cat on it.']],
+    contact: ['Ask for a book', 'A title, an author, or only ‘something for a long train’.'],
+    hours: 'Mon to Sat, 10 to 8\nSundays, 12 to 6',
+    policies: ['Sent within two days, wrapped in paper.', 'Bring it back within thirty days if you have not cracked the spine.'],
   },
-);
-
-export const books01 = classicStore(books01Definition, {
-  theme: { primary: '#5a1f1b', accent: '#2f5d50', bg: '#f8f3e8', alt: '#efe6d2', line: '#d8cbae', radius: '3px' },
-  css: ".site-header{border-bottom:3px double var(--ink)}h1,h2{font-weight:500}.hero .scene{background:var(--alt);border:1px solid var(--ink);padding:28px}",
-  start: (ctx) => longHome({ eyebrow: ctx.text('home', 'hero', 'eyebrow'), title: ctx.text('home', 'hero', 'title'), text: ctx.text('home', 'hero', 'description'), buttonText: ctx.text('home', 'hero', 'buttonText'), buttonLink: ctx.listing.path }, ['shop-shelves','shop-fresh','about-letter','about-values','gallery-circles','reviews-cards','hours-week','info-three','cta-box'], 'general'),
+  home: (h) => [
+    h.hero('shelf', { points: ['Nine thousand books', 'Any book in four days', 'One cat'] }),
+    h.categories('index'),
+    h.products('grid', 8, 'soft'),
+    h.show('rows', 'plain', 'Notes from the staff|Pinned to the shelf, usually crooked', [['For a long train', 'A quiet novel. Nothing happens for ninety pages, and then you miss your stop.', 'Noor says', 'item0'], ['For somebody who never reads', 'Short stories. One is only four pages. Leave it by their bed.', 'Alun says', 'item1'], ['For making a start', 'On making things. Then buy the notebook as well, and use it.', 'Noor again', 'item2']]),
+    h.words('“It was the sort of rain that makes you read the whole of the first chapter standing up.”', 'brand'),
+    h.hours('split', 'plain', 'Evenings here|Free, but bring a chair if you can', [['First Tuesday', 'Poems aloud, yours or not'], ['Second Saturday', 'Stories for under-eights, 11 o’clock'], ['Third Wednesday', 'Writers, silently, together'], ['Last Thursday', 'Reading club, with biscuits']]),
+    h.reasons('split', 'soft'),
+    h.promo('ticket'),
+    h.feature('The chair by the lamp|Please sit', 'Take a book off the shelf. Read the start of it, or the middle, or the whole thing if it is raining. Nobody will ask whether you need any help, unless you look as if you do.', { side: 'right', scene: 'detail', button: 'Find the shop', to: '/contact/' }),
+    h.reviews('wall', 'soft'),
+    h.faq('split'),
+  ],
 });
+export const books01Definition = books01.definition;

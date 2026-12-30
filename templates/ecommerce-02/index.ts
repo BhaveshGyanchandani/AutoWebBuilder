@@ -1,25 +1,64 @@
-import { classicDefinition } from '../storefront-kit/classic-definition';
-import { classicStore } from '../storefront-kit/classic-store';
+import { studioTemplate } from '../studio-kit/design';
 
-export const ecommerce02Definition = classicDefinition(
-  {
-    id: 'ecommerce-02',
-    name: 'Everyday Market',
-    category: 'ecommerce',
-    version: '2.0.0',
-    description: 'A bright, friendly multi-page store for larger ranges.',
-    features: ['products', 'categories', 'search', 'filters', 'cart', 'checkout', 'seo'],
+/** A big, cheerful general store: teal, coral and a search box, with several ways into a large range. */
+export const ecommerce02 = studioTemplate({
+  id: 'ecommerce-02',
+  name: 'Everyday Market',
+  version: '3.0.0',
+  description: 'A bright general store for larger ranges, with search up front, quick shelves, gift ideas and clear delivery.',
+  kind: 'general',
+  schemaType: 'Store',
+  listing: 'Shop',
+  theme: { primary: '#0a5c63', accent: '#ff7a59', bg: '#f6fafa', surface: '#ffffff', alt: '#ffe6dc', ink: '#0b2a2e', muted: '#4a6165', line: '#cfe0e0', dark: '#0b2a2e', radius: '16px' },
+  accentInk: '#b03a1c',
+  head: 'outfit',
+  body: 'figtree',
+  header: 'desk',
+  footer: 'columns',
+  card: 'boxed',
+  contact: 'cards',
+  about: 'strip',
+  css: `h1,h2,h3{font-weight:700;letter-spacing:-.045em}:root{--fs-hero:clamp(2.8rem,6vw,5.4rem);--lh-hero:.96;--fs-h2:clamp(2rem,4.2vw,3.5rem)}`,
+  copy: {
+    announcement: 'Ordered before noon, on its way today',
+    footer: 'Useful things, and a few that are only nice.',
+    hero: { title: 'Everything you need, in one place.', text: 'From mugs to mirrors. {{company}} keeps what homes really run out of, and answers when you write.', button: 'Start shopping', second: 'Ask us' },
+    categories: ['Find your way', ''],
+    featured: ['New on the shelf', 'Unpacked this week.'],
+    reasons: { title: 'Easy to buy from', items: [
+      ['On its way today', 'If you order before noon, Monday to Saturday.', 'truck'],
+      ['Thirty days to decide', 'Send it back for any reason, or none.', 'refresh'],
+      ['A person answers', 'Usually within the hour. Always the same day.', 'mail'],
+      ['Wrapped for nothing', 'Tick the box and write a card. We do the ribbon.', 'gift'],
+    ] },
+    promo: ['Need a lot of something?', 'Offices, events and schools get a proper price from ten pieces up.', 'Ask for a price'],
+    reviews: { title: 'Word of mouth', items: [['Devika', 'Ordered at eleven, had it by the next breakfast.'], ['Sam T.', 'They told me the cheaper lamp was better. It is.'], ['Office at no. 4', 'Forty mugs, none broken, one spare.']] },
+    faq: { title: 'Quick answers', items: [
+      ['When will it arrive?', 'In two to four days, and the next day in town.'],
+      ['How do I return something?', 'Write to us within thirty days. We send a label.'],
+      ['How do I pay?', 'Place your order, and we confirm it and agree how you would like to pay.'],
+      ['Can I change my order?', 'Until it has left, yes. Call us.'],
+    ] },
+    listing: ['All products', 'Search, filter or simply scroll.'],
+    about: ['Hello from behind the till', 'We are usually unpacking something.'],
+    story: ['One of everything', '{{company}} began when we could not find a decent kettle and a decent lamp in the same shop. So we opened one. We still try everything at home first, and our own kitchens are now quite full.\n\nIf something is not good enough for our house, it does not go on the shelf.'],
+    values: [['Try it first', 'At home, for a month.'], ['Fair prices', 'The same ones on a Tuesday and in a sale.'], ['Fix it', 'If it breaks early, we put it right.']],
+    contact: ['Ask us anything', 'An order, a product, a gift for somebody difficult.'],
+    hours: 'Mon to Sat, 9 to 7',
+    policies: ['Sent the same day before noon. Two to four days to arrive.', 'Thirty days to return it, for any reason.'],
   },
-  { home: { hero: { eyebrow: 'Everyday essentials', title: 'Everything you need, in one place.', description: 'Fresh picks and daily favourites from {{company}}, ready to order online.' } } },
-);
-
-export const ecommerce02 = classicStore(ecommerce02Definition, {
-  theme: { primary: '#14573f', accent: '#e07a1f', bg: '#ffffff', alt: '#eef4ea', line: '#d5e2d3', radius: '10px', heading: 'ui-sans-serif,system-ui,"Segoe UI",sans-serif' },
-  css: `
-h1,h2{font-weight:800;letter-spacing:-.035em}
-.hero.hero-xl{background:var(--primary);color:#fff}.hero.hero-xl h1{font-size:clamp(2.8rem,6vw,5.2rem);line-height:.98}
-.hero .lead,.hero .pill,.hero .eyebrow{color:#fff}
-.hero .btn{background:var(--accent);border-color:var(--accent);color:#1c1204}.hero .btn.ghost{background:transparent;color:#fff;border-color:#fff}
-.hero .scene{background:var(--bg);border-radius:var(--radius);padding:24px}
-`,
+  home: (h) => [
+    h.hero('finder', { points: ['On its way today', 'Thirty days to decide', 'A person answers'], scene: 'story' }),
+    h.categories('mosaic'),
+    h.products('grid', 8),
+    h.show('overlay', 'soft', 'A present for…', [['Somebody who has everything', 'A candle. They burn, so there is always room.', 'Under ₹600', 'item1'], ['Somebody who writes lists', 'Notebooks, three of them.', 'Under ₹400', 'item4'], ['Yourself', 'The good lamp. You know the one.', 'Quietly', 'item6']]),
+    h.reasons('bento'),
+    h.products('list', 8, 'soft', 'Ready when you are|Straight into the cart'),
+    h.steps('cards', 'plain', 'From here to your door', [['Choose', 'Fill the cart, add a note.'], ['We confirm', 'And agree how you would like to pay.'], ['It arrives', 'In two to four days, well packed.']]),
+    h.promo('picture', { scene: 'item3' }),
+    h.story('overlap', 'right'),
+    h.reviews('wall', 'soft'),
+    h.faq('split'),
+  ],
 });
+export const ecommerce02Definition = ecommerce02.definition;

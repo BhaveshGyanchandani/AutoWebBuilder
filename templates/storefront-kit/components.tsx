@@ -1,12 +1,12 @@
 import { pageNumbers } from '../System_design_and_optimization/pagination';
 import type { PublicProduct } from '../types';
-import { cleanText, discountPercent, effectivePrice, monogram, phIndex, type Ctx } from './context';
+import { cleanText, discountPercent, effectivePrice, enquireHref, monogram, phIndex, type Ctx } from './context';
 import { Icon } from './icons';
 
 /** Gradient + monogram stand-in for products without photos (pure CSS: zero extra bytes per image). */
-export function Placeholder({ name, className = '' }: { name: string; className?: string }) {
+export function Placeholder({ name, className = '', art }: { name: string; className?: string; art?: string[] }) {
   return (
-    <div className={`ph ph-${phIndex(name)} ${className}`} role="img" aria-label={name}>
+    <div className={`ph ph-${phIndex(name, art)} ${className}`} role="img" aria-label={name}>
       <span aria-hidden="true">{monogram(name)}</span>
     </div>
   );
@@ -25,11 +25,10 @@ export function SectionHead({ eyebrow, title, description, center }: { eyebrow?:
 
 export function ProductImage({ p, ctx, lcp, sizes }: { p: PublicProduct; ctx: Ctx; lcp?: boolean; sizes?: string }) {
   const img = p.images[0];
-  void ctx;
   return img ? (
     <img src={img.url} alt={img.alt || p.name} width={640} height={800} sizes={sizes} {...(lcp ? { 'data-lcp': '' } : {})} />
   ) : (
-    <Placeholder name={p.name} />
+    <Placeholder name={p.name} art={ctx.art} />
   );
 }
 
@@ -41,7 +40,7 @@ export function ProductCard({ p, ctx, lcp }: { p: PublicProduct; ctx: Ctx; lcp?:
         <ProductImage p={p} ctx={ctx} lcp={lcp} sizes="(min-width: 1000px) 25vw, (min-width: 600px) 33vw, 50vw" />
         <span className="badges">
           {off ? <span className="badge sale">−{off}%</span> : null}
-          {p.stock === 'out' ? <span className="badge out">Sold out</span> : p.stock === 'low' ? <span className="badge low">Low stock</span> : null}
+          {p.stock === 'out' ? <span className="badge out">{ctx.enquire ? 'Not available' : 'Sold out'}</span> : p.stock === 'low' && !ctx.enquire ? <span className="badge low">Low stock</span> : null}
         </span>
       </a>
       <div className="card-body">
@@ -50,17 +49,22 @@ export function ProductCard({ p, ctx, lcp }: { p: PublicProduct; ctx: Ctx; lcp?:
         <p className="price">
           {p.discountPrice ? <><strong>{ctx.money(p.discountPrice)}</strong> <s>{ctx.money(p.price)}</s></> : <strong>{ctx.money(p.price)}</strong>}
         </p>
-        <button className="btn sm full" type="button" data-add={p.id} disabled={p.stock === 'out'} aria-label={`Add ${p.name} to cart`}>
-          {p.stock === 'out' ? 'Sold out' : 'Add to cart'}
-        </button>
+        {ctx.enquire ? (
+          <a className="btn sm full" href={enquireHref(ctx, p)} aria-label={`${ctx.enquire}: ${p.name}`}>{ctx.enquire}</a>
+        ) : (
+          <button className="btn sm full" type="button" data-add={p.id} disabled={p.stock === 'out'} aria-label={`${ctx.words.add}: ${p.name}`}>
+            {p.stock === 'out' ? 'Sold out' : ctx.words.add}
+          </button>
+        )}
       </div>
     </article>
   );
 }
 
-export function ProductGrid({ products, ctx, lcpFirst }: { products: PublicProduct[]; ctx: Ctx; lcpFirst?: boolean }) {
+/** `id` is for the shop page, where the browser script swaps the grid. */
+export function ProductGrid({ products, ctx, lcpFirst, id }: { products: PublicProduct[]; ctx: Ctx; lcpFirst?: boolean; id?: string }) {
   return (
-    <div className="grid" id="product-grid">
+    <div className="grid" id={id}>
       {products.map((p, i) => <ProductCard key={p.id} p={p} ctx={ctx} lcp={!!lcpFirst && i === 0} />)}
     </div>
   );
@@ -111,11 +115,12 @@ export function Social({ ctx }: { ctx: Ctx }) {
 
 /** The slide-out cart + toast every store page needs (driven by client.ts). */
 export function CartDrawer({ ctx }: { ctx: Ctx }) {
+  if (ctx.enquire) return null;
   return (
     <>
       <div className="overlay" data-overlay hidden />
-      <aside className="drawer" id="drawer" aria-label="Shopping cart" aria-hidden="true" hidden>
-        <div className="drawer-head"><h2>Your cart</h2><button className="icon-btn" type="button" data-drawer-close aria-label="Close cart"><Icon name="close" /></button></div>
+      <aside className="drawer" id="drawer" aria-label={ctx.words.cart} aria-hidden="true" hidden>
+        <div className="drawer-head"><h2>{ctx.words.cart}</h2><button className="icon-btn" type="button" data-drawer-close aria-label="Close cart"><Icon name="close" /></button></div>
         <ul className="drawer-items" id="drawer-items" />
         <p className="drawer-empty" id="drawer-empty" hidden>Your cart is empty.</p>
         <div className="drawer-foot">
@@ -132,8 +137,8 @@ export function CartDrawer({ ctx }: { ctx: Ctx }) {
 export function SearchForm({ ctx }: { ctx: Ctx }) {
   return (
     <form className="search" role="search" data-search action={ctx.href(ctx.listing.path)} method="get">
-      <label className="sr" htmlFor="q-global">Search products</label>
-      <input id="q-global" name="q" type="search" placeholder="Search products" autoComplete="off" maxLength={80} />
+      <label className="sr" htmlFor="q-global">{ctx.words.search}</label>
+      <input id="q-global" name="q" type="search" placeholder={ctx.words.search} autoComplete="off" maxLength={80} />
       <button className="icon-btn" type="submit" aria-label="Search"><Icon name="search" /></button>
     </form>
   );

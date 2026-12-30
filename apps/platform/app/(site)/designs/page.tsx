@@ -1,20 +1,21 @@
-import { CallToAction, DesignCard, KINDS, PageHead } from '../../../components/site/parts';
+import { CallToAction, DESIGN_COUNT, DesignCard, GROUPS, PageHead } from '../../../components/site/parts';
 
 export const metadata = { title: 'Designs · Website Platform', description: 'Ready-made online shop designs with live demos.' };
 
 export default function DesignsPage() {
   return (
     <>
-      <PageHead title="Designs" text="Every one opens as a working shop with made-up products. Yours replace them." />
-      <nav className="mk-wrap mk-tabs" aria-label="Kinds of shop">
-        {KINDS.map((k) => <a key={k.id} href={`#${k.id}`}>{k.label}</a>)}
+      <PageHead title="Designs" text={`${DESIGN_COUNT} of them. Every one opens as a working site with made-up products or services. Yours replace them.`} />
+      <nav className="mk-wrap mk-tabs" aria-label="Kinds of business">
+        {GROUPS.map((g) => <a key={g.id} href={`#${g.id}`}>{g.name}</a>)}
       </nav>
-      {KINDS.map((k) => (
-        <section className="mk-sec tight" id={k.id} key={k.id}>
+      {GROUPS.map((g) => (
+        <section className="mk-sec tight" id={g.id} key={g.id}>
           <div className="mk-wrap">
-            <h2>{k.label}</h2>
-            <p>{k.description}</p>
-            <div className="mk-designs">{k.designs.map((d) => <DesignCard key={d.id} {...d} />)}</div>
+            <h2>{g.name}</h2>
+            <div className="mk-designs">
+              {g.kinds.flatMap((k) => k.designs.map((d, i) => <div key={d.id} id={i ? undefined : k.id} className="mk-kind"><p className="mk-small">{k.label}</p><DesignCard {...d} /></div>))}
+            </div>
           </div>
         </section>
       ))}

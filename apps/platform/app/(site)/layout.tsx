@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { SiteHeader } from '../../components/site/SiteHeader';
-import { KINDS } from '../../components/site/parts';
+import { GROUPS } from '../../components/site/parts';
 import './site.css';
 
 /** The public website around the dashboard. */
@@ -24,8 +24,8 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
             <Link href="/how-it-works">How it works</Link>
           </div>
           <div>
-            <h2>Shops</h2>
-            {KINDS.map((k) => <Link key={k.id} href={`/designs#${k.id}`}>{k.label}</Link>)}
+            <h2>Designs for</h2>
+            {GROUPS.map((g) => <Link key={g.id} href={`/designs#${g.id}`}>{g.name}</Link>)}
           </div>
           <div>
             <h2>Help</h2>

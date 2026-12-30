@@ -10,7 +10,11 @@ const link = z.string().max(2048).regex(/^$|^(https?:\/\/|mailto:|tel:)\S+$|^\/(
 const image = z.string().max(2048).regex(/^$|^(https?:\/\/|\/(?!\/))\S+$/i, 'Use an uploaded image or an http(s) link').default('');
 const tone = z.enum(['plain', 'soft', 'brand', 'dark', 'own1', 'own2', 'own3']).default('plain');
 const align = z.enum(['left', 'center', 'right']).default('left');
-const art = z.enum(['bakery', 'instrument', 'general', 'cafe', 'fashion', 'flowers', 'none']).default('none');
+/** Keep in step with SHOP_KINDS and SCENE_NAMES in templates/storefront-kit/scenes.tsx (a test checks this). */
+const art = z.enum(['bakery', 'instrument', 'general', 'cafe', 'fashion', 'flowers', 'restaurant', 'kitchen', 'grocery', 'organic', 'sweets', 'icecream', 'spices', 'electronics', 'furniture', 'decor', 'beauty', 'salon', 'barber', 'footwear', 'gym', 'yoga', 'pets', 'toys', 'pharmacy', 'clinic', 'crafts', 'stationery', 'books', 'sports', 'hardware', 'repair', 'auto', 'optical', 'photography', 'studio', 'education', 'hotel', 'travel', 'interior', 'realestate', 'events', 'consulting', 'nursery', 'ethnic', 'jewellery', 'none']).default('none');
+const sceneName = z.enum(['hero', 'story', 'detail', 'item0', 'item1', 'item2', 'item3', 'item4', 'item5', 'item6', 'item7']);
+/** Which drawing of that kind. Empty: the usual one for the block. */
+const scene = sceneName.or(z.literal('')).optional();
 const id = z.string().max(80);
 const hex = z.string().regex(/^$|^#[0-9a-fA-F]{6}$/).optional();
 const lookKey = z.string().max(20).optional();
@@ -47,27 +51,29 @@ const of = <T extends string, S extends z.ZodRawShape>(type: T, shape: S) => z.o
 
 const block = z.lazy(() =>
   z.discriminatedUnion('type', [
-    of('Hero', { eyebrow: short, title: short, text: long, buttonText: short, buttonLink: link, secondText: short, secondLink: link, image, art, layout: z.enum(['split', 'centered']).default('split'), tone }),
+    of('Hero', { eyebrow: short, title: short, text: long, buttonText: short, buttonLink: link, secondText: short, secondLink: link, image, art, scene, points: short, layout: z.enum(['split', 'centered', 'full', 'poster', 'editorial', 'bento', 'card', 'shelf', 'arch', 'stage', 'half', 'strip', 'finder']).default('split'), tone }),
     of('Heading', { title: short, subtitle: short, size: z.enum(['hero', 'large', 'medium']).default('large'), align }),
     of('Text', { text: long, format: z.enum(['paragraph', 'quote', 'list']).default('paragraph'), size: z.enum(['normal', 'large']).default('normal'), align }),
     of('Button', { label: short, link, secondLabel: short, secondLink: link, variant: z.enum(['solid', 'outline', 'light']).default('solid'), align }),
-    of('Image', { image, art, alt: short, caption: short, shape: z.enum(['natural', 'wide', 'square', 'tall', 'circle']).default('natural'), width: z.enum(['small', 'medium', 'full']).default('full'), align }),
-    of('Collage', { title: short, items: z.array(z.object({ image, alt: short })).max(12).default([]), layout: z.enum(['grid', 'feature', 'strip', 'bento']).default('grid'), columns: z.enum(['2', '3', '4']).default('3'), shape: z.enum(['square', 'wide', 'tall']).default('square'), gap: z.enum(['none', 'small', 'medium']).default('small') }),
-    of('ImageText', { title: short, subtitle: short, text: long, image, art, imageSide: z.enum(['left', 'right']).default('left'), buttonText: short, buttonLink: link, tone }),
-    of('Cards', { title: short, subtitle: short, tone, items: z.array(z.object({ icon: z.string().max(20).default(''), title: short, text: long })).max(12).default([]) }),
-    of('Reviews', { title: short, tone, items: z.array(z.object({ name: short, quote: long })).max(12).default([]) }),
-    of('Faq', { title: short, subtitle: short, tone, items: z.array(z.object({ question: short, answer: long })).max(12).default([]) }),
-    of('PriceList', { title: short, subtitle: short, tone, items: z.array(z.object({ name: short, note: short, price: short })).max(12).default([]) }),
-    of('Hours', { title: short, subtitle: short, tone, items: z.array(z.object({ day: short, time: short })).max(12).default([]) }),
-    of('Team', { title: short, subtitle: short, tone, items: z.array(z.object({ name: short, role: short, image })).max(12).default([]) }),
-    of('Stats', { title: short, subtitle: short, tone, items: z.array(z.object({ value: short, label: short })).max(12).default([]) }),
-    of('Steps', { title: short, subtitle: short, tone, items: z.array(z.object({ title: short, text: long })).max(12).default([]) }),
-    of('Plans', { title: short, subtitle: short, tone, items: z.array(z.object({ name: short, price: short, features: long, buttonText: short, buttonLink: link })).max(6).default([]) }),
+    of('Image', { image, art, scene, alt: short, caption: short, shape: z.enum(['natural', 'wide', 'square', 'tall', 'circle']).default('natural'), width: z.enum(['small', 'medium', 'full']).default('full'), align }),
+    of('Collage', { title: short, art, items: z.array(z.object({ image, alt: short })).max(12).default([]), layout: z.enum(['grid', 'feature', 'strip', 'bento']).default('grid'), columns: z.enum(['2', '3', '4']).default('3'), shape: z.enum(['square', 'wide', 'tall']).default('square'), gap: z.enum(['none', 'small', 'medium']).default('small') }),
+    of('ImageText', { title: short, subtitle: short, text: long, image, art, scene, layout: z.enum(['side', 'overlap', 'wide', 'panel']).default('side'), imageSide: z.enum(['left', 'right']).default('left'), buttonText: short, buttonLink: link, tone }),
+    of('Cards', { title: short, subtitle: short, layout: z.enum(['grid', 'rows', 'bento', 'split']).default('grid'), tone, items: z.array(z.object({ icon: z.string().max(20).default(''), title: short, text: long })).max(12).default([]) }),
+    of('Reviews', { title: short, layout: z.enum(['grid', 'single', 'wall']).default('grid'), tone, items: z.array(z.object({ name: short, quote: long })).max(12).default([]) }),
+    of('Faq', { title: short, subtitle: short, layout: z.enum(['centre', 'split']).default('centre'), tone, items: z.array(z.object({ question: short, answer: long })).max(12).default([]) }),
+    of('PriceList', { title: short, subtitle: short, layout: z.enum(['rows', 'board', 'split']).default('rows'), tone, items: z.array(z.object({ name: short, note: short, price: short })).max(12).default([]) }),
+    of('Hours', { title: short, subtitle: short, layout: z.enum(['rows', 'board', 'split']).default('rows'), tone, items: z.array(z.object({ day: short, time: short })).max(12).default([]) }),
+    of('Team', { title: short, subtitle: short, layout: z.enum(['circles', 'cards', 'rows']).default('circles'), tone, items: z.array(z.object({ name: short, role: short, image })).max(12).default([]) }),
+    of('Stats', { title: short, subtitle: short, layout: z.enum(['row', 'ledger', 'giant']).default('row'), tone, items: z.array(z.object({ value: short, label: short })).max(12).default([]) }),
+    of('Steps', { title: short, subtitle: short, layout: z.enum(['grid', 'path', 'cards']).default('grid'), tone, items: z.array(z.object({ title: short, text: long })).max(12).default([]) }),
+    of('Plans', { title: short, subtitle: short, layout: z.enum(['cards', 'spotlight', 'rows']).default('cards'), tone, items: z.array(z.object({ name: short, price: short, features: long, buttonText: short, buttonLink: link })).max(6).default([]) }),
     of('Marquee', { tone, items: z.array(z.object({ title: short })).max(12).default([]) }),
     of('ButtonRow', { align, content: blocks.default([]) }),
-    of('Banner', { title: short, text: long, buttonText: short, buttonLink: link }),
-    of('Products', { title: short, text: long, count: z.coerce.number().int().min(1).max(24).default(8), tone }),
-    of('Categories', { title: short, text: long, tone, view: z.enum(['tiles', 'circles', 'menu']).default('tiles') }),
+    of('Banner', { title: short, text: long, buttonText: short, buttonLink: link, layout: z.enum(['strip', 'picture', 'ticket', 'giant']).default('strip'), image, art, scene }),
+    of('Showcase', { title: short, subtitle: short, layout: z.enum(['grid', 'mosaic', 'rows', 'slider', 'overlay']).default('grid'), tone, art, items: z.array(z.object({ image, scene, title: short, text: long, note: short, link })).max(12).default([]) }),
+    of('Visit', { title: short, subtitle: short, text: long, tone, image, art, scene, items: z.array(z.object({ label: short, value: short })).max(12).default([]), buttonText: short, buttonLink: link }),
+    of('Products', { title: short, subtitle: short, text: long, more: short, view: z.enum(['grid', 'slider', 'feature', 'list']).default('grid'), count: z.coerce.number().int().min(1).max(24).default(8), tone }),
+    of('Categories', { title: short, subtitle: short, text: long, tone, view: z.enum(['tiles', 'circles', 'menu', 'mosaic', 'index', 'strip']).default('tiles') }),
     of('Section', { tone, padding: z.enum(['none', 'small', 'large']).default('large'), content: blocks.default([]) }),
     of('Columns', { columns: z.enum(['2', '3']).default('2'), valign: z.enum(['top', 'center']).default('top'), first: blocks.default([]), second: blocks.default([]), third: blocks.default([]) }),
     of('Spacer', { size: z.enum(['small', 'medium', 'large']).default('medium') }),

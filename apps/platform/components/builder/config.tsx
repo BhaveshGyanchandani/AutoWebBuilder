@@ -4,6 +4,7 @@ import type { LookKind } from '@website-platform/templates/dist/builder/looks';
 import type { Config, Field } from '@puckeditor/core';
 import { BLOCKS, SLOTS, type BlockData, type BuilderEnv } from '@website-platform/templates/dist/builder/blocks';
 import { designClass, designCss, type Design } from '@website-platform/templates/dist/builder/design';
+import { KIND_LABELS, SCENE_NAMES } from '@website-platform/templates/dist/storefront-kit/scenes';
 import { composed } from '@website-platform/templates/dist/builder/presets';
 import { DesignField, SplitField } from './DesignField';
 import { SaveSectionField } from './Gallery';
@@ -21,15 +22,17 @@ const image: Field = { type: 'custom', label: 'Picture', render: ({ value, onCha
 
 const align = options('Alignment', [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']]);
 const tone: Field = { type: 'custom', label: 'Colour style', render: ({ value, onChange }) => <ToneField value={value as string} onChange={onChange} /> };
-const art = options('Drawing to use when there is no picture', [['bakery', 'Bakery'], ['instrument', 'Music'], ['general', 'General'], ['cafe', 'Café'], ['fashion', 'Clothing'], ['flowers', 'Flowers'], ['none', 'None']]);
-const icon = options('Icon', ['wheat', 'clock', 'gift', 'truck', 'shield', 'refresh', 'leaf', 'heart', 'star'].map((i) => [i, i]));
+const art = options('Drawing to use when there is no picture', [...Object.entries(KIND_LABELS).sort(([, a], [, b]) => a.localeCompare(b)), ['none', 'None']]);
+const SCENE_LABELS: Record<string, string> = { hero: 'Large picture 1', story: 'Large picture 2', detail: 'Large picture 3' };
+const scene = options('Which drawing', [['', 'The usual one'], ...SCENE_NAMES.map((n): [string, string] => [n, SCENE_LABELS[n] ?? `Close-up ${Number(n.slice(4)) + 1}`])]);
+const icon = options('Icon', ['', 'star', 'heart', 'check', 'clock', 'calendar', 'gift', 'truck', 'shield', 'refresh', 'leaf', 'coffee', 'cake', 'bread', 'mail', 'phone', 'pin'].map((i) => [i, i || 'none']));
 const items = (label: string, arrayFields: Fields, defaultItemProps: Record<string, string>): Field => ({
   type: 'array',
   label,
   arrayFields,
   defaultItemProps,
   max: 12,
-  getItemSummary: (item: Record<string, unknown>) => String(item.title || item.name || item.question || item.day || 'New item'),
+  getItemSummary: (item: Record<string, unknown>) => String(item.title || item.name || item.question || item.day || item.label || 'New item'),
 });
 
 interface Spec {
@@ -51,7 +54,7 @@ const SPECS: Record<string, Spec> = {
   ButtonRow: { label: 'Row of buttons', fields: { content: { type: 'slot' }, align }, defaults: { content: [], align: 'left' } },
   Image: {
     label: 'Single picture',
-    fields: { image, art, alt: text('Describe the picture'), caption: text('Caption'), shape: options('Shape', [['natural', 'Original'], ['wide', 'Wide'], ['square', 'Square'], ['tall', 'Tall'], ['circle', 'Circle']]), width: options('Width', [['small', 'Small'], ['medium', 'Medium'], ['full', 'Full width']]), align },
+    fields: { image, art, scene, alt: text('Describe the picture'), caption: text('Caption'), shape: options('Shape', [['natural', 'Original'], ['wide', 'Wide'], ['square', 'Square'], ['tall', 'Tall'], ['circle', 'Circle']]), width: options('Width', [['small', 'Small'], ['medium', 'Medium'], ['full', 'Full width']]), align },
     defaults: { image: '', art: 'general', alt: '', caption: '', shape: 'natural', width: 'full', align: 'center' },
   },
   Collage: {
@@ -61,34 +64,45 @@ const SPECS: Record<string, Spec> = {
       items: { type: 'custom', label: 'Pictures', render: ({ value, onChange }) => <PhotosField value={value as Photo[]} onChange={onChange} /> },
       layout: options('Arrangement', [['grid', 'Even grid'], ['feature', 'One large, others around'], ['strip', 'Side-scrolling row'], ['bento', 'Bento']]),
       columns: options('Pictures across', [['2', 'Two'], ['3', 'Three'], ['4', 'Four']]),
+      art,
       shape: options('Shape of each picture', [['square', 'Square'], ['wide', 'Wide'], ['tall', 'Tall']]),
       gap: options('Space between', [['none', 'None'], ['small', 'Small'], ['medium', 'Medium']]),
     },
-    defaults: { title: '', items: [], layout: 'grid', columns: '3', shape: 'square', gap: 'small' },
+    defaults: { title: '', items: [], art: 'none', layout: 'grid', columns: '3', shape: 'square', gap: 'small' },
   },
   Hero: {
     label: 'Big banner with picture',
-    fields: { eyebrow: text('Small line above'), title: text('Headline'), text: area('Description'), image, art, layout: options('Layout', [['split', 'Words beside picture'], ['centered', 'Centred']]), tone, buttonText: text('Button'), buttonLink: link('Button opens'), secondText: text('Second button'), secondLink: link('Second button opens') },
-    defaults: { eyebrow: '', title: 'Your headline', text: '', image: '', art: 'general', layout: 'split', tone: 'plain', buttonText: '', buttonLink: '', secondText: '', secondLink: '' },
+    fields: { eyebrow: text('Small line above'), title: text('Headline'), text: area('Description'), image, art, scene, layout: options('Layout', [['split', 'Words beside picture'], ['centered', 'Centred'], ['full', 'Picture behind the words'], ['poster', 'Very large headline'], ['editorial', 'Magazine page'], ['bento', 'Boxes'], ['card', 'Words on a card over the picture'], ['shelf', 'With products underneath'], ['arch', 'Arched picture'], ['stage', 'Centred, picture below'], ['half', 'Half words, half picture'], ['strip', 'Row of tall pictures'], ['finder', 'With a search box']]), points: area('Short points (one per line, up to four)'), tone, buttonText: text('Button'), buttonLink: link('Button opens'), secondText: text('Second button'), secondLink: link('Second button opens') },
+    defaults: { eyebrow: '', title: 'Your headline', text: '', image: '', art: 'general', scene: '', points: '', layout: 'split', tone: 'plain', buttonText: '', buttonLink: '', secondText: '', secondLink: '' },
   },
   ImageText: {
     label: 'Picture with text',
-    fields: { subtitle: text('Small line above'), title: text('Heading'), text: area('Description'), image, art, imageSide: options('Picture on the', [['left', 'Left'], ['right', 'Right']]), tone, buttonText: text('Button'), buttonLink: link('Button opens') },
-    defaults: { subtitle: '', title: 'Your story', text: '', image: '', art: 'general', imageSide: 'left', tone: 'plain', buttonText: '', buttonLink: '' },
+    fields: { subtitle: text('Small line above'), title: text('Heading'), text: area('Description'), image, art, scene, layout: options('Layout', [['side', 'Side by side'], ['overlap', 'Words over the picture edge'], ['wide', 'Wide picture, words below'], ['panel', 'Picture to the edge']]), imageSide: options('Picture on the', [['left', 'Left'], ['right', 'Right']]), tone, buttonText: text('Button'), buttonLink: link('Button opens') },
+    defaults: { subtitle: '', title: 'Your story', text: '', image: '', art: 'general', scene: '', layout: 'side', imageSide: 'left', tone: 'plain', buttonText: '', buttonLink: '' },
   },
-  Cards: { label: 'Feature cards', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('Cards', { icon, title: text('Title'), text: area('Description') }, { icon: 'star', title: 'New card', text: '' }) }, defaults: { subtitle: '', title: 'Why choose us', tone: 'plain', items: [{ icon: 'star', title: 'First reason', text: '' }] } },
-  Reviews: { label: 'Customer reviews', fields: { title: text('Heading'), tone, items: items('Reviews', { name: text('Name'), quote: area('What they said') }, { name: 'Customer', quote: '' }) }, defaults: { title: 'What customers say', tone: 'soft', items: [] } },
-  Products: { label: 'Products', fields: { title: text('Heading'), text: area('Description'), count: { type: 'number', label: 'How many to show', min: 1, max: 24 }, tone }, defaults: { title: 'Popular now', text: '', count: 8, tone: 'plain' } },
-  Categories: { label: 'Product categories', fields: { title: text('Heading'), text: area('Description'), view: options('Shown as', [['tiles', 'Picture tiles'], ['circles', 'Circles'], ['menu', 'Price menu']]), tone }, defaults: { title: 'Shop by category', text: '', view: 'tiles', tone: 'plain' } },
-  Faq: { label: 'Questions and answers', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('Questions', { question: text('Question'), answer: area('Answer') }, { question: 'New question', answer: '' }) }, defaults: { subtitle: '', title: 'Common questions', tone: 'plain', items: [{ question: 'Do you deliver?', answer: 'Yes, within a few kilometres.' }] } },
-  PriceList: { label: 'Price list', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('Prices', { name: text('Item'), note: text('Note'), price: text('Price') }, { name: 'New item', note: '', price: '' }) }, defaults: { subtitle: '', title: 'Our prices', tone: 'plain', items: [{ name: 'First item', note: 'A short note', price: '180' }] } },
-  Hours: { label: 'Opening hours', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('Days', { day: text('Day'), time: text('Hours') }, { day: 'New day', time: '' }) }, defaults: { subtitle: '', title: 'Opening hours', tone: 'plain', items: [{ day: 'Monday to Saturday', time: '7am to 7pm' }, { day: 'Sunday', time: 'Closed' }] } },
-  Team: { label: 'Team', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('People', { name: text('Name'), role: text('What they do'), image }, { name: 'New person', role: '', image: '' }) }, defaults: { subtitle: '', title: 'Meet the team', tone: 'plain', items: [{ name: 'Your name', role: 'Owner', image: '' }] } },
-  Stats: { label: 'Big numbers', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('Numbers', { value: text('Number'), label: text('What it counts') }, { value: '10+', label: 'New number' }) }, defaults: { subtitle: '', title: '', tone: 'plain', items: [{ value: '10+', label: 'years here' }, { value: '500', label: 'happy customers' }, { value: '4.8', label: 'average rating' }] } },
-  Steps: { label: 'Numbered steps', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('Steps', { title: text('Title'), text: area('Description') }, { title: 'New step', text: '' }) }, defaults: { subtitle: '', title: 'How it works', tone: 'plain', items: [{ title: 'Choose', text: 'Pick what you like.' }, { title: 'Order', text: 'Tell us when you want it.' }, { title: 'Collect', text: 'It is ready and waiting.' }] } },
-  Plans: { label: 'Packages and prices', fields: { subtitle: text('Small line above'), title: text('Heading'), tone, items: items('Packages', { name: text('Name'), price: text('Price'), features: area('What is included (one per line)'), buttonText: text('Button'), buttonLink: link('Button opens') }, { name: 'New package', price: '', features: '', buttonText: 'Choose', buttonLink: '/contact/' }) }, defaults: { subtitle: '', title: 'Pick a package', tone: 'plain', items: [{ name: 'Small', price: '499', features: 'First thing\nSecond thing', buttonText: 'Choose', buttonLink: '/contact/' }, { name: 'Large', price: '999', features: 'Everything in Small\nAnd more', buttonText: 'Choose', buttonLink: '/contact/' }] } },
+  Cards: { label: 'Feature cards', fields: { subtitle: text('Small line above'), title: text('Heading'), layout: options('Layout', [['grid', 'Columns'], ['rows', 'Rows'], ['bento', 'Boxes'], ['split', 'Heading beside']]), tone, items: items('Cards', { icon, title: text('Title'), text: area('Description') }, { icon: 'star', title: 'New card', text: '' }) }, defaults: { subtitle: '', title: 'Why choose us', layout: 'grid', tone: 'plain', items: [{ icon: 'star', title: 'First reason', text: '' }] } },
+  Reviews: { label: 'Customer reviews', fields: { title: text('Heading'), layout: options('Layout', [['grid', 'Columns'], ['single', 'One at a time'], ['wall', 'Wall']]), tone, items: items('Reviews', { name: text('Name'), quote: area('What they said') }, { name: 'Customer', quote: '' }) }, defaults: { title: 'What customers say', layout: 'grid', tone: 'soft', items: [] } },
+  Products: { label: 'Products', fields: { subtitle: text('Small line above'), title: text('Heading'), text: area('Description'), view: options('Shown as', [['grid', 'Grid'], ['slider', 'Side-scrolling row'], ['feature', 'One large, others around'], ['list', 'Compact list']]), more: text('Words on the link to everything'), count: { type: 'number', label: 'How many to show', min: 1, max: 24 }, tone }, defaults: { subtitle: '', title: 'Popular now', text: '', view: 'grid', more: '', count: 8, tone: 'plain' } },
+  Categories: { label: 'Product categories', fields: { subtitle: text('Small line above'), title: text('Heading'), text: area('Description'), view: options('Shown as', [['tiles', 'Picture tiles'], ['circles', 'Circles'], ['menu', 'Price menu'], ['mosaic', 'One large, others around'], ['index', 'Large list'], ['strip', 'Row of buttons']]), tone }, defaults: { subtitle: '', title: 'Shop by category', text: '', view: 'tiles', tone: 'plain' } },
+  Faq: { label: 'Questions and answers', fields: { subtitle: text('Small line above'), title: text('Heading'), layout: options('Layout', [['centre', 'Centred'], ['split', 'Heading beside']]), tone, items: items('Questions', { question: text('Question'), answer: area('Answer') }, { question: 'New question', answer: '' }) }, defaults: { subtitle: '', title: 'Common questions', layout: 'centre', tone: 'plain', items: [{ question: 'Do you deliver?', answer: 'Yes, within a few kilometres.' }] } },
+  PriceList: { label: 'Price list', fields: { subtitle: text('Small line above'), title: text('Heading'), layout: options('Layout', [['rows', 'List'], ['board', 'Two-column board'], ['split', 'Heading beside list']]), tone, items: items('Prices', { name: text('Item'), note: text('Note'), price: text('Price') }, { name: 'New item', note: '', price: '' }) }, defaults: { subtitle: '', title: 'Our prices', layout: 'rows', tone: 'plain', items: [{ name: 'First item', note: 'A short note', price: '180' }] } },
+  Hours: { label: 'Opening hours', fields: { subtitle: text('Small line above'), title: text('Heading'), layout: options('Layout', [['rows', 'List'], ['board', 'Two-column board'], ['split', 'Heading beside list']]), tone, items: items('Days', { day: text('Day'), time: text('Hours') }, { day: 'New day', time: '' }) }, defaults: { subtitle: '', title: 'Opening hours', layout: 'rows', tone: 'plain', items: [{ day: 'Monday to Saturday', time: '7am to 7pm' }, { day: 'Sunday', time: 'Closed' }] } },
+  Team: { label: 'Team', fields: { subtitle: text('Small line above'), title: text('Heading'), layout: options('Layout', [['circles', 'Round pictures'], ['cards', 'Tall cards'], ['rows', 'Rows']]), tone, items: items('People', { name: text('Name'), role: text('What they do'), image }, { name: 'New person', role: '', image: '' }) }, defaults: { subtitle: '', title: 'Meet the team', layout: 'circles', tone: 'plain', items: [{ name: 'Your name', role: 'Owner', image: '' }] } },
+  Stats: { label: 'Big numbers', fields: { subtitle: text('Small line above'), title: text('Heading'), layout: options('Layout', [['row', 'Row'], ['ledger', 'Boxes'], ['giant', 'Very large']]), tone, items: items('Numbers', { value: text('Number'), label: text('What it counts') }, { value: '10+', label: 'New number' }) }, defaults: { subtitle: '', title: '', layout: 'row', tone: 'plain', items: [{ value: '10+', label: 'years here' }, { value: '500', label: 'happy customers' }, { value: '4.8', label: 'average rating' }] } },
+  Steps: { label: 'Numbered steps', fields: { subtitle: text('Small line above'), title: text('Heading'), layout: options('Layout', [['grid', 'Columns'], ['path', 'Path'], ['cards', 'Cards']]), tone, items: items('Steps', { title: text('Title'), text: area('Description') }, { title: 'New step', text: '' }) }, defaults: { subtitle: '', title: 'How it works', layout: 'grid', tone: 'plain', items: [{ title: 'Choose', text: 'Pick what you like.' }, { title: 'Order', text: 'Tell us when you want it.' }, { title: 'Collect', text: 'It is ready and waiting.' }] } },
+  Plans: { label: 'Packages and prices', fields: { subtitle: text('Small line above'), title: text('Heading'), layout: options('Layout', [['cards', 'Cards'], ['spotlight', 'Middle one stands out'], ['rows', 'Rows']]), tone, items: items('Packages', { name: text('Name'), price: text('Price'), features: area('What is included (one per line)'), buttonText: text('Button'), buttonLink: link('Button opens') }, { name: 'New package', price: '', features: '', buttonText: 'Choose', buttonLink: '/contact/' }) }, defaults: { subtitle: '', title: 'Pick a package', layout: 'cards', tone: 'plain', items: [{ name: 'Small', price: '499', features: 'First thing\nSecond thing', buttonText: 'Choose', buttonLink: '/contact/' }, { name: 'Large', price: '999', features: 'Everything in Small\nAnd more', buttonText: 'Choose', buttonLink: '/contact/' }] } },
   Marquee: { label: 'Moving words', fields: { tone, items: items('Words', { title: text('Words') }, { title: 'New words' }) }, defaults: { tone: 'plain', items: [{ title: 'Fresh every day' }, { title: 'Made with care' }, { title: 'Order ahead' }] } },
-  Banner: { label: 'Offer strip', fields: { title: text('Heading'), text: area('Description'), buttonText: text('Button'), buttonLink: link('Button opens') }, defaults: { title: 'Ready to order?', text: '', buttonText: 'Contact us', buttonLink: '/contact/' } },
+  Banner: { label: 'Offer strip', fields: { title: text('Heading'), text: area('Description'), layout: options('Layout', [['strip', 'Strip'], ['picture', 'With a picture'], ['ticket', 'Ticket'], ['giant', 'Very large words']]), image, art, scene, buttonText: text('Button'), buttonLink: link('Button opens') }, defaults: { title: 'Ready to order?', text: '', layout: 'strip', image: '', art: 'general', scene: '', buttonText: 'Contact us', buttonLink: '/contact/' } },
+  Showcase: {
+    label: 'Pictures with words',
+    fields: { subtitle: text('Small line above'), title: text('Heading'), layout: options('Layout', [['grid', 'Columns'], ['mosaic', 'Mosaic'], ['rows', 'Rows'], ['slider', 'Side-scrolling row'], ['overlay', 'Words on the picture']]), tone, art, items: items('Pictures', { image, scene, title: text('Title'), text: area('Description'), note: text('Small line'), link: link('Opens') }, { image: '', scene: '', title: 'New picture', text: '', note: '', link: '' }) },
+    defaults: { subtitle: '', title: 'A closer look', layout: 'mosaic', tone: 'plain', art: 'general', items: [{ image: '', scene: 'item0', title: 'First thing', text: 'A few words about it.', note: '', link: '' }, { image: '', scene: 'item1', title: 'Second thing', text: 'A few words about it.', note: '', link: '' }, { image: '', scene: 'item2', title: 'Third thing', text: 'A few words about it.', note: '', link: '' }] },
+  },
+  Visit: {
+    label: 'Come and visit',
+    fields: { subtitle: text('Small line above'), title: text('Heading'), text: area('Description'), tone, image, art, scene, items: items('Facts', { label: text('What'), value: text('Answer') }, { label: 'New fact', value: '' }), buttonText: text('Button'), buttonLink: link('Button opens') },
+    defaults: { subtitle: '', title: 'Come and see us', text: '', tone: 'plain', image: '', art: 'general', scene: '', items: [{ label: 'Parking', value: 'In front of the shop' }, { label: 'Open', value: 'Monday to Saturday' }], buttonText: 'Contact us', buttonLink: '/contact/' },
+  },
   Spacer: { label: 'Empty space', fields: { size: options('Height', [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']]) }, defaults: { size: 'medium' } },
   Divider: { label: 'Dividing line', fields: {}, defaults: {} },
 };
@@ -141,7 +155,7 @@ export const LOOKS_FOR: Record<string, LookKind[]> = {
   Collage: ['gallery', 'image', 'heading', 'section'], Spacer: ['section'], Divider: ['divider'],
   Cards: ['card', 'heading', 'label', 'section'], Reviews: ['review', 'card', 'heading', 'section'], Faq: ['faq', 'heading', 'label', 'section'],
   PriceList: ['list', 'heading', 'label', 'section'], Hours: ['list', 'heading', 'label', 'section'], Team: ['team', 'image', 'heading', 'section'],
-  Banner: ['button', 'heading', 'section'], Stats: ['stat', 'heading', 'section'], Steps: ['steps', 'heading', 'label', 'section'],
+  Banner: ['button', 'heading', 'section'], Showcase: ['heading', 'label', 'section'], Visit: ['button', 'heading', 'label', 'section'], Stats: ['stat', 'heading', 'section'], Steps: ['steps', 'heading', 'label', 'section'],
   Plans: ['price', 'button', 'heading', 'section'], Marquee: ['marquee', 'section'],
   Products: ['product', 'card', 'image', 'button', 'heading', 'section'], Categories: ['category', 'image', 'heading', 'section'],
 };
@@ -164,7 +178,7 @@ export function builderConfig(env: BuilderEnv): Config {
       defaultProps: suited(spec.defaults),
       render: (props: Record<string, unknown>) => {
         const block =
-          type === 'Collage' && !(props.items as Photo[] | undefined)?.length ? (
+          type === 'Collage' && (props.art ?? 'none') === 'none' && !(props.items as Photo[] | undefined)?.length ? (
             <p className="b-block wrap empty-note">Add pictures to your collage in the panel on the right.</p>
           ) : (
             <Block {...props} env={env} {...(type === 'Hero' || (type === 'Heading' && props.size === 'hero') ? { primary: true } : {})} />
@@ -195,7 +209,7 @@ export function builderConfig(env: BuilderEnv): Config {
       buttons: { defaultExpanded: false, title: 'Buttons', components: ['Button', 'ButtonOutline', 'ButtonPair'] },
       images: { defaultExpanded: false, title: 'Images', components: ['Image', 'ImageWide', 'ImageCircle', 'Collage', 'CollageBento', 'CollageFeature', 'CollageStrip'] },
       editable: { title: 'Sections you can rearrange', components: ['BuildHero', 'BuildImageText', 'BuildCards', 'BuildCta'] },
-      ready: { defaultExpanded: false, title: 'One-piece sections', components: ['Hero', 'ImageText', 'Cards', 'Reviews', 'Faq', 'PriceList', 'Hours', 'Team', 'Banner'] },
+      ready: { defaultExpanded: false, title: 'One-piece sections', components: ['Hero', 'ImageText', 'Showcase', 'Cards', 'Reviews', 'Faq', 'PriceList', 'Hours', 'Team', 'Visit', 'Banner'] },
       shop: { title: 'Your shop', components: ['Products', 'Categories'] },
     },
     components,
