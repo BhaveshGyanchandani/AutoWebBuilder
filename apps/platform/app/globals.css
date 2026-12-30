@@ -131,3 +131,12 @@ label.check{margin:4px 0 12px}label.check input{width:auto}
 .picture-editor .media-grid button{padding:4px}.media-grid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px}
 .picture-editor.page-settings label{display:grid;justify-content:stretch;align-items:stretch;gap:4px}
 .picture-editor.page-settings label :is(input,textarea){width:100%;background:var(--tool-bg);color:var(--tool-text)}
+.builder-image.select-hint{display:grid;gap:8px;padding:14px;border:2px dashed var(--tool-line);border-radius:10px;text-align:center}
+.select-hint p{margin:0;font-size:13px}
+
+/* The editor's field-type icons look like buttons (a down arrow on every dropdown) but do nothing. */
+.builder [class*="Input-labelIcon"]{display:none}
+.tone-swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:6px}
+.builder-image .tone-swatches button{display:grid;gap:4px;justify-items:center;padding:5px;font-size:12px}
+.builder-image .tone-swatches button[aria-pressed=true]{border:2px solid var(--primary);padding:4px;font-weight:600}
+.tone-sample{display:grid;place-items:center;width:100%;height:34px;border-radius:4px;border:1px solid var(--tool-line);font-weight:700}

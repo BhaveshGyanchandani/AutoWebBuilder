@@ -6,18 +6,20 @@ import { designClass, designCss, type Design } from '@website-platform/templates
 import { composed } from '@website-platform/templates/dist/builder/presets';
 import { DesignField, SplitField } from './DesignField';
 import { SaveSectionField } from './Gallery';
+import { ToneField } from './ToneField';
 import { ImageField, PhotosField, type Photo } from './ImageField';
 
 type Fields = Record<string, Field>;
 
 const text = (label: string): Field => ({ type: 'text', label });
 const area = (label: string): Field => ({ type: 'textarea', label });
-const options = (label: string, list: Array<[string, string]>): Field => ({ type: 'select', label, options: list.map(([value, l]) => ({ value, label: l })) });
+// A few choices show as buttons; a long list stays a dropdown.
+const options = (label: string, list: Array<[string, string]>): Field => ({ type: list.length <= 4 ? 'radio' : 'select', label, options: list.map(([value, l]) => ({ value, label: l })) });
 const link = (label: string): Field => text(`${label} (web address, or a page such as /contact/)`);
 const image: Field = { type: 'custom', label: 'Picture', render: ({ value, onChange }) => <ImageField value={value as string} onChange={onChange} /> };
 
 const align = options('Alignment', [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']]);
-const tone = options('Background', [['plain', 'Plain'], ['soft', 'Soft'], ['brand', 'Brand colour'], ['dark', 'Dark'], ['own1', 'Colour set A'], ['own2', 'Colour set B'], ['own3', 'Colour set C']]);
+const tone: Field = { type: 'custom', label: 'Colour style', render: ({ value, onChange }) => <ToneField value={value as string} onChange={onChange} /> };
 const art = options('Drawing to use when there is no picture', [['bakery', 'Bakery'], ['instrument', 'Music'], ['general', 'General'], ['none', 'None']]);
 const icon = options('Icon', ['wheat', 'clock', 'gift', 'truck', 'shield', 'leaf', 'heart', 'star'].map((i) => [i, i]));
 const items = (label: string, arrayFields: Fields, defaultItemProps: Record<string, string>): Field => ({
@@ -172,6 +174,19 @@ export function builderConfig(env: BuilderEnv): Config {
       shop: { title: 'Your shop', components: ['Products', 'Categories'] },
     },
     components,
-    root: { fields: {} },
+    // What the right-hand panel says while nothing is selected.
+    root: {
+      fields: {
+        hint: {
+          type: 'custom',
+          render: () => (
+            <div className="builder-image select-hint">
+              <strong>Please select a part of the page to start editing</strong>
+              <p>Click any heading, picture or section on the page. To add something new, drag it in from the left or use “+ Section designs”.</p>
+            </div>
+          ),
+        },
+      },
+    },
   } as Config;
 }
