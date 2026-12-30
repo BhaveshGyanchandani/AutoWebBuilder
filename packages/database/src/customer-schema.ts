@@ -26,7 +26,12 @@ export async function migrateCustomerSchema(databaseUrl: string, customerId: str
   if (!hasOwnSchema(customerId)) throw new Error(`Not a customer id: ${customerId}`);
   const prismaCli = require.resolve('prisma/build/index.js');
   await promisify(execFile)(process.execPath, [prismaCli, 'migrate', 'deploy', '--schema', path.join(__dirname, '../prisma/schema.prisma')], {
-    env: { ...process.env, DATABASE_URL: schemaUrl(databaseUrl, customerId) },
+    env: {
+      ...process.env,
+      DATABASE_URL: schemaUrl(databaseUrl, customerId),
+      // Same database over the direct connection, when there is a pooler in front.
+      DATABASE_URL_UNPOOLED: schemaUrl(process.env.DATABASE_URL_UNPOOLED || databaseUrl, customerId),
+    },
     timeout: 120_000,
   });
 }

@@ -3,6 +3,8 @@ process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL =
   process.env.TEST_DATABASE_URL ??
   'postgresql://postgres:postgres@localhost:5432/website_platform_test?schema=public';
+// Never the .env value: that may be a real database.
+process.env.DATABASE_URL_UNPOOLED = process.env.DATABASE_URL;
 process.env.JWT_ACCESS_SECRET = 'test-secret-test-secret-test-secret-123456';
 process.env.LOG_LEVEL = 'silent';
 process.env.RATE_LIMIT_GLOBAL_PER_MIN = '100000';

@@ -23,7 +23,7 @@ export default async function globalSetup(): Promise<void> {
 
   execSync('pnpm exec prisma migrate deploy', {
     cwd: path.resolve(__dirname, '../../../packages/database'),
-    env: { ...process.env, DATABASE_URL: testUrl },
+    env: { ...process.env, DATABASE_URL: testUrl, DATABASE_URL_UNPOOLED: testUrl },
     stdio: 'pipe',
   });
 
@@ -41,7 +41,7 @@ export default async function globalSetup(): Promise<void> {
   // Template registry is reference data the API needs (Step 5).
   execSync('pnpm exec tsx prisma/seed.ts', {
     cwd: path.resolve(__dirname, '../../../packages/database'),
-    env: { ...process.env, DATABASE_URL: testUrl },
+    env: { ...process.env, DATABASE_URL: testUrl, DATABASE_URL_UNPOOLED: testUrl },
     stdio: 'pipe',
   });
 }

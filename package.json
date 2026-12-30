@@ -17,9 +17,13 @@
     "start:all": "node scripts/dev-all.mjs"
   },
   "devDependencies": {
+    "prettier": "^3.3.0",
     "turbo": "^2.1.0",
-    "typescript": "^5.6.0",
-    "prettier": "^3.3.0"
+    "typescript": "^5.6.0"
   },
-  "packageManager": "pnpm@9.12.0"
+  "packageManager": "pnpm@9.12.0",
+  "dependencies": {
+    "@neon/config": "^1.20.2",
+    "@neon/env": "^2.2.3"
+  }
 }
