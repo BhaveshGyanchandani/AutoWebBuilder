@@ -40,6 +40,7 @@ export class OnboardingController {
     return VERTICALS.map((v) => ({
       id: v.id,
       label: v.label,
+      group: v.group,
       description: v.description,
       templates: TEMPLATE_DEFINITIONS.filter((d) => (v.templates as readonly string[]).includes(d.metadata.id)).map((d) => ({
         id: d.metadata.id,

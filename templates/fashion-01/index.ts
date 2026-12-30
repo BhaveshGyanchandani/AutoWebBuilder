@@ -1,18 +1,64 @@
-import { classicDefinition } from '../storefront-kit/classic-definition';
-import { longHome } from '../builder/library';
-import { classicStore } from '../storefront-kit/classic-store';
+import { studioTemplate } from '../studio-kit/design';
 
-export const fashion01Definition = classicDefinition(
-  { id: 'fashion-01', name: "Thread & Form", category: 'ecommerce', version: '1.0.0', description: "A clean clothing boutique with tall pictures.", features: ['products', 'categories', 'search', 'filters', 'cart', 'checkout', 'seo'] },
-  {
-    global: { announcement: { text: "New pieces every Friday" }, footer: { description: "Clothes made to be worn often." } },
-    home: { hero: { eyebrow: "New season", title: "Wear it for years.", description: "A small, carefully cut collection from {{company}}.", buttonText: "Shop the collection" } },
-  },
-);
-
-export const fashion01 = classicStore(fashion01Definition, {
+/** A clothing label: white space, one tall serif, pictures larger than words, a sizing table like a tailor's note. */
+export const fashion01 = studioTemplate({
+  id: 'fashion-01',
+  name: 'Thread & Form',
+  version: '2.0.0',
+  description: 'A spare, editorial clothing label with tall pictures, looks to copy, fabric notes and a size guide.',
   kind: 'fashion',
-  theme: { primary: '#141414', accent: '#9c2f2f', bg: '#f7f5f2', alt: '#ebe7e1', line: '#d8d2c8', radius: '0px', heading: 'Didot,"Bodoni MT","Times New Roman",serif' },
-  css: "h1,h2{font-weight:400;text-transform:uppercase;letter-spacing:.02em}.brand{text-transform:uppercase;letter-spacing:.3em;font-weight:400}.hero.hero-xl h1{font-size:clamp(3rem,7vw,6.4rem);line-height:.95}.hero .scene{background:var(--alt);padding:24px}.hero-photo{border-radius:0;aspect-ratio:3/4}.btn{letter-spacing:.2em;text-transform:uppercase;font-size:.74rem}.card-media{aspect-ratio:3/4}",
-  start: (ctx) => longHome({ eyebrow: ctx.text('home', 'hero', 'eyebrow'), title: ctx.text('home', 'hero', 'title'), text: ctx.text('home', 'hero', 'description'), buttonText: ctx.text('home', 'hero', 'buttonText'), buttonLink: ctx.listing.path }, ['shop-circles','shop-twelve','gallery-circles','about-letter','features-four','gallery-three','reviews-one','cta-strip','info-three'], 'fashion'),
+  schemaType: 'ClothingStore',
+  listing: 'Shop',
+  words: { all: 'Everything', search: 'Search clothes', one: 'piece', many: 'pieces', assure: ['Free size exchange', 'Repairs for life', 'Made in small runs'] },
+  theme: { primary: '#111111', accent: '#c6332b', bg: '#ffffff', surface: '#ffffff', alt: '#efefec', ink: '#111111', muted: '#5c5c5a', line: '#dcdcd8', dark: '#111111', radius: '0px' },
+  head: 'instrumentSerif',
+  body: 'archivo',
+  header: 'split',
+  footer: 'light',
+  card: 'plain',
+  contact: 'split',
+  about: 'poster',
+  css: `h1,h2,h3{font-weight:400;letter-spacing:-.035em}:root{--fs-poster:clamp(4rem,14.4vw,14.4rem);--lh-poster:.8;--fs-h2:clamp(2.4rem,5vw,4.6rem);--wrap:1440px}.card-media{aspect-ratio:3/4}.card-title{font-weight:500}.show-cap h3{font-size:1.8rem}`,
+  copy: {
+    announcement: 'The spring collection is here. Forty of each, no more',
+    footer: 'Clothes cut to be worn for years.',
+    hero: { title: 'Wear it for years.', text: 'A small collection, carefully cut. Good cloth, real pockets, and seams that we are happy for you to look at.', button: 'Shop the collection', second: 'Ask about fit' },
+    categories: ['Tops, bottoms, layers', ''],
+    featured: ['The collection', 'Eleven pieces that all go together. We checked.'],
+    reasons: { title: 'How it is made', items: [
+      ['Forty of each', 'We cut in small runs. When a piece sells out, we move on.', ''],
+      ['Cloth first', 'Linen from one mill, wool from another. We can name both.', ''],
+      ['Mended for life', 'Send back a lost button or a torn cuff. We fix it for nothing.', ''],
+      ['Pockets', 'In everything. Including the dress.', ''],
+    ] },
+    promo: ['Not sure of your size?', 'Tell us your height and a shirt that fits you. A person who sews will answer.', 'Ask about fit'],
+    reviews: { title: 'Worn in', items: [['Naomi', 'Third winter. The elbows are finally interesting.'], ['Rehan D.', 'My tailor asked who made it. Best review I can give.'], ['Fatima', 'The dress has pockets. I have told everyone.']] },
+    faq: { title: 'Fit and care', items: [
+      ['How do the sizes run?', 'True, with a little ease. If you are between two, take the smaller for shirts and the larger for coats.'],
+      ['Can I exchange a size?', 'Yes, free, within thirty days. Keep the label on until you are sure.'],
+      ['How should I wash linen?', 'Cool, with little spin, and hang it wet. Ironing is up to you. We do not.'],
+      ['Will you restock a piece?', 'Rarely. Leave your address on the page and we will write if we do.'],
+    ] },
+    listing: ['Everything', 'The whole collection, on one rail.'],
+    about: ['We make fewer clothes', 'On purpose.'],
+    story: ['One shirt, forty times', '{{company}} began with a shirt. It took eleven tries to get the collar right, and by the end there were forty of them hanging in a spare bedroom.\n\nWe sold them to friends, then to friends of friends. The collar has not changed since. Almost everything else is made in the same workshop, by the same six people.'],
+    values: [['Cut less', 'Two collections a year. No sales, because nothing is left over.'], ['Pay the maker', 'By the day, not by the piece.'], ['Mend it', 'A repair is not a defeat.']],
+    contact: ['Ask about fit', 'Height, usual size, and what you would like it to go with.'],
+    hours: 'Tue to Sun, 11 to 7',
+    policies: ['Sent within two days, folded in paper.', 'Thirty days to return it, and free size exchanges.'],
+  },
+  home: (h) => [
+    h.hero('poster', { points: ['Forty of each', 'Free size exchange', 'Mended for life'] }),
+    h.products('grid', 8),
+    h.show('mosaic', 'plain', 'Three ways to wear it', [['Monday', 'Overshirt, tee, pleated trousers. Sleeves down.', 'Work', 'item2'], ['Saturday', 'Linen shirt, open. Straight jeans. A bag for bread.', 'Out', 'item0'], ['A wedding, but a hot one', 'Slip dress, scarf, flat shoes. Dance.', 'Evening', 'item3'], ['The train home', 'Everything above, under a cardigan.', 'Travel', 'item4']]),
+    h.words('We would rather sell you one good shirt than five that you feel nothing about.', 'soft'),
+    h.categories('index'),
+    h.reasons('grid', 'dark'),
+    h.feature('Linen, from one mill|A note on cloth', 'It is woven on looms older than we are. The first wash softens it, and by the tenth it is yours. We wash every bolt before we cut, so it will not shrink on you later.', { layout: 'wide', scene: 'story', tone: 'plain' }),
+    h.prices('split', 'plain', 'Find your size|Chest, waist and what we would do', [['Small', 'Chest 92, waist 76', 'S'], ['Medium', 'Chest 100, waist 84', 'M'], ['Large', 'Chest 108, waist 92', 'L'], ['Extra large', 'Chest 116, waist 100', 'XL'], ['Between two?', 'Shirts down, coats up', 'Ask']]),
+    h.reviews('single', 'soft'),
+    h.promo('giant'),
+    h.faq('split'),
+  ],
 });
+export const fashion01Definition = fashion01.definition;

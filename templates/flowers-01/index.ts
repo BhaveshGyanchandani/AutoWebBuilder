@@ -1,18 +1,64 @@
-import { classicDefinition } from '../storefront-kit/classic-definition';
-import { longHome } from '../builder/library';
-import { classicStore } from '../storefront-kit/classic-store';
+import { studioTemplate } from '../studio-kit/design';
 
-export const flowers01Definition = classicDefinition(
-  { id: 'flowers-01', name: "Petal & Stem", category: 'ecommerce', version: '1.0.0', description: "A soft florist store for bouquets and gifts.", features: ['products', 'categories', 'search', 'filters', 'cart', 'checkout', 'seo'] },
-  {
-    global: { announcement: { text: "Same-day bouquets when ordered before noon" }, footer: { description: "Flowers for big days and ordinary ones." } },
-    home: { hero: { eyebrow: "Florist · {{company}}", title: "Say it with something growing.", description: "Fresh bouquets and plants, arranged by hand at {{company}}.", buttonText: "Choose flowers" } },
-  },
-);
-
-export const flowers01 = classicStore(flowers01Definition, {
+/** A florist: deep rose and fern, wide italic calm, stems as large as the page. */
+export const flowers01 = studioTemplate({
+  id: 'flowers-01',
+  name: 'Petal & Stem',
+  version: '2.0.0',
+  description: 'A romantic florist with seasonal stems, what each flower says, weekly flowers and vase-life advice.',
   kind: 'flowers',
-  theme: { primary: '#3d5a45', accent: '#b3476b', bg: '#fbf6f4', alt: '#f4e6e4', line: '#e6d2cf', radius: '24px' },
-  css: ".btn{border-radius:99px}h1,h2{font-weight:400}.hero.hero-xl h1{font-size:clamp(2.8rem,5.6vw,5rem);line-height:1.02;font-style:italic}.hero .scene{background:var(--alt);border-radius:999px 999px 24px 24px;padding:36px}.hero-photo{border-radius:999px 999px 24px 24px}",
-  start: (ctx) => longHome({ eyebrow: ctx.text('home', 'hero', 'eyebrow'), title: ctx.text('home', 'hero', 'title'), text: ctx.text('home', 'hero', 'description'), buttonText: ctx.text('home', 'hero', 'buttonText'), buttonLink: ctx.listing.path }, ['shop-shelves','shop-fresh','plans-three','steps-four','gallery-circles','reviews-six','faq-long','cta-split'], 'flowers'),
+  schemaType: 'Florist',
+  listing: 'Flowers',
+  words: { all: 'All flowers', search: 'Search flowers', one: 'bunch', many: 'bunches', assure: ['Cut this morning', 'Card written by hand', 'Fresh for five days'] },
+  theme: { primary: '#8d1f4c', accent: '#2f6b4a', bg: '#fdf2f5', surface: '#fffafb', alt: '#f8d7e1', ink: '#3a0f22', muted: '#764c5d', line: '#efc6d3', dark: '#3a0f22', radius: '28px' },
+  head: 'cormorant',
+  body: 'figtree',
+  header: 'stack',
+  footer: 'centre',
+  card: 'plain',
+  contact: 'poster',
+  about: 'arch',
+  css: `h1,h2,h3{font-weight:500;letter-spacing:-.03em}:root{--fs-hero:clamp(3.3rem,8vw,7.4rem);--lh-hero:.88;--fs-h2:clamp(2.6rem,5.4vw,4.8rem);--fs-page:clamp(3rem,7.4vw,6.4rem)}.brand{font-size:2.1rem;font-weight:600}.card-title{font:600 1.4rem/1.15 var(--serif)}.show-cap h3,.benefit h3{font-size:1.7rem;font-weight:600}.b-rows strong{font:600 1.35rem/1.2 var(--serif)}`,
+  copy: {
+    announcement: 'Order before two and it arrives today',
+    footer: 'Bouquets, plants and other ways of saying it.',
+    hero: { title: 'Say it with something growing.', text: 'Cut at dawn, tied by hand and at the door by the afternoon. If you do not know what to write on the card, we are quite good at that too.', button: 'Choose flowers', second: 'Ask the florist' },
+    categories: ['Tied, potted, wrapped', ''],
+    featured: ['In the buckets today', 'What came in this morning, and what we did with it.'],
+    reasons: { title: 'From field to front door', items: [
+      ['Cut this morning', 'From growers an hour away. No cold store in between.', 'leaf'],
+      ['Tied by hand', 'By the same two people. You will begin to tell them apart.', 'heart'],
+      ['A card, in ink', 'Your words, our handwriting. We never add a price.', 'mail'],
+      ['Five days, promised', 'If they fade before that, we send another bunch.', 'shield'],
+    ] },
+    promo: ['Flowers for a wedding', 'Tables, buttonholes, a garland for the car. Come for tea and tell us the colours.', 'Talk about a wedding'],
+    reviews: { title: 'Thank-you notes', items: [['Oona', 'She rang me crying. The good sort.'], ['Dev P.', 'I forgot our anniversary until noon. Nobody will ever know.'], ['Ward 6', 'Whoever sent these, the whole corridor thanks you.']] },
+    faq: { title: 'Before they wilt', items: [
+      ['How do I make them last?', 'Cut a finger’s width off the stems, change the water every two days and keep them away from the fruit bowl. Fruit makes flowers age.'],
+      ['Can it arrive today?', 'If you order before two, yes, within ten kilometres.'],
+      ['Can I choose the flowers?', 'You choose the colours and the mood. We choose what is best that morning.'],
+      ['Are they safe for cats?', 'Lilies are not, at all. Tell us there is a cat and we will leave them out.'],
+    ] },
+    listing: ['All flowers', 'Bouquets first, then things with roots.'],
+    about: ['Up before the birds', 'The flower market does not wait.'],
+    story: ['A bucket outside a bakery', '{{company}} started as one bucket on the pavement outside a bakery. We sold tulips to people who had only come for bread, and found that nearly everybody has somebody to give them to.\n\nThe bakery is still next door. On Saturdays you can leave with both, which is our idea of a perfect morning.'],
+    values: [['In season', 'No roses flown across an ocean in January.'], ['Nothing wasted', 'Yesterday’s stems go to the care home round the corner.'], ['Kind words', 'Even on the difficult cards.']],
+    contact: ['Ask the florist', 'Who is it for, when, and what are they like? We will do the rest.'],
+    hours: 'Every day, 8 to 8\nSundays until 2',
+    policies: ['Same-day delivery within ten kilometres, if you order before two.', 'If they fade within five days, send a picture and we send another bunch.'],
+  },
+  home: (h) => [
+    h.hero('editorial', { points: ['Cut this morning', 'Here by the afternoon', 'Card written by hand'] }),
+    h.categories('circles'),
+    h.products('slider', 9, 'soft'),
+    h.show('mosaic', 'plain', 'What it says|An unreliable dictionary of flowers', [['Tulips', 'I noticed you.', 'Spring', 'item1'], ['Roses', 'You know perfectly well what this means.', 'All year', 'item2'], ['A cactus', 'I trust you, but only so much.', 'For ever', 'item5'], ['Something in a pot', 'I hope to be around for a while.', 'Years', 'item4']]),
+    h.reasons('split', 'brand'),
+    h.feature('Flowers on Fridays|For your own table', 'Every Friday, whatever is best at the market, wrapped in brown paper at your door. No bow, no card, no occasion. Skip a week whenever you like.', { layout: 'overlap', side: 'right', scene: 'item0', button: 'Start on Friday', to: '/contact/' }),
+    h.prices('split', 'soft', 'In season|What the growers are cutting', [['Tulips', 'Straight, then not so straight', 'Jan to Mar'], ['Roses', 'Best before the rains', 'Oct to Apr'], ['Lilies', 'Buy them closed', 'All year'], ['Marigolds', 'By the kilo', 'Aug to Nov'], ['Tuberose', 'For evenings', 'May to Sep']]),
+    h.story('side', 'left'),
+    h.promo('picture', { scene: 'item3' }),
+    h.reviews('single', 'soft'),
+    h.faq('split'),
+  ],
 });
+export const flowers01Definition = flowers01.definition;

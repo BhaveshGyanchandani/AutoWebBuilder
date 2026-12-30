@@ -1,17 +1,66 @@
-import { longHome } from '../builder/library';
-import { classicDefinition } from '../storefront-kit/classic-definition';
-import { classicStore } from '../storefront-kit/classic-store';
+import { studioTemplate } from '../studio-kit/design';
 
-export const sweets01Definition = classicDefinition(
-  { id: 'sweets-01', name: "Mithai Junction", category: 'ecommerce', version: '1.0.0', description: "Sweets and snacks for every celebration. One long home page.", features: ['products', 'categories', 'search', 'filters', 'cart', 'checkout', 'seo'] },
-  {
-    global: { announcement: { text: "Festival boxes open for orders" }, footer: { description: "Sweets and snacks for every celebration." } },
-    home: { hero: { eyebrow: "Sweets · {{company}}", title: "Every good news needs sweets.", description: "Fresh mithai and namkeen from {{company}}.", buttonText: "Order a box" } },
+/** A mithai shop: hot pink, marigold and pistachio, fat painted letters, boxes built for celebrations. */
+export const sweets01 = studioTemplate({
+  id: 'sweets-01',
+  name: 'Mithai Junction',
+  version: '2.0.0',
+  description: 'A joyful mithai shop in rani pink and marigold with festival boxes, a sweet for every occasion and freshness notes.',
+  kind: 'sweets',
+  schemaType: 'Store',
+  listing: 'Sweets',
+  words: { all: 'Every sweet', search: 'Search sweets', add: 'Add to box', one: 'sweet', many: 'sweets', assure: ['Made this morning', 'Pure ghee', 'Packed for travel'] },
+  theme: { primary: '#c2185b', accent: '#ffb300', bg: '#fff5e0', surface: '#fffdf6', alt: '#ffd9e4', ink: '#4a0a28', muted: '#7d4a5e', line: '#f3cf9b', dark: '#4a0a28', radius: '18px' },
+  accentInk: '#a8124c',
+  head: 'rozhaOne',
+  body: 'outfit',
+  header: 'bar',
+  footer: 'giant',
+  card: 'pop',
+  contact: 'panel',
+  about: 'poster',
+  css: `h1,h2,h3{font-weight:400;letter-spacing:-.02em}:root{--fs-hero:clamp(3.2rem,7.8vw,7.2rem);--lh-hero:.92;--fs-h2:clamp(2.3rem,5vw,4.3rem);--giant:400;--giant-ls:-.03em}.brand{font-weight:400}.b-marquee{font-size:1.2em}`,
+  copy: {
+    announcement: 'Festival boxes are open for orders',
+    footer: 'Mithai, namkeen and boxes for good news.',
+    hero: { title: 'Every good news needs sweets.', text: 'New job, new baby, new scooter. We have been frying, stirring and rolling since five this morning, so that you can walk in with a box.', button: 'Order a box', second: 'Plan a wedding order' },
+    categories: ['Sweet, salty, boxed', ''],
+    featured: ['Out of the kadhai', 'Made this morning. Best eaten before anybody else gets home.'],
+    reasons: { title: 'Our grandmother’s rules', items: [
+      ['Pure ghee, or do not bother', 'You can smell the difference from the street.', 'check'],
+      ['Made the same day', 'What is left at closing time goes to the night shelter.', 'clock'],
+      ['Less sugar than you think', 'You should be able to eat two.', 'heart'],
+      ['Packed for the train', 'Boxes that survive an aunt’s suitcase.', 'gift'],
+    ] },
+    promo: ['Two hundred boxes?', 'Weddings, offices, naming days. Taste six, choose three, and we print the names on the lid.', 'Plan a big order'],
+    reviews: { title: 'With full mouths', items: [['Chintu', 'I was sent to buy one box. I bought two. One did not make it home.'], ['Farah', 'The kaju katli is so thin you can read through it. Correct.'], ['Uncle Joseph', 'Doctor said one a week. He did not say which size.']] },
+    faq: { title: 'Sticky questions', items: [
+      ['How long do they keep?', 'Katli and ladoo, ten days. Barfi, five. Rasmalai, tonight. It is written on every box.'],
+      ['Do you use nuts?', 'In almost everything, and in the same kitchen. If you have an allergy, please do not risk it.'],
+      ['Is there anything without sugar?', 'Date and nut rolls, on Tuesdays and Fridays. Ring first, they go quickly.'],
+      ['Can you send to another city?', 'Yes, everything except the milk sweets. Two to four days.'],
+    ] },
+    listing: ['Every sweet', 'Fill a box. We will not judge.'],
+    about: ['Up at five, stirring', 'Somebody has to.'],
+    story: ['The big kadhai', 'The kadhai at the back of {{company}} is older than anybody who works here. It came by train, on a seat of its own, with a ticket. Our grandfather bought the ticket.\n\nIt is still on the fire every morning. The recipe book is also his, though it says things like ‘enough’ and ‘until it is right’, so we had to learn by standing next to somebody.'],
+    values: [['Fresh, or not at all', 'We would rather sell out.'], ['Always a taste', 'Nobody buys without trying.'], ['Share', 'It is what the box is for.']],
+    contact: ['Plan a big order', 'What are we celebrating, on which day, and for how many?'],
+    hours: 'Every day, 8 to 10\nFestival weeks, until midnight',
+    policies: ['Same day in the city. Two to four days elsewhere, without the milk sweets.', 'If a box arrives damaged, send a picture and we send another.'],
   },
-);
-
-export const sweets01 = classicStore(sweets01Definition, {
-  theme: { primary: '#8c1d40', accent: '#e19a1f', bg: '#fff9ef', alt: '#fdecc8', line: '#f0d9a6', radius: '12px' },
-  css: ".hero{background:var(--primary);color:#fff6e4}.hero .lead,.hero .eyebrow,.hero .pill{color:#fff6e4}.hero .btn{background:var(--accent);border-color:var(--accent);color:#2a1600}.hero .scene{background:#fff6e4;border-radius:999px 999px 12px 12px;padding:28px}",
-  start: (ctx) => longHome({ eyebrow: ctx.text('home', 'hero', 'eyebrow'), title: ctx.text('home', 'hero', 'title'), text: ctx.text('home', 'hero', 'description'), buttonText: ctx.text('home', 'hero', 'buttonText'), buttonLink: ctx.listing.path }, ['marquee-brand','shop-circles','shop-fresh','plans-three','steps-dark','about-letter','reviews-six','faq-long','cta-strip'], 'general'),
+  home: (h) => [
+    h.hero('stage', { points: ['Made this morning', 'Pure ghee', 'A taste before you buy'] }),
+    h.moving('brand', ['Kaju katli', 'Besan ladoo', 'Jalebi', 'Rasmalai', 'Pista barfi', 'One more piece']),
+    h.products('grid', 8),
+    h.show('mosaic', 'soft', 'What are we celebrating?', [['Exam results', 'Ladoo. Always ladoo. Even for a B.', 'Half a kilo', 'item0'], ['A new house', 'Kaju katli for the neighbours. All of them.', 'Two kilos', 'item1'], ['It rained at last', 'Hot jalebi, standing up, straight from the paper.', 'Now', 'item2'], ['The festival', 'One big box, one small lamp.', 'Order early', 'item4']]),
+    h.categories('circles'),
+    h.reasons('grid', 'brand'),
+    h.plans('spotlight', 'plain', 'Boxes, ready to carry', [['Little thank you', '₹360', 'Nine pieces; Three sorts; Ribbon'], ['Festival box', '₹1,100', 'Two layers; Six sorts; Namkeen and a diya; Card with your words'], ['Wedding box', '₹2,400', 'Four layers; You choose; Names printed on the lid']], 'Ask about this box'),
+    h.story('overlap', 'right', 'soft'),
+    h.prices('split', 'plain', 'Eat it by|We write it on the box as well', [['Rasmalai', 'Keep it cold', 'Tonight'], ['Jalebi', 'Warm it, never microwave it', 'Today'], ['Milk barfi', 'In the fridge, covered', '5 days'], ['Ladoo and katli', 'In a tin, on a high shelf', '10 days'], ['Namkeen', 'Closed tight', 'A month']]),
+    h.promo('picture', { scene: 'item1' }),
+    h.reviews('wall', 'soft'),
+    h.faq('split'),
+  ],
 });
+export const sweets01Definition = sweets01.definition;

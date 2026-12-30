@@ -10,7 +10,7 @@ import type { BuildContext, PageMeta, PublicCategory, PublicProduct, SiteData, T
 import { STOREFRONT_JS } from './client';
 import type { ShopKind } from './scenes';
 import { excerpt, safeLogo } from './components';
-import { effectivePrice, makeCtx, type Ctx, type Listing } from './context';
+import { effectivePrice, makeCtx, type Ctx, type CtxOptions, type Listing } from './context';
 import { CartPage, CheckoutPage, ContactPage, NotFoundPage, ProductPage, ShopPage } from './pages';
 
 export type CategoryWithCover = PublicCategory & { cover?: string };
@@ -37,7 +37,11 @@ export interface StoreSpec {
   definition: TemplateDefinition;
   listing: Listing;
   /** schema.org type of the business on the home page. */
-  schemaType?: 'Organization' | 'Bakery';
+  schemaType?: string;
+  /** Words, drawings and whether things are bought or asked about. */
+  options?: CtxOptions;
+  /** This design's own contact page. */
+  contact?(ctx: Ctx): ReactNode;
   featuredCount?: number;
   style(theme: ThemeConfig | undefined): { css: string; themeColor: string };
   layout(props: LayoutProps): ReactElement;
@@ -80,7 +84,7 @@ function catalogEntry(p: PublicProduct) {
 }
 
 function buildStore(spec: StoreSpec, site: SiteData, build: BuildContext): TemplateFile[] {
-  const ctx = makeCtx(site, build, spec.definition, spec.listing);
+  const ctx = makeCtx(site, build, spec.definition, spec.listing, spec.options);
   const design = spec.style(site.config.theme);
   const themeColor = design.themeColor;
   const css = design.css + (spec.builderLayout ? styleCss(site.config.content.home?._layout?.style) : '');
@@ -124,6 +128,8 @@ function buildStore(spec: StoreSpec, site: SiteData, build: BuildContext): Templ
       basePath: build.basePath,
       mode: build.mode,
       catalogUrl: ctx.href('/assets/catalog.json'),
+      ...(ctx.art ? { art: ctx.art } : {}),
+      ...(ctx.enquire ? { enquire: ctx.enquire } : { add: ctx.words.add, added: ctx.words.added }),
     });
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="${themeColor}"><style>${css}</style>${s.css ? `<style>${s.css}</style>` : ''}${s.head ?? ''}</head><body data-page="${s.page}">${body}${chat}<script type="application/json" id="sf-config">${config}</script><script>${STOREFRONT_JS}</script></body></html>`;
   };
@@ -163,7 +169,7 @@ function buildStore(spec: StoreSpec, site: SiteData, build: BuildContext): Templ
         body: ShopPage({ ctx, products: pg.items, total: list.length, page: n, totalPages: total, base, category, categories, pageSize }),
       }, {
         title: `${heading}${n > 1 ? ` · Page ${n}` : ''} · ${company}`,
-        description: category ? `Shop ${category.name} at ${company}.` : ctx.text(spec.listing.page, 'header', 'description'),
+        description: category ? ctx.enquire ? `${category.name} at ${company}.` : `Shop ${category.name} at ${company}.` : ctx.text(spec.listing.page, 'header', 'description'),
         priority: n === 1 ? 0.9 : 0.5,
       });
     }
@@ -181,16 +187,16 @@ function buildStore(spec: StoreSpec, site: SiteData, build: BuildContext): Templ
     const availability = p.stock === 'out' ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock';
     page(`product/${p.slug}/index.html`, { page: 'product-detail', body: ProductPage({ ctx, p, related }) }, {
       title: `${p.name} · ${company}`,
-      description: excerpt(p.description, 155) || `Buy ${p.name} at ${company}.`,
+      description: excerpt(p.description, 155) || (ctx.enquire ? `${p.name} at ${company}.` : `Buy ${p.name} at ${company}.`),
       image: p.images[0]?.url,
       type: 'product',
       priority: 0.8,
       lastmod: p.createdAt,
       jsonLd: [
         {
-          '@type': 'Product', name: p.name, sku: p.sku, ...(p.description ? { description: excerpt(p.description, 300) } : {}),
+          '@type': ctx.enquire ? 'Service' : 'Product', name: p.name, ...(ctx.enquire ? {} : { sku: p.sku }), ...(p.description ? { description: excerpt(p.description, 300) } : {}),
           ...(p.images.length ? { image: p.images.map((i) => i.url) } : {}),
-          offers: { '@type': 'Offer', priceCurrency: ctx.currency, price: effectivePrice(p), availability, ...(abs(path) ? { url: abs(path) } : {}) },
+          offers: { '@type': 'Offer', priceCurrency: ctx.currency, price: effectivePrice(p), ...(ctx.enquire ? {} : { availability }), ...(abs(path) ? { url: abs(path) } : {}) },
         },
         {
           '@type': 'BreadcrumbList',
@@ -207,9 +213,9 @@ function buildStore(spec: StoreSpec, site: SiteData, build: BuildContext): Templ
   for (const p of spec.pages) {
     page(`${p.slug}/index.html`, { page: p.slug, body: p.render(ctx, data) }, { title: `${p.title} · ${company}`, description: p.description(ctx), priority: 0.6 });
   }
-  page('contact/index.html', { page: 'contact', body: ContactPage({ ctx }) }, { title: `Contact · ${company}`, description: ctx.text('contact', 'header', 'description'), priority: 0.6 });
-  page('cart/index.html', { page: 'cart', body: CartPage({ ctx }) }, { title: `Your cart · ${company}`, noindex: true });
-  page('checkout/index.html', { page: 'checkout', body: CheckoutPage({ ctx }) }, { title: `Checkout · ${company}`, noindex: true });
+  page('contact/index.html', { page: 'contact', body: spec.contact ? spec.contact(ctx) : ContactPage({ ctx }) }, { title: `Contact · ${company}`, description: ctx.text('contact', 'header', 'description'), priority: 0.6 });
+  if (!ctx.enquire) page('cart/index.html', { page: 'cart', body: CartPage({ ctx }) }, { title: `${ctx.words.cart} · ${company}`, noindex: true });
+  if (!ctx.enquire) page('checkout/index.html', { page: 'checkout', body: CheckoutPage({ ctx }) }, { title: `Checkout · ${company}`, noindex: true });
   page('404.html', { page: 'notfound', body: NotFoundPage({ ctx }) }, { title: `Page not found · ${company}`, noindex: true });
 
   // ---- pages the owner added in the page builder ----
@@ -236,6 +242,6 @@ export function storeModule(spec: StoreSpec): TemplateModule {
   return {
     definition: spec.definition,
     build: (site, build) => buildStore(spec, site, build),
-    ...(defaultLayout ? { builder: { css: (site: SiteData) => spec.style(site.config.theme).css, defaultLayout, nav: spec.nav ?? [], listing: spec.listing, kind: spec.kind ?? 'general' } } : {}),
+    ...(defaultLayout ? { builder: { css: (site: SiteData) => spec.style(site.config.theme).css, defaultLayout, nav: spec.nav ?? [], listing: spec.listing, kind: spec.kind ?? 'general', options: spec.options ?? {} } } : {}),
   };
 }

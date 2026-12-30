@@ -32,11 +32,11 @@
   --ok-soft:#dcfce7;--ok-ink:#166534;--warn-soft:#fef3c7;--warn-ink:#92400e;--bad-soft:#fee2e2;--bad-ink:#991b1b;--info-soft:#dbeafe;--info-ink:#1e40af;
 }
 
-/* ---- the public website: paper, ink and one brick red. Light in every mode, like print. ---- */
+/* ---- the public website: warm white, deep ink, one violet and one lime. Light in every mode. ---- */
 .mk{
-  --bg:#f4f0e6;--panel:#fbf8f1;--text:#1d1b16;--muted:#57524a;--line:#cfc7b4;
-  --primary:#a8391a;--primary-dark:#86290f;--on-primary:#fff;--ok:#2f6b3a;
-  --button-bg:var(--text);--button-bg-hover:var(--primary);--button-text:var(--bg);
-  --art-bg:#e9e2d2;
+  --bg:#fbfaf7;--panel:#fff;--text:#15131f;--muted:#5d5a6b;--line:#e6e3dc;--tint:#f1eefb;
+  --primary:#5337e8;--primary-dark:#3f26c4;--on-primary:#fff;--lime:#d8f94b;--ok:#1f7a46;
+  --button-bg:var(--text);--button-bg-hover:var(--primary);--button-text:#fff;
+  --art-bg:#eeebe4;
   color-scheme:light;color:var(--text);background:var(--bg);
 }

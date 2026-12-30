@@ -8,7 +8,7 @@ import { phIndex as phIndexSource } from './context';
  *
  * Security: every DOM write uses textContent / setAttribute: product names come from customers.
  */
-declare function phIndex(s: string): number;
+declare function phIndex(s: string, own?: string[]): number;
 
 function storefrontClient(): void {
   const SD: any = (window as any).SD;
@@ -20,6 +20,7 @@ function storefrontClient(): void {
   const $$ = (s: string, r: ParentNode = document): any[] => Array.prototype.slice.call(r.querySelectorAll(s));
   const money = (n: number): string => {
     try {
+      if (cfg.currency === 'INR' && Number.isInteger(n)) return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0 }).format(n);
       return new Intl.NumberFormat('en', { style: 'currency', currency: cfg.currency }).format(n);
     } catch {
       return cfg.currency + ' ' + n.toFixed(2);
@@ -44,7 +45,7 @@ function storefrontClient(): void {
   }
   const href = (p: string) => (cfg.basePath || '') + p;
   const placeholder = (name: string, cls?: string) =>
-    h('div', { class: 'ph ph-' + phIndex(name) + (cls ? ' ' + cls : ''), role: 'img', 'aria-label': name }, h('span', { 'aria-hidden': 'true', text: (name.trim()[0] || '·').toUpperCase() }));
+    h('div', { class: 'ph ph-' + phIndex(name, cfg.art) + (cls ? ' ' + cls : ''), role: 'img', 'aria-label': name }, h('span', { 'aria-hidden': 'true', text: (name.trim()[0] || '·').toUpperCase() }));
 
   // ---------------------------------------------------------------- cart state
   let cart: Record<string, number> = SD.storage.get(KEY, {}) || {};
@@ -104,7 +105,7 @@ function storefrontClient(): void {
     cart[id] = Math.min(99, (cart[id] || 0) + Math.max(1, Math.floor(qty) || 1));
     persist();
     if (!opts || !opts.silent) {
-      toast('Added to cart');
+      toast(cfg.added || 'Added to cart');
       if (!opts || !opts.noDrawer) openDrawer();
     }
   }
@@ -208,10 +209,10 @@ function storefrontClient(): void {
       $$('[data-thumb]').forEach((x) => x.classList.toggle('on', x === b));
     }));
     const qty = $('#qty');
-    const clamp = () => (qty.value = String(Math.max(1, Math.min(99, Math.floor(Number(qty.value)) || 1))));
-    qty.addEventListener('change', clamp);
-    $('[data-qty-dec]').addEventListener('click', () => { qty.value = String(Number(qty.value) - 1); clamp(); });
-    $('[data-qty-inc]').addEventListener('click', () => { qty.value = String(Number(qty.value) + 1); clamp(); });
+    const clamp = () => qty && (qty.value = String(Math.max(1, Math.min(99, Math.floor(Number(qty.value)) || 1))));
+    if (qty) qty.addEventListener('change', clamp);
+    if (qty) $('[data-qty-dec]').addEventListener('click', () => { qty.value = String(Number(qty.value) - 1); clamp(); });
+    if (qty) $('[data-qty-inc]').addEventListener('click', () => { qty.value = String(Number(qty.value) + 1); clamp(); });
     const mbar = $('[data-mbar]');
     const buyRow = $('.buy-row');
     if (mbar && buyRow && 'IntersectionObserver' in window) {
@@ -291,6 +292,9 @@ function storefrontClient(): void {
 
   // ---------------------------------------------------------------- contact (mailto: no backend needed)
   const contact = $('#contact-form');
+  // Arriving from a service's own button: say what the message is about.
+  const about = new URLSearchParams(location.search).get('about');
+  if (contact && about && $('#c-subject')) $('#c-subject').value = about.slice(0, 150);
   if (contact) contact.addEventListener('submit', (ev: Event) => {
     ev.preventDefault();
     const f = new FormData(contact);
@@ -336,14 +340,16 @@ function storefrontClient(): void {
       const off = p.d ? Math.round((1 - Number(p.d) / Number(p.p)) * 100) : 0;
       const media = h('a', { class: 'card-media', href: href('/product/' + p.s + '/'), 'aria-label': p.n, tabindex: -1 },
         p.m ? h('img', { src: p.m, alt: p.a || p.n, width: 640, height: 800, loading: 'lazy', decoding: 'async' }) : placeholder(p.n),
-        h('span', { class: 'badges' }, off ? h('span', { class: 'badge sale', text: '−' + off + '%' }) : null, p.st === 'out' ? h('span', { class: 'badge out', text: 'Sold out' }) : p.st === 'low' ? h('span', { class: 'badge low', text: 'Low stock' }) : null));
+        h('span', { class: 'badges' }, off ? h('span', { class: 'badge sale', text: '−' + off + '%' }) : null, p.st === 'out' ? h('span', { class: 'badge out', text: cfg.enquire ? 'Not available' : 'Sold out' }) : p.st === 'low' && !cfg.enquire ? h('span', { class: 'badge low', text: 'Low stock' }) : null));
       const price = p.d
         ? h('p', { class: 'price' }, h('strong', { text: money(Number(p.d)) }), ' ', h('s', { text: money(Number(p.p)) }))
         : h('p', { class: 'price' }, h('strong', { text: money(Number(p.p)) }));
       return h('article', { class: 'card', 'data-product': p.i }, media,
         h('div', { class: 'card-body' }, p.c ? h('a', { class: 'card-cat', href: href('/category/' + p.cs + '/'), text: p.c }) : null,
           h('h3', { class: 'card-title' }, h('a', { href: href('/product/' + p.s + '/'), text: p.n })), price,
-          h('button', { class: 'btn sm full', type: 'button', 'data-add': p.i, disabled: p.st === 'out', text: p.st === 'out' ? 'Sold out' : 'Add to cart' })));
+          cfg.enquire
+            ? h('a', { class: 'btn sm full', href: href('/contact/?about=' + encodeURIComponent(p.n)), 'aria-label': cfg.enquire + ': ' + p.n, text: cfg.enquire })
+            : h('button', { class: 'btn sm full', type: 'button', 'data-add': p.i, disabled: p.st === 'out', text: p.st === 'out' ? 'Sold out' : cfg.add || 'Add to cart' })));
     }
 
     function render(all: any[]) {

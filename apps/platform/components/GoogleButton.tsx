@@ -21,7 +21,7 @@ export function GoogleButton({ onSignedIn }: { onSignedIn?: () => void }) {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    api<{ clientId: string | null }>('/auth/google/config').then((c) => setClientId(c.clientId)).catch((e) => setError(errorText(e)));
+    api<{ clientId: string | null }>('/auth/google/config').then((c) => setClientId(c.clientId)).catch(() => setError('Google sign-in is not available right now.'));
   }, []);
 
   useEffect(() => {

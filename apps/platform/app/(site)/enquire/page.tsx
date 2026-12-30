@@ -31,9 +31,10 @@ export default function EnquirePage() {
   return (
     <div className="mk-wrap mk-split mk-contact">
       <div>
-        <h1>Tell us about your shop</h1>
+        <p className="mk-eyebrow">Contact</p>
+        <h1>Tell us about your <em>shop</em></h1>
         <p className="mk-lead">Ask a question, or tell us what you need and we will get back to you.</p>
-        <ul className="mk-list">
+        <ul className="mk-ticks">
           <li>Help choosing a design</li>
           <li>Questions about setting up your products</li>
           <li>Prices and anything else</li>
@@ -56,7 +57,7 @@ export default function EnquirePage() {
           </div>
           <div className="field"><label htmlFor="message">What do you need?</label><textarea id="message" name="message" required minLength={5} maxLength={2000} /></div>
           {error && <p className="err" role="alert">{error}</p>}
-          <button className="btn" disabled={busy}>{busy ? 'Sending…' : 'Send enquiry'}</button>
+          <button className="mk-btn" disabled={busy}>{busy ? 'Sending…' : 'Send enquiry'}</button>
         </form>
       )}
       </div>

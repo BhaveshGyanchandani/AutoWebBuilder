@@ -3,9 +3,9 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState, type FormEvent } from 'react';
-import { GoogleButton } from '../../components/GoogleButton';
-import { useAuth } from '../../lib/auth';
-import { errorText } from '../../lib/hooks';
+import { GoogleButton } from '../../../components/GoogleButton';
+import { useAuth } from '../../../lib/auth';
+import { errorText } from '../../../lib/hooks';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -30,7 +30,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="auth">
+    <div className="auth">
       <h1>Sign in</h1>
       <p className="sub">Manage your website and store.</p>
       <div className="card"><GoogleButton onSignedIn={toDashboard} /></div>
@@ -44,11 +44,11 @@ export default function LoginPage() {
           <input id="password" name="password" type="password" autoComplete="current-password" required />
         </div>
         {error && <p className="err" role="alert">{error}</p>}
-        <button className="btn" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        <button className="mk-btn" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
       </form>
       <p>
         New here? <Link href="/create">Create your site</Link>
       </p>
-    </main>
+    </div>
   );
 }

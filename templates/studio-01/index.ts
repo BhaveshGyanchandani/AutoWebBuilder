@@ -1,17 +1,65 @@
-import { longHome } from '../builder/library';
-import { classicDefinition } from '../storefront-kit/classic-definition';
-import { classicStore } from '../storefront-kit/classic-store';
+import { studioTemplate } from '../studio-kit/design';
 
-export const studio01Definition = classicDefinition(
-  { id: 'studio-01', name: "Northlight Studio", category: 'ecommerce', version: '1.0.0', description: "For makers, studios and service businesses. One long home page.", features: ['products', 'categories', 'search', 'filters', 'cart', 'checkout', 'seo'] },
-  {
-    global: { announcement: { text: "Now taking new bookings" }, footer: { description: "For makers, studios and service businesses." } },
-    home: { hero: { eyebrow: "Studio · {{company}}", title: "Work we are proud to sign.", description: "Tell people what {{company}} does, show the work, and let them ask.", buttonText: "See our work" } },
+/** A small design studio and print shop: white, electric green and violet, very large type, a work index. */
+export const studio01 = studioTemplate({
+  id: 'studio-01',
+  name: 'Northlight Studio',
+  version: '2.0.0',
+  description: 'A bold studio site with oversized type, a list of recent work, how a project runs, prices and a small shop.',
+  kind: 'studio',
+  schemaType: 'ProfessionalService',
+  listing: 'Work and shop',
+  words: { all: 'Everything', search: 'Search', one: 'thing', many: 'things', assure: ['Fixed price', 'You own the files', 'One team throughout'] },
+  theme: { primary: '#5b2be0', accent: '#c8f031', bg: '#ffffff', surface: '#ffffff', alt: '#efecfb', ink: '#120c25', muted: '#575069', line: '#dcd7ec', dark: '#120c25', radius: '4px' },
+  accentInk: '#5b2be0',
+  head: 'unbounded',
+  body: 'archivo',
+  header: 'block',
+  footer: 'giant',
+  card: 'frame',
+  contact: 'panel',
+  about: 'poster',
+  css: `h1,h2,h3{font-weight:700;letter-spacing:-.06em}:root{--fs-poster:clamp(2.5rem,9.2vw,8.8rem);--lh-poster:.92;--fs-h2:clamp(1.8rem,4.2vw,3.7rem);--fs-page:clamp(2.1rem,6vw,5rem);--giant:800;--giant-ls:-.08em}.foot-giant{font-size:clamp(2.5rem,11.5vw,10.6rem)}.brand{font-size:1.05rem}`,
+  copy: {
+    announcement: 'Two project slots open this season',
+    footer: 'Names, pages, posters and pictures.',
+    hero: { title: 'Work we are proud to sign.', text: '{{company}} is a small studio for brands, websites and print. Three people, no account managers, and a price before we start.', button: 'See the work', second: 'Start a project' },
+    categories: ['Sessions, prints, kits', ''],
+    featured: ['From the studio shop', 'Prints, sessions and workshops. Everything here was made in this room.'],
+    reasons: { title: 'What it is like to work with us', items: [
+      ['You talk to the maker', 'The person on the call is the person drawing.', 'mail'],
+      ['One price', 'Agreed first, written down, not touched again.', 'check'],
+      ['Three rounds, then done', 'Enough to get it right. Not enough to go mad.', 'refresh'],
+      ['You own all of it', 'Files, fonts, passwords. On the last day, in one folder.', 'gift'],
+    ] },
+    promo: ['Got something?', 'Send three sentences. What it is, who it is for, when it has to exist.', 'Start a project'],
+    reviews: { title: 'They said', items: [['Hana, tea company', 'They asked why about nine times. Then the logo was obvious.'], ['Civic library', 'On time, and the children steal the posters.'], ['Rui', 'I still open the folder just to look at how tidy it is.']] },
+    faq: { title: 'Fair questions', items: [
+      ['How long does a project take?', 'A brand, six weeks. A small website, four. A poster, one long afternoon and a short panic.'],
+      ['Do you work with small budgets?', 'Yes, by doing less, not by doing it worse.'],
+      ['How do payments work?', 'Half to start and half at the end. That is all.'],
+      ['Can we buy a print?', 'Please. They are in the shop, signed, in runs of fifty.'],
+    ] },
+    listing: ['Work and shop', 'Things that you can order today.'],
+    about: ['Three people, one table', 'A very large table.'],
+    story: ['The room with the skylight', '{{company}} is named after the window. It faces north, so the light never moves, and you can tell honestly whether a colour is any good.\n\nWe have been here since we could afford only the window half of the room. Now we have the whole thing, a printing press, and a rule that nobody works past six.'],
+    values: [['Say why', 'If we cannot explain it, we do not show it.'], ['Finish', 'Done and good beats perfect and late.'], ['Sign it', 'So we had better like it.']],
+    contact: ['Start a project', 'Three sentences will do: what, for whom, by when.'],
+    hours: 'Mon to Fri, 10 to 6',
+    policies: ['Prints leave within three days, rolled in a strong tube.', 'Thirty days to return a print. Sessions can be moved once, free.'],
   },
-);
-
-export const studio01 = classicStore(studio01Definition, {
-  theme: { primary: '#101828', accent: '#2f6f62', bg: '#ffffff', alt: '#f2f4f3', line: '#dfe3e1', radius: '4px', heading: '"Helvetica Neue",Helvetica,Arial,sans-serif' },
-  css: "h1,h2{font-weight:700;letter-spacing:-.04em}.hero h1{font-size:clamp(3rem,7vw,6rem);line-height:.95}.hero .scene{background:var(--alt);padding:32px}",
-  start: (ctx) => longHome({ eyebrow: ctx.text('home', 'hero', 'eyebrow'), title: ctx.text('home', 'hero', 'title'), text: ctx.text('home', 'hero', 'description'), buttonText: ctx.text('home', 'hero', 'buttonText'), buttonLink: ctx.listing.path }, ['stats-row','gallery-three','features-six','steps-four','plans-three','gallery-circles','reviews-cards','about-team','faq-long','cta-huge'], 'general'),
+  home: (h) => [
+    h.hero('poster', { points: ['Brands', 'Websites', 'Print'] }),
+    h.moving('dark', ['Names', 'Logos', 'Websites', 'Posters', 'Books', 'Signs', 'Whatever this turns into']),
+    h.show('rows', 'plain', 'Lately|A short list of recent work', [['A tea company, renamed', 'New name, new tin, and one very calm green.', 'Brand', 'item2'], ['Forty posters for a library', 'One for each shelf. Children steal them.', 'Print', 'item0'], ['A website for one potter', 'Three pages. It sold out in a week.', 'Web', 'item4'], ['A cookbook with no photographs', 'Only drawings. It is on its third printing.', 'Book', 'item7']]),
+    h.reasons('bento', 'soft'),
+    h.steps('path', 'plain', 'How it goes', [['Three sentences', 'You write them. We call within a day.'], ['One page and a price', 'What we will make, and what it costs.'], ['Rough, on Friday', 'Every Friday. Ugly at first, on purpose.'], ['Finished', 'In a folder, with your name on it.']]),
+    h.stats('giant', 'brand', [['3', 'people, all of them making things'], ['2', 'projects at a time, never more'], ['0', 'account managers']]),
+    h.products('grid', 8),
+    h.plans('rows', 'soft', 'What it costs', [['A day', '₹11,000', 'One of us, one problem; Notes and files the same evening'], ['A brand', 'from ₹45,000', 'Name or logo; Colours, type and rules; Six weeks'], ['A website', 'from ₹38,000', 'Up to five pages; Written with you; Four weeks']], 'Start a project'),
+    h.reviews('wall'),
+    h.promo('giant'),
+    h.faq('split', 'soft'),
+  ],
 });
+export const studio01Definition = studio01.definition;

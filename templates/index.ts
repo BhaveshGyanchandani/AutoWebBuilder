@@ -7,3 +7,4 @@ export { renderPageToHtml } from './legacy/render';
 export * from './verticals';
 export { builderFor } from './builder/server';
 export { customPages, menuFor, starterPage, type CustomPage, type MenuEntry } from './builder/site';
+export { sampleSite } from './samples';

@@ -1,17 +1,65 @@
-import { longHome } from '../builder/library';
-import { classicDefinition } from '../storefront-kit/classic-definition';
-import { classicStore } from '../storefront-kit/classic-store';
+import { studioTemplate } from '../studio-kit/design';
 
-export const decor01Definition = classicDefinition(
-  { id: 'decor-01', name: "Hearthstone Home", category: 'ecommerce', version: '1.0.0', description: "Things that make a room feel lived in. One long home page.", features: ['products', 'categories', 'search', 'filters', 'cart', 'checkout', 'seo'] },
-  {
-    global: { announcement: { text: "Free wrapping on gifts" }, footer: { description: "Things that make a room feel lived in." } },
-    home: { hero: { eyebrow: "Home · {{company}}", title: "Rooms worth coming home to.", description: "Furniture, light and linen from {{company}}.", buttonText: "Shop the home" } },
+/** Home things: clay, dusk blue and rooms you could walk into. Shopped by room and by hour of light. */
+export const decor01 = studioTemplate({
+  id: 'decor-01',
+  name: 'Hearthstone Home',
+  version: '2.0.0',
+  description: 'A room-led home shop with light by the hour, styled corners, material notes and a mosaic of ideas.',
+  kind: 'decor',
+  schemaType: 'HomeGoodsStore',
+  listing: 'Shop',
+  words: { all: 'Everything for the house', search: 'Search the house', one: 'thing', many: 'things', assure: ['Thirty days to live with it', 'Bulbs included', 'Made by small workshops'] },
+  theme: { primary: '#b4472a', accent: '#5b7f9b', bg: '#f4f1f0', surface: '#fffdfc', alt: '#d8e2ea', ink: '#26201f', muted: '#645a58', line: '#d9d0cd', dark: '#26323c', radius: '6px' },
+  accentInk: '#3d6079',
+  head: 'dmSerifDisplay',
+  body: 'outfit',
+  header: 'float',
+  footer: 'giant',
+  card: 'frame',
+  contact: 'poster',
+  about: 'wide',
+  css: `h1,h2,h3{font-weight:400;letter-spacing:-.03em}:root{--fs-hero:clamp(2.9rem,6.4vw,5.8rem);--lh-hero:.96;--fs-h2:clamp(2.2rem,4.8vw,4.1rem);--giant:400;--giant-ls:-.05em}`,
+  copy: {
+    announcement: 'Live with it for thirty days, then decide',
+    footer: 'Light, linen and things for the table.',
+    hero: { title: 'Rooms worth coming home to.', text: 'Lamps that flatter, linen that softens and bowls that do not mind being used. Bought slowly, from people who make them.', button: 'Shop the home', second: 'Ask about a room' },
+    categories: ['Start with one corner', ''],
+    featured: ['Lately, at home', 'New this month, already on our own tables.'],
+    reasons: { title: 'Lived in, not looked at', items: [
+      ['Thirty days at yours', 'Colours change between our wall and yours. Try it in your own light.', 'clock'],
+      ['Small workshops', 'Seven of them. We know who makes the lamps by first name.', 'heart'],
+      ['Made to be used', 'Linen goes in the machine. Bowls go in the oven.', 'refresh'],
+    ] },
+    promo: ['Send us a photograph', 'Of the corner that annoys you. We write back with three things that would help, and one to take away.', 'Send a corner'],
+    reviews: { title: 'Come round and see', items: [['Zoya', 'I turned off the big light. I will never turn it on again.'], ['Matt and Priya', 'They told us to remove a chair. It was free advice and it worked.'], ['Leela', 'My cat has taken the pouf. I would like a second pouf.']] },
+    faq: { title: 'Household questions', items: [
+      ['Is it all right to wash the linen?', 'At thirty or forty degrees, and hang it to dry. It gets better each time.'],
+      ['Are bulbs included?', 'Yes, warm ones. Please do not use the blue-white sort. We beg you.'],
+      ['How do I choose a lamp height?', 'Sitting down, the bottom of the shade should be level with your eyes.'],
+      ['What if something arrives broken?', 'Send a picture. Another one leaves the same day.'],
+    ] },
+    listing: ['Everything for the house', 'By light, by linen, by table.'],
+    about: ['We like the small lamp', 'The big light is for finding keys.'],
+    story: ['One lamp', 'It started with a rented flat, white walls and a ceiling light like a hospital’s. We bought one lamp. The next evening we bought another, and by the end of the month people were asking to come over.\n\n{{company}} is still mostly about that: how little you need to change before a room feels like yours.'],
+    values: [['Less, better', 'We will happily talk you out of something.'], ['Hands', 'You can see them in everything here.'], ['Warm light', 'Always.']],
+    contact: ['Ask about a room', 'Send a picture, a size and a mood. We reply with ideas.'],
+    hours: 'Tue to Sun, 11 to 8',
+    policies: ['Sent in two to four days. Large lamps come by our own van.', 'Thirty days to return it, used or not.'],
   },
-);
-
-export const decor01 = classicStore(decor01Definition, {
-  theme: { primary: '#4a3b2f', accent: '#b0603a', bg: '#f7f4f0', alt: '#ebe4da', line: '#d8cdbf', radius: '2px' },
-  css: "h1,h2{font-weight:400}.hero.hero-xl h1,.hero h1{font-size:clamp(3rem,6vw,5.4rem);line-height:1}.hero .scene{background:var(--alt);padding:40px}",
-  start: (ctx) => longHome({ eyebrow: ctx.text('home', 'hero', 'eyebrow'), title: ctx.text('home', 'hero', 'title'), text: ctx.text('home', 'hero', 'description'), buttonText: ctx.text('home', 'hero', 'buttonText'), buttonLink: ctx.listing.path }, ['shop-circles','gallery-three','shop-twelve','about-zigzag','stats-row','gallery-wide','reviews-dark','faq-long','cta-huge'], 'general'),
+  home: (h) => [
+    h.hero('card', { points: ['Thirty days at yours', 'Bulbs included', 'Seven small workshops'] }),
+    h.categories('mosaic'),
+    h.products('slider', 9, 'soft'),
+    h.show('mosaic', 'plain', 'Light, by the hour', [['Six in the evening', 'One lamp by the door. You are home.', 'Table lamp', 'item0'], ['Eight', 'Candles, even on a Tuesday.', 'Beeswax', 'item4'], ['Ten', 'A tall light behind the chair, and a book.', 'Floor lamp', 'item1'], ['Midnight', 'Everything off. Mirror full of moon.', 'Oval mirror', 'item5']]),
+    h.feature('The three-lamp rule|Turn off the ceiling light', 'Put three small lights in a room, at three different heights, and leave the big one off. That is all. It costs less than a sofa, and changes more.', { layout: 'panel', side: 'right', tone: 'plain', scene: 'hero', button: 'See the lamps' }),
+    h.products('feature', 5, 'plain', 'On our own tables'),
+    h.reasons('split', 'dark'),
+    h.stats('giant', 'plain', [['3', 'small lamps, instead of one big light'], ['30', 'days to live with it before you decide'], ['7', 'workshops, all of them visited']]),
+    h.pictures('bento', '', {}),
+    h.promo('picture', { scene: 'item3' }),
+    h.reviews('grid'),
+    h.faq('split', 'soft'),
+  ],
 });
+export const decor01Definition = decor01.definition;

@@ -5,7 +5,7 @@ import { Puck, type Data } from '@puckeditor/core';
 import '@puckeditor/core/puck.css';
 import { resolveSystemDesign } from '@website-platform/templates/dist/System_design_and_optimization/config';
 import type { BuilderEnv, LayoutDocument } from '@website-platform/templates/dist/builder/blocks';
-import { makeCtx } from '@website-platform/templates/dist/storefront-kit/context';
+import { makeCtx, type CtxOptions } from '@website-platform/templates/dist/storefront-kit/context';
 import type { SiteData } from '@website-platform/templates/dist/types';
 import { styleCss, type SiteStyle } from '@website-platform/templates/dist/builder/style';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -33,6 +33,8 @@ interface Loaded {
   settings: SiteSettings;
   listing: BuilderEnv['ctx']['listing'];
   kind: NonNullable<BuilderEnv['kind']>;
+  /** The design's own words, and whether things are bought or asked about. */
+  options?: CtxOptions;
 }
 
 /** The canvas styles travel by context, so changing a colour does not rebuild the whole canvas. */
@@ -44,8 +46,8 @@ const VIEWPORTS = [
   { width: 1280, label: 'Desktop', icon: 'Monitor' as const },
 ];
 
-function envFor({ site, listing, kind }: Pick<Loaded, 'site' | 'listing' | 'kind'>): BuilderEnv {
-  const ctx = makeCtx(site, { mode: 'preview', basePath: '', sd: resolveSystemDesign() }, { pages: [] } as never, listing);
+function envFor({ site, listing, kind, options }: Pick<Loaded, 'site' | 'listing' | 'kind' | 'options'>): BuilderEnv {
+  const ctx = makeCtx(site, { mode: 'preview', basePath: '', sd: resolveSystemDesign() }, { pages: [] } as never, listing, options);
   const products = [...site.products].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
   const categories = site.categories
     .map((c) => ({ ...c, count: products.filter((p) => p.category?.id === c.id).length, cover: products.find((p) => p.category?.id === c.id)?.images[0]?.url }))
