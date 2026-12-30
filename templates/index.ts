@@ -5,3 +5,4 @@ export * from './System_design_and_optimization';
 // Kept for single-page callers and tests.
 export { renderPageToHtml } from './legacy/render';
 export * from './verticals';
+export { builderFor } from './builder/server';

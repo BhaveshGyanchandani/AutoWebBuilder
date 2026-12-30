@@ -1,0 +1,61 @@
+import { z } from 'zod';
+
+/**
+ * A page-builder document. Block types and every visual choice are closed lists, text is capped and
+ * links/images are restricted to safe schemes; unknown properties are dropped.
+ */
+const short = z.string().max(300).default('');
+const long = z.string().max(3000).default('');
+const link = z.string().max(2048).regex(/^$|^(https?:\/\/|mailto:|tel:)\S+$|^\/(?!\/)\S*$/i, 'Use a web, email or phone link, or a page path like /contact/').default('');
+const image = z.string().max(2048).regex(/^$|^(https?:\/\/|\/(?!\/))\S+$/i, 'Use an uploaded image or an http(s) link').default('');
+const tone = z.enum(['plain', 'soft', 'brand', 'dark']).default('plain');
+const align = z.enum(['left', 'center', 'right']).default('left');
+const art = z.enum(['bakery', 'instrument', 'general', 'none']).default('none');
+const id = z.string().max(80);
+
+export interface LayoutBlock {
+  type: string;
+  props: Record<string, unknown>;
+}
+
+const blocks: z.ZodType<LayoutBlock[], z.ZodTypeDef, unknown> = z.lazy(() => z.array(block).max(40));
+const of = <T extends string, S extends z.ZodRawShape>(type: T, shape: S) => z.object({ type: z.literal(type), props: z.object({ id, ...shape }) });
+
+const block = z.lazy(() =>
+  z.discriminatedUnion('type', [
+    of('Hero', { eyebrow: short, title: short, text: long, buttonText: short, buttonLink: link, secondText: short, secondLink: link, image, art, layout: z.enum(['split', 'centered']).default('split'), tone }),
+    of('Heading', { title: short, subtitle: short, size: z.enum(['large', 'medium']).default('large'), align }),
+    of('Text', { text: long, size: z.enum(['normal', 'large']).default('normal'), align }),
+    of('Button', { label: short, link, variant: z.enum(['solid', 'outline', 'light']).default('solid'), align }),
+    of('Image', { image, art, alt: short, caption: short, shape: z.enum(['natural', 'wide', 'square', 'tall', 'circle']).default('natural'), width: z.enum(['small', 'medium', 'full']).default('full'), align }),
+    of('Collage', { title: short, items: z.array(z.object({ image, alt: short })).max(12).default([]), layout: z.enum(['grid', 'feature', 'strip']).default('grid'), columns: z.enum(['2', '3', '4']).default('3'), shape: z.enum(['square', 'wide', 'tall']).default('square'), gap: z.enum(['none', 'small', 'medium']).default('small') }),
+    of('ImageText', { title: short, subtitle: short, text: long, image, art, imageSide: z.enum(['left', 'right']).default('left'), buttonText: short, buttonLink: link, tone }),
+    of('Cards', { title: short, subtitle: short, tone, items: z.array(z.object({ icon: z.string().max(20).default(''), title: short, text: long })).max(12).default([]) }),
+    of('Reviews', { title: short, tone, items: z.array(z.object({ name: short, quote: long })).max(12).default([]) }),
+    of('Banner', { title: short, text: long, buttonText: short, buttonLink: link }),
+    of('Products', { title: short, text: long, count: z.coerce.number().int().min(1).max(24).default(8), tone }),
+    of('Categories', { title: short, text: long, tone }),
+    of('Section', { tone, padding: z.enum(['none', 'small', 'large']).default('large'), content: blocks.default([]) }),
+    of('Columns', { columns: z.enum(['2', '3']).default('2'), valign: z.enum(['top', 'center']).default('top'), first: blocks.default([]), second: blocks.default([]), third: blocks.default([]) }),
+    of('Spacer', { size: z.enum(['small', 'medium', 'large']).default('medium') }),
+    of('Divider', {}),
+  ]),
+) as unknown as z.ZodType<LayoutBlock, z.ZodTypeDef, unknown>;
+
+/** Whole-document limits: deeply nested or enormous pages are refused. */
+export const layoutSchema = z
+  .object({ content: blocks })
+  .refine((d) => JSON.stringify(d).length <= 200_000, 'This page is too large to save')
+  .refine((d) => depth(d.content) <= 3, 'Blocks are nested too deeply');
+
+function depth(list: LayoutBlock[]): number {
+  let max = 0;
+  for (const b of list) {
+    const inner = Object.values(b.props).filter((v): v is LayoutBlock[] => Array.isArray(v) && v.length > 0 && typeof (v[0] as LayoutBlock)?.type === 'string');
+    max = Math.max(max, 1 + Math.max(0, ...inner.map(depth)));
+  }
+  return max;
+}
+
+export const saveLayoutSchema = z.object({ layout: layoutSchema }).strict();
+export type SaveLayoutInput = z.infer<typeof saveLayoutSchema>;

@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ReactElement, ReactNode } from 'react';
 import type { TemplateDefinition, ThemeConfig } from '@website-platform/template-contract';
+import { renderBlocks, type LayoutDocument } from '../builder/blocks';
 import { pageCount, paginate } from '../System_design_and_optimization/pagination';
 import { safeJson } from '../System_design_and_optimization/seo';
 import type { BuildContext, PageMeta, PublicCategory, PublicProduct, SiteData, TemplateFile, TemplateModule } from '../types';
@@ -36,6 +37,8 @@ export interface StoreSpec {
   style(theme: ThemeConfig | undefined): { css: string; themeColor: string };
   layout(props: LayoutProps): ReactElement;
   home(ctx: Ctx, data: StoreData): ReactNode;
+  /** Lets owners redesign the home page in the page builder, starting from this document. */
+  builderLayout?(ctx: Ctx): LayoutDocument;
   /** Template-specific content pages, e.g. About, Service, Gallery. */
   pages: Array<{ slug: string; title: string; description(ctx: Ctx): string; render(ctx: Ctx, data: StoreData): ReactNode }>;
 }
@@ -98,9 +101,15 @@ function buildStore(spec: StoreSpec, site: SiteData, build: BuildContext): Templ
 
   // ---- home ----
   const listingPath = spec.listing.path;
-  page('index.html', { page: 'home', body: spec.home(ctx, data) }, {
-    title: `${company} · ${ctx.text('home', 'hero', 'title')}`.slice(0, 70),
-    description: ctx.text('home', 'hero', 'description'),
+  // A saved page-builder layout replaces the design's own home page.
+  const saved = site.config.content.home?._layout?.document as LayoutDocument | undefined;
+  const layout = spec.builderLayout && saved && Array.isArray(saved.content) ? saved : null;
+  const hero = layout?.content.find((b) => b?.type === 'Hero')?.props;
+  const heading = typeof hero?.title === 'string' ? hero.title : ctx.text('home', 'hero', 'title');
+  const summary = typeof hero?.text === 'string' ? hero.text : ctx.text('home', 'hero', 'description');
+  page('index.html', { page: 'home', body: layout ? renderBlocks(layout, { ctx, products, categories }) : spec.home(ctx, data) }, {
+    title: `${company} · ${heading}`.slice(0, 70),
+    description: summary,
     image: products[0]?.images[0]?.url,
     priority: 1,
     jsonLd: [
@@ -177,5 +186,10 @@ function buildStore(spec: StoreSpec, site: SiteData, build: BuildContext): Templ
 }
 
 export function storeModule(spec: StoreSpec): TemplateModule {
-  return { definition: spec.definition, build: (site, build) => buildStore(spec, site, build) };
+  const defaultLayout = spec.builderLayout;
+  return {
+    definition: spec.definition,
+    build: (site, build) => buildStore(spec, site, build),
+    ...(defaultLayout ? { builder: { css: (site: SiteData) => spec.style(site.config.theme).css, defaultLayout } } : {}),
+  };
 }

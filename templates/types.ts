@@ -89,6 +89,8 @@ export interface BuildContext {
 
 export interface TemplateModule {
   definition: TemplateDefinition;
+  /** Present when the home page can be edited in the drag-and-drop page builder. */
+  builder?: import('./builder/server').BuilderSupport;
   /** Returns every file of the site (pages as HTML, plus optional data files). Must be deterministic. */
   build(site: SiteData, ctx: BuildContext): TemplateFile[];
 }

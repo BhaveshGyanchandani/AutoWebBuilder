@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../../lib/api';
 import { errorText, useApi } from '../../../lib/hooks';
@@ -73,6 +74,12 @@ export default function WebsitePage() {
         ))}
       </div>
 
+      {tab === 'edit' && site.templateId === 'bakery-01' && (
+        <div className="card row spread">
+          <div><strong>Design your home page</strong><p className="muted small">Drag, drop, add and remove sections. New, and for this design only so far.</p></div>
+          <Link className="btn" href={'/builder/' + site.id}>Open page builder</Link>
+        </div>
+      )}
       {tab === 'edit' && <Studio key={site.id} websiteId={site.id} />}
       {tab === 'preview' && <PreviewPanel key={site.id} websiteId={site.id} />}
       {tab === 'design' && <SettingsPanel key={site.id} site={site} onSaved={() => list.reload()} />}

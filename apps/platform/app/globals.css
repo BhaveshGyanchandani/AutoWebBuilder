@@ -76,3 +76,22 @@ label.check{margin:4px 0 12px}label.check input{width:auto}
 .landing{max-width:1180px}.landing .site-hero{padding:80px 0 48px}.landing .site-hero h1{font-size:clamp(2.4rem,7vw,4.4rem)}.landing .site-hero .btn{padding:14px 28px;font-size:1.05rem}
 .how{list-style:none;padding:0;margin:0 0 28px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.how li{border-top:3px solid var(--primary);padding-top:12px}.how span{display:block;color:var(--muted)}
 .branches{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.branch{display:flex;flex-direction:column;align-items:flex-start}.branch img{width:100%;height:auto;border-radius:8px;background:#f4efe8;margin-bottom:14px}.branch .btn{margin-top:auto}
+
+/* Page builder (full screen) */
+.builder{display:flex;flex-direction:column;height:100vh}
+.builder-bar{display:flex;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line, #26314a)}
+.builder-status{flex:1;font-size:13px;text-align:right}
+.builder-canvas{flex:1;min-height:0;background:#fff;color:#181818}
+.builder-image img{max-width:100%;border-radius:6px;margin:6px 0}
+.builder-image input{background:#fff;color:#181818;max-width:100%}
+.builder-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.builder-photo{border-top:1px solid #dcdcdc;padding:8px 0}.builder-photo img{width:100%;aspect-ratio:16/9;object-fit:cover}.builder-photo input{width:100%}
+.picture-editor{width:min(560px,94vw);max-height:92vh;overflow:auto;border:0;border-radius:12px;padding:18px;background:#fff;color:#181818}
+.picture-editor::backdrop{background:rgba(0,0,0,.6)}
+.picture-editor canvas{display:block;max-width:100%;max-height:46vh;margin:0 auto;cursor:grab;touch-action:none;background:#eee}
+.picture-editor label{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:8px 0;color:inherit}
+.picture-editor label input,.picture-editor label select{width:65%;color:#181818;background:#fff}
+.picture-options,.picture-actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.picture-actions{justify-content:flex-end}
+.picture-editor button,.builder-image button{padding:6px 10px;border:1px solid #bbb;border-radius:6px;background:#fff;color:#181818;cursor:pointer}
+.picture-editor button[aria-pressed=true],.picture-editor button.primary{background:#2563eb;border-color:#2563eb;color:#fff}
+.picture-editor button:disabled,.builder-image button:disabled{opacity:.5;cursor:default}

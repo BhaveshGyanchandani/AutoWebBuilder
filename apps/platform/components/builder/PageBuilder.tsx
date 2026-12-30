@@ -1,0 +1,166 @@
+'use client';
+
+import Link from 'next/link';
+import { Puck, type Data } from '@puckeditor/core';
+import '@puckeditor/core/puck.css';
+import { resolveSystemDesign } from '@website-platform/templates/dist/System_design_and_optimization/config';
+import type { BuilderEnv, LayoutDocument } from '@website-platform/templates/dist/builder/blocks';
+import { makeCtx } from '@website-platform/templates/dist/storefront-kit/context';
+import type { SiteData } from '@website-platform/templates/dist/types';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { api } from '../../lib/api';
+import { errorText } from '../../lib/hooks';
+import { builderConfig } from './config';
+
+interface Loaded {
+  layout: LayoutDocument;
+  isDefault: boolean;
+  css: string;
+  site: SiteData;
+}
+
+const VIEWPORTS = [
+  { width: 390, label: 'Phone', icon: 'Smartphone' as const },
+  { width: 768, label: 'Tablet', icon: 'Tablet' as const },
+  { width: 1280, label: 'Desktop', icon: 'Monitor' as const },
+];
+
+function envFor(site: SiteData): BuilderEnv {
+  const ctx = makeCtx(site, { mode: 'preview', basePath: '', sd: resolveSystemDesign() }, { pages: [] } as never, { path: '/product/', page: 'product', label: 'Products' });
+  const products = [...site.products].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+  const categories = site.categories
+    .map((c) => ({ ...c, count: products.filter((p) => p.category?.id === c.id).length, cover: products.find((p) => p.category?.id === c.id)?.images[0]?.url }))
+    .filter((c) => c.count > 0);
+  return { ctx, products, categories };
+}
+
+/** Puck's own drag-and-drop styles, without the dashboard's: the canvas must look like the shop. */
+function editorRules(): string {
+  let css = '';
+  for (const sheet of Array.from(document.styleSheets)) {
+    try {
+      for (const rule of Array.from(sheet.cssRules)) if (/\._[A-Za-z]+[-_]|--puck-|\[data-puck/.test(rule.cssText)) css += rule.cssText;
+    } catch {
+      // A cross-origin stylesheet cannot be read, and is not ours.
+    }
+  }
+  return css;
+}
+
+function Canvas({ children, frame, css }: { children: ReactNode; frame?: Document; css: string }) {
+  useEffect(() => {
+    if (!frame) return;
+    const style = frame.createElement('style');
+    // Links are switched off so that clicking a button selects its block instead of leaving the editor.
+    style.textContent = `${editorRules()}${css}a{pointer-events:none}`;
+    frame.head.appendChild(style);
+    return () => style.remove();
+  }, [frame, css]);
+  return <>{children}</>;
+}
+
+export function PageBuilder({ websiteId }: { websiteId: string }) {
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [revision, setRevision] = useState(0);
+  const [error, setError] = useState('');
+  const [status, setStatus] = useState('');
+  const [busy, setBusy] = useState(false);
+  const data = useRef<Data | null>(null);
+  const saved = useRef('');
+
+  useEffect(() => {
+    api<Loaded>(`/websites/${websiteId}/layout`)
+      .then((l) => {
+        data.current = { content: l.layout.content, root: {} } as Data;
+        saved.current = JSON.stringify(l.layout.content);
+        setLoaded(l);
+      })
+      .catch((e) => setError(errorText(e)));
+  }, [websiteId, revision]);
+
+  const dirty = () => !!data.current && JSON.stringify(data.current.content) !== saved.current;
+
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (dirty()) e.preventDefault();
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, []);
+
+  const config = useMemo(() => (loaded ? builderConfig(envFor(loaded.site)) : null), [loaded]);
+  const css = loaded?.css ?? '';
+  const overrides = useMemo(
+    () => ({ headerActions: () => <></>, iframe: ({ children, document: frame }: { children: ReactNode; document?: Document }) => <Canvas frame={frame} css={css}>{children}</Canvas> }),
+    [css],
+  );
+
+  async function run(action: () => Promise<string>) {
+    setBusy(true);
+    setError('');
+    setStatus('');
+    try {
+      setStatus(await action());
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const save = () =>
+    run(async () => {
+      const content = data.current!.content;
+      await api(`/websites/${websiteId}/layout`, { method: 'PUT', body: { layout: { content } } });
+      saved.current = JSON.stringify(content);
+      return 'Saved. Publish your website to make it live.';
+    });
+
+  const preview = () =>
+    run(async () => {
+      const { url } = await api<{ url: string }>(`/websites/${websiteId}/preview`, { method: 'POST' });
+      window.open(url, '_blank', 'noreferrer');
+      return dirty() ? 'The preview shows your last save.' : '';
+    });
+
+  const reset = () => {
+    if (!window.confirm('Replace this home page with the original design? Your builder changes will be lost.')) return;
+    void run(async () => {
+      await api(`/websites/${websiteId}/layout`, { method: 'DELETE' });
+      data.current = null;
+      setLoaded(null);
+      setRevision((r) => r + 1);
+      return 'The original design is back.';
+    });
+  };
+
+  return (
+    <div className="builder">
+      <div className="builder-bar">
+        <Link className="btn ghost small" href="/website" onClick={(e) => { if (dirty() && !window.confirm('Leave without saving your changes?')) e.preventDefault(); }}>← Back</Link>
+        <strong>Home page</strong>
+        <span className="builder-status" role="status">{error ? <span className="err">{error}</span> : status}</span>
+        <button className="btn ghost small" type="button" onClick={reset} disabled={busy || !loaded}>Start again</button>
+        <button className="btn ghost small" type="button" onClick={preview} disabled={busy || !loaded}>Preview</button>
+        <button className="btn small" type="button" onClick={save} disabled={busy || !loaded}>Save</button>
+      </div>
+      {loaded && config && (
+        <div className="builder-canvas">
+          <Puck
+            key={revision}
+            config={config}
+            data={{ content: loaded.layout.content, root: {} } as Data}
+            onChange={(d) => { data.current = d; setStatus(''); }}
+            iframe={{ syncHostStyles: false }}
+            viewports={VIEWPORTS}
+            overrides={overrides}
+            height="100%"
+          >
+            <Puck.Layout />
+          </Puck>
+        </div>
+      )}
+      {!loaded && !error && <p className="muted" style={{ padding: 24 }}>Loading your page…</p>}
+    </div>
+  );
+}

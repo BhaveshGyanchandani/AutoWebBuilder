@@ -1,0 +1,315 @@
+/**
+ * Page-builder blocks. The SAME components draw the drag-and-drop editor (in the browser) and the
+ * published page (rendered to static HTML), so what the owner sees is what goes live.
+ *
+ * Must stay browser-safe (no Node imports). The page CSP forbids style attributes, so every visual
+ * choice is a class picked from a fixed list, and owner text is only ever rendered as React text.
+ */
+import type { ReactElement, ReactNode } from 'react';
+import type { PublicCategory, PublicProduct } from '../types';
+import { ProductGrid } from '../storefront-kit/components';
+import { phIndex, type Ctx } from '../storefront-kit/context';
+import { Icon } from '../storefront-kit/icons';
+import { Scene, type SceneName, type ShopKind } from '../storefront-kit/scenes';
+
+export interface BlockData {
+  type: string;
+  props: Record<string, unknown>;
+}
+export interface LayoutDocument {
+  content: BlockData[];
+}
+export interface BuilderEnv {
+  ctx: Ctx;
+  /** Newest first. */
+  products: PublicProduct[];
+  categories: Array<PublicCategory & { cover?: string }>;
+}
+
+/** A nested drop zone: Puck passes one in the editor, `renderBlocks` passes one when publishing. */
+type Slot = (() => ReactNode) | undefined;
+type Props = Record<string, unknown> & { env: BuilderEnv };
+
+const s = (v: unknown) => (typeof v === 'string' ? v : '');
+const pick = <T extends string>(v: unknown, allowed: readonly T[], fallback: T): T => (allowed.includes(v as T) ? (v as T) : fallback);
+const list = (v: unknown): Array<Record<string, unknown>> => (Array.isArray(v) ? v.filter((i): i is Record<string, unknown> => !!i && typeof i === 'object') : []);
+const imageUrl = (v: unknown) => (/^(https?:\/\/|\/(?!\/))\S+$/i.test(s(v)) ? s(v) : '');
+
+/** Web, mail and phone links pass through; "/page/" links stay inside the site; anything else is dropped. */
+export function linkTo(ctx: Ctx, value: unknown): string | null {
+  const url = s(value).trim();
+  if (/^(https?:\/\/|mailto:|tel:)\S+$/i.test(url)) return url;
+  return /^\/(?!\/)\S*$/.test(url) ? ctx.href(url) : null;
+}
+
+const align = (v: unknown) => `al-${pick(v, ['left', 'center', 'right'], 'left')}`;
+const tone = (v: unknown) => `tone-${pick(v, ['plain', 'soft', 'brand', 'dark'], 'plain')}`;
+
+function Button({ env, label, link, variant }: { env: BuilderEnv; label: unknown; link: unknown; variant?: unknown }) {
+  const href = linkTo(env.ctx, link);
+  if (!s(label) || !href) return null;
+  const style = pick(variant, ['solid', 'outline', 'light'], 'solid');
+  return <a className={`btn lg${style === 'outline' ? ' ghost' : style === 'light' ? ' light' : ''}`} href={href}>{s(label)}</a>;
+}
+
+/** The owner's picture, else one of the built-in illustrations, else nothing. */
+function Picture({ url, art, scene, alt, shape, priority }: { url: unknown; art: unknown; scene: SceneName; alt: string; shape?: unknown; priority?: boolean }) {
+  const src = imageUrl(url);
+  const form = `shape-${pick(shape, ['natural', 'wide', 'square', 'tall', 'circle'], 'natural')}`;
+  if (src) return <img className={`b-img ${form}`} src={src} alt={alt} width={960} height={720} {...(priority ? { 'data-lcp': '' } : {})} />;
+  const kind = pick(art, ['bakery', 'instrument', 'general', 'none'], 'none');
+  return kind === 'none' ? null : <Scene kind={kind as ShopKind} name={scene} label={alt} />;
+}
+
+function Heading2({ title, subtitle, text }: { title: unknown; subtitle?: unknown; text?: unknown }) {
+  return (
+    <>
+      {s(subtitle) && <p className="eyebrow">{s(subtitle)}</p>}
+      {s(title) && <h2>{s(title)}</h2>}
+      {s(text) && <p className="lead">{s(text)}</p>}
+    </>
+  );
+}
+
+function Hero({ env, primary, ...p }: Props & { primary?: boolean }) {
+  const Title = primary ? 'h1' : 'h2';
+  const layout = pick(p.layout, ['split', 'centered'], 'split');
+  return (
+    <section className={`hero hero-xl ${tone(p.tone)}`}>
+      <div className={layout === 'split' ? 'wrap hero-grid' : 'wrap al-center b-stack'}>
+        <div className="hero-copy">
+          {s(p.eyebrow) && <p className="pill">{s(p.eyebrow)}</p>}
+          <Title>{s(p.title)}</Title>
+          {s(p.text) && <p className="lead">{s(p.text)}</p>}
+          <div className="cta-row">
+            <Button env={env} label={p.buttonText} link={p.buttonLink} />
+            <Button env={env} label={p.secondText} link={p.secondLink} variant="outline" />
+          </div>
+        </div>
+        <Picture url={p.image} art={p.art} scene="hero" alt={s(p.title)} priority={primary} />
+      </div>
+    </section>
+  );
+}
+
+const Heading = (p: Props) => {
+  const Tag = pick(p.size, ['large', 'medium'], 'large') === 'large' ? 'h2' : 'h3';
+  return (
+    <div className={`b-block wrap ${align(p.align)}`}>
+      {s(p.subtitle) && <p className="eyebrow">{s(p.subtitle)}</p>}
+      <Tag>{s(p.title)}</Tag>
+    </div>
+  );
+};
+
+const Text = (p: Props) => (
+  <div className={`b-block wrap ${align(p.align)}`}>
+    {s(p.text).split(/\n{2,}/).map((para, i) => <p key={i} className={pick(p.size, ['normal', 'large'], 'normal') === 'large' ? 'lead' : 'b-text'}>{para}</p>)}
+  </div>
+);
+
+const ButtonBlock = ({ env, ...p }: Props) => (
+  <div className={`b-block wrap ${align(p.align)}`}>
+    <Button env={env} label={p.label} link={p.link} variant={p.variant} />
+  </div>
+);
+
+const ImageBlock = (p: Props) => (
+  <figure className={`b-block wrap b-figure w-${pick(p.width, ['small', 'medium', 'full'], 'full')} ${align(p.align)}`}>
+    <Picture url={p.image} art={p.art} scene="story" alt={s(p.alt)} shape={p.shape} />
+    {s(p.caption) && <figcaption className="muted small">{s(p.caption)}</figcaption>}
+  </figure>
+);
+
+const ImageText = ({ env, ...p }: Props) => (
+  <section className={`sec ${tone(p.tone)}`}>
+    <div className={`wrap story-grid${pick(p.imageSide, ['left', 'right'], 'left') === 'right' ? ' flip' : ''}`}>
+      <div className="story-art"><Picture url={p.image} art={p.art} scene="story" alt={s(p.title)} /></div>
+      <div>
+        <Heading2 title={p.title} subtitle={p.subtitle} text={p.text} />
+        <Button env={env} label={p.buttonText} link={p.buttonLink} variant="outline" />
+      </div>
+    </div>
+  </section>
+);
+
+const Cards = (p: Props) => (
+  <section className={`sec highlights ${tone(p.tone)}`}>
+    <div className="wrap">
+      <header className="sec-head center"><Heading2 title={p.title} subtitle={p.subtitle} /></header>
+      <div className="benefit-grid three">
+        {list(p.items).map((c, i) => (
+          <div className="benefit" key={i}>
+            {s(c.icon) && <span className="benefit-ic"><Icon name={s(c.icon)} size={24} /></span>}
+            <h3>{s(c.title)}</h3>
+            <p>{s(c.text)}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+const Reviews = (p: Props) => (
+  <section className={`sec ${tone(p.tone)}`}>
+    <div className="wrap">
+      <header className="sec-head center"><Heading2 title={p.title} /></header>
+      <div className="quote-grid">
+        {list(p.items).map((q, i) => (
+          <figure className="quote" key={i}>
+            <blockquote>{s(q.quote)}</blockquote>
+            <figcaption><span className="avatar" aria-hidden="true">{(s(q.name)[0] ?? '·').toUpperCase()}</span><span><strong>{s(q.name)}</strong></span></figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+const Banner = ({ env, ...p }: Props) => (
+  <section className="promo">
+    <div className="wrap promo-in">
+      <div><h2>{s(p.title)}</h2><p>{s(p.text)}</p></div>
+      <Button env={env} label={p.buttonText} link={p.buttonLink} variant="light" />
+    </div>
+  </section>
+);
+
+const Collage = (p: Props) => {
+  const photos = list(p.items).map((i) => ({ src: imageUrl(i.image), alt: s(i.alt) })).filter((i) => i.src).slice(0, 12);
+  if (!photos.length) return <></>;
+  const classes = [
+    'b-collage',
+    `lay-${pick(p.layout, ['grid', 'feature', 'strip'], 'grid')}`,
+    `n${pick(p.columns, ['2', '3', '4'], '3')}`,
+    `gap-${pick(p.gap, ['none', 'small', 'medium'], 'small')}`,
+    `shape-${pick(p.shape, ['square', 'wide', 'tall'], 'square')}`,
+  ];
+  return (
+    <section className="b-block wrap">
+      {s(p.title) && <h2 className="al-center">{s(p.title)}</h2>}
+      <div className={classes.join(' ')}>
+        {photos.map((photo, i) => <img key={i} src={photo.src} alt={photo.alt} width={640} height={640} />)}
+      </div>
+    </section>
+  );
+};
+
+const Products = ({ env, ...p }: Props) => {
+  const count = Math.min(Math.max(Number(p.count) || 8, 1), 24);
+  const items = env.products.slice(0, count);
+  return (
+    <section className={`sec ${tone(p.tone)}`}>
+      <div className="wrap">
+        <header className="sec-head"><Heading2 title={p.title} text={p.text} /></header>
+        {items.length ? <ProductGrid products={items} ctx={env.ctx} /> : <p className="empty-note">Products will appear here once you add them.</p>}
+      </div>
+    </section>
+  );
+};
+
+const Categories = ({ env, ...p }: Props) =>
+  env.categories.length ? (
+    <section className={`sec ${tone(p.tone)}`}>
+      <div className="wrap">
+        <header className="sec-head center"><Heading2 title={p.title} text={p.text} /></header>
+        <div className="cat-grid">
+          {env.categories.slice(0, 6).map((c) => (
+            <a key={c.id} className={`cat-tile ph-${phIndex(c.name)}`} href={env.ctx.categoryHref(c)}>
+              {c.cover && <img src={c.cover} alt="" width={480} height={360} />}
+              <span className="cat-shade" />
+              <span className="cat-info"><strong>{c.name}</strong><small>{c.count} {c.count === 1 ? 'item' : 'items'}</small></span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  ) : (
+    <div className="b-block wrap"><p className="empty-note">Product categories will appear here.</p></div>
+  );
+
+const Section = (p: Props) => {
+  const Content = p.content as Slot;
+  return <section className={`b-section pad-${pick(p.padding, ['none', 'small', 'large'], 'large')} ${tone(p.tone)}`}>{Content ? <Content /> : null}</section>;
+};
+
+const Columns = (p: Props) => {
+  const count = pick(p.columns, ['2', '3'], '2');
+  const slots = [p.first, p.second, ...(count === '3' ? [p.third] : [])] as Slot[];
+  return (
+    <div className={`wrap b-cols c${count} v-${pick(p.valign, ['top', 'center'], 'top')}`}>
+      {slots.map((Content, i) => <div className="b-col" key={i}>{Content ? <Content /> : null}</div>)}
+    </div>
+  );
+};
+
+const Spacer = (p: Props) => <div className={`b-space sp-${pick(p.size, ['small', 'medium', 'large'], 'medium')}`} aria-hidden="true" />;
+const Divider = () => <div className="wrap"><hr className="b-rule" /></div>;
+
+export const BLOCKS: Record<string, (p: Props) => ReactElement> = {
+  Hero, Heading, Text, Button: ButtonBlock, Image: ImageBlock, Collage, ImageText, Cards, Reviews, Banner, Products, Categories, Section, Columns, Spacer, Divider,
+};
+/** Props that hold nested blocks. */
+export const SLOTS: Record<string, string[]> = { Section: ['content'], Columns: ['first', 'second', 'third'] };
+
+const blocksIn = (v: unknown): BlockData[] => list(v).filter((b) => typeof b.type === 'string' && !!b.props && typeof b.props === 'object') as unknown as BlockData[];
+
+/** Publishing side: a saved document to React elements. Unknown block types are skipped. */
+export function renderBlocks(doc: LayoutDocument, env: BuilderEnv): ReactNode {
+  // Exactly one <h1> per page: the first banner, found up front because nested blocks draw later.
+  const firstHero = (blocks: unknown, depth: number): BlockData | undefined => {
+    for (const b of blocksIn(blocks)) {
+      if (depth > 3) break;
+      if (b.type === 'Hero') return b;
+      for (const name of SLOTS[b.type] ?? []) {
+        const found = firstHero(b.props[name], depth + 1);
+        if (found) return found;
+      }
+    }
+    return undefined;
+  };
+  const hero = firstHero(doc.content, 0);
+  const render = (blocks: unknown, depth: number): ReactNode =>
+    blocksIn(blocks).map((b, i) => {
+      const Block = BLOCKS[b.type];
+      if (!Block || depth > 3) return null;
+      const slots = Object.fromEntries((SLOTS[b.type] ?? []).map((name) => [name, () => <>{render(b.props[name], depth + 1)}</>]));
+      const primary = b === hero;
+      return <Block key={i} {...b.props} {...slots} env={env} {...(primary ? { primary } : {})} />;
+    });
+  const body = render(doc.content, 0);
+  return (
+    <>
+      {!hero && <h1 className="sr">{env.ctx.companyName}</h1>}
+      {body}
+    </>
+  );
+}
+
+export const builderCss = `
+.al-left{text-align:left}.al-center{text-align:center}.al-right{text-align:right}
+.al-center .cta-row{justify-content:center}.al-center .lead{margin-inline:auto}
+.tone-soft{background:var(--alt)}
+.tone-brand{background:var(--primary);color:#fff}.tone-dark{background:var(--dark);color:#fff}
+.tone-brand .lead,.tone-dark .lead,.tone-brand .eyebrow,.tone-dark .eyebrow{color:inherit;opacity:.85}
+.tone-brand .benefit,.tone-dark .benefit,.tone-brand .quote,.tone-dark .quote,.tone-brand .card,.tone-dark .card{color:var(--ink)}
+.tone-brand .btn:not(.light),.tone-dark .btn:not(.light){background:#fff;color:#17140f;border-color:#fff}
+.b-block{margin-block:14px}.b-text{color:var(--muted)}
+.b-stack{display:grid;gap:32px;justify-items:center}.b-stack .scene,.b-stack .b-img{max-width:820px}
+.b-figure{margin-inline:auto}.b-figure.w-small{max-width:380px}.b-figure.w-medium{max-width:720px}
+.b-img{width:100%;height:auto;border-radius:var(--radius)}.b-img.shape-wide{aspect-ratio:16/9;object-fit:cover}.b-img.shape-square{aspect-ratio:1;object-fit:cover}.b-img.shape-tall{aspect-ratio:3/4;object-fit:cover}.b-img.shape-circle{aspect-ratio:1;object-fit:cover;border-radius:50%}
+.story-grid.flip>.story-art{order:2}@media(max-width:899px){.story-grid.flip>.story-art{order:0}}
+@media(min-width:900px){.story-grid{grid-template-columns:1fr 1fr}}.story-grid{display:grid;gap:44px;align-items:center}
+.b-section.pad-small{padding:24px 0}.b-section.pad-large{padding:72px 0}
+.b-cols{display:grid;gap:28px;grid-template-columns:1fr}@media(min-width:760px){.b-cols.c2{grid-template-columns:1fr 1fr}.b-cols.c3{grid-template-columns:repeat(3,1fr)}}
+.b-cols.v-center{align-items:center}.b-col{min-width:0}.b-col .wrap{padding:0}.b-col .sec{padding:12px 0}
+.b-space.sp-small{height:16px}.b-space.sp-medium{height:40px}.b-space.sp-large{height:88px}
+.b-collage{display:grid;grid-template-columns:repeat(2,1fr)}.b-collage img{width:100%;height:100%;object-fit:cover;aspect-ratio:1;border-radius:var(--radius)}
+.b-collage.shape-wide img{aspect-ratio:4/3}.b-collage.shape-tall img{aspect-ratio:3/4}
+.b-collage.gap-none{gap:0}.b-collage.gap-none img{border-radius:0}.b-collage.gap-small{gap:8px}.b-collage.gap-medium{gap:20px}
+@media(min-width:760px){.b-collage.n3{grid-template-columns:repeat(3,1fr)}.b-collage.n4{grid-template-columns:repeat(4,1fr)}}
+.b-collage.lay-feature{grid-auto-flow:dense}.b-collage.lay-feature img:first-child{grid-column:span 2;grid-row:span 2}
+.b-collage.lay-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.b-collage.lay-strip img{flex:0 0 70%;height:auto;scroll-snap-align:start}
+@media(min-width:760px){.b-collage.lay-strip.n2 img{flex-basis:48%}.b-collage.lay-strip.n3 img{flex-basis:32%}.b-collage.lay-strip.n4 img{flex-basis:24%}}
+.b-rule{border:0;border-top:1px solid var(--line);margin:24px 0}
+`;

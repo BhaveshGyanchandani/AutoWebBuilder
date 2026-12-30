@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@puckeditor/core": "0.24.3",
     "@website-platform/template-contract": "workspace:*",
+    "@website-platform/templates": "workspace:^",
     "@website-platform/types": "workspace:*",
     "next": "^15.1.0",
     "react": "^19.0.0",
