@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { allowPicture } from '../../lib/pictures';
 import { MediaPicker } from './MediaPicker';
 import { PictureEditor } from './PictureEditor';
 
@@ -14,7 +15,7 @@ export function ImageField({ value, onChange }: { value?: string; onChange: (url
     <div className="builder-image">
       <span>Picture</span>
       {value ? <img src={value} alt="" /> : <p>No picture yet</p>}
-      <input type="file" aria-label="Upload a picture" accept={TYPES} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setEditing(f); }} />
+      <input type="file" aria-label="Upload a picture" accept={TYPES} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f && allowPicture(f)) setEditing(f); }} />
       <MediaPicker onPick={onChange} />
       {value && (
         <div className="builder-row">
@@ -51,7 +52,7 @@ export function PhotosField({ value, onChange }: { value?: Photo[]; onChange: (p
   return (
     <div className="builder-image">
       <span>Pictures ({photos.length} of {MAX_PHOTOS})</span>
-      <input type="file" multiple aria-label="Add pictures" accept={TYPES} disabled={photos.length >= MAX_PHOTOS} onChange={(e) => { setQueue([...(e.target.files ?? [])].slice(0, MAX_PHOTOS - photos.length)); e.target.value = ''; }} />
+      <input type="file" multiple aria-label="Add pictures" accept={TYPES} disabled={photos.length >= MAX_PHOTOS} onChange={(e) => { setQueue([...(e.target.files ?? [])].filter(allowPicture).slice(0, MAX_PHOTOS - photos.length)); e.target.value = ''; }} />
       {photos.length < MAX_PHOTOS && <MediaPicker onPick={(image) => onChange([...photos, { image, alt: '' }])} />}
       {photos.map((p, i) => (
         <div className="builder-photo" key={`${p.image}-${i}`}>

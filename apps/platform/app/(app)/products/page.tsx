@@ -1,5 +1,6 @@
 'use client';
 
+import { allowPicture } from '../../../lib/pictures';
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { api } from '../../../lib/api';
@@ -200,7 +201,7 @@ function ProductModal({ product, categories, onClose, onSaved, onCategoriesChang
                 <div key={i.id}><img src={i.url} alt={i.altText ?? ''} /><button type="button" className="btn ghost small" onClick={() => removeImage(i.id)}>Remove</button></div>
               ))}
             </div>
-            <input type="file" aria-label="Add image" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void addImage(f); }} disabled={busy} style={{ marginTop: 8 }} />
+            <input type="file" aria-label="Add image" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f && allowPicture(f)) void addImage(f); }} disabled={busy} style={{ marginTop: 8 }} />
           </div>
         )}
       </div>

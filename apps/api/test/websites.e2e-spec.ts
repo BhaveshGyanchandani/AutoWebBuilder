@@ -189,8 +189,15 @@ describe('templates, websites, pages (e2e)', () => {
       await http()
         .patch(`${pageUrl}/content`)
         .set(auth(owner))
-        .send({ section: 'hero', updates: { image: { url: 'https://cdn.example.com/a.jpg', alt: 'Sofa' } } })
+        .send({ section: 'hero', updates: { image: { url: '/images/a.jpg', alt: 'Sofa' } } })
         .expect(200);
+
+      // A picture elsewhere could be any size, so only uploaded ones are accepted.
+      await http()
+        .patch(`${pageUrl}/content`)
+        .set(auth(owner))
+        .send({ section: 'hero', updates: { image: { url: 'https://cdn.example.com/a.jpg', alt: 'Sofa' } } })
+        .expect(400);
 
       const before = await prisma.pageContent.count({ where: { pageId: site.pages[0]!.id } });
       const bad = [

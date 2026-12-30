@@ -11,6 +11,8 @@ import { APP_CONFIG } from '../config/config.module';
 import type { AppConfig } from '../config/env';
 import { PrismaService } from '../prisma/prisma.service';
 import { SiteSnapshotService } from '../sites/site-snapshot.service';
+import { hasOutsidePicture, OUTSIDE_PICTURE } from '../common/pictures';
+import { StorageService } from '../storage/storage.service';
 import { DEPLOYMENT_PROVIDER, REPOSITORY_PROVIDER, siteUrl } from './deployment-providers';
 import { DNS_LABEL, subdomainCandidates } from './subdomain';
 
@@ -33,6 +35,7 @@ export class DeploymentRunner {
   constructor(
     private readonly prisma: PrismaService,
     private readonly snapshots: SiteSnapshotService,
+    private readonly storage: StorageService,
     @Inject(DEPLOYMENT_PROVIDER) private readonly provider: DeploymentProvider,
     @Inject(REPOSITORY_PROVIDER) private readonly repos: RepositoryProvider | null,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
@@ -63,6 +66,8 @@ export class DeploymentRunner {
       if (Object.keys(site.config.content).length === 0) {
         throw new DeploymentFailure('The website has no content yet. Generate or write content before deploying.');
       }
+
+      if (hasOutsidePicture(site, this.storage.publicUrl('media/'))) throw new DeploymentFailure(OUTSIDE_PICTURE);
 
       // ---- PREPARING ----
       await set('PREPARING');
@@ -156,7 +161,7 @@ export class DeploymentRunner {
   /** Never surface raw internal/provider errors verbatim (they can contain URLs or fragments of requests). */
   private safeMessage(e: unknown): string {
     const msg = e instanceof Error ? e.message : '';
-    return /^(Vercel|GitHub) API|^Refusing to publish|^DEPLOY_PROVIDER|not configured/.test(msg)
+    return /^Pictures must be|^(Vercel|GitHub) API|^Refusing to publish|^DEPLOY_PROVIDER|not configured/.test(msg)
       ? msg.slice(0, 300)
       : 'Deployment failed due to an internal error. Please try again.';
   }

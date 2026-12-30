@@ -1,5 +1,6 @@
 'use client';
 
+import { allowPicture } from '../lib/pictures';
 import { useState, type FormEvent } from 'react';
 import { api } from '../lib/api';
 import { errorText } from '../lib/hooks';
@@ -74,7 +75,7 @@ export function SettingsPanel({ site, onSaved }: { site: WebsiteDetail; onSaved:
         <label htmlFor="logo">Logo</label>
         <div className="row">
           {logo && <img src={logo} alt="Current logo" height={40} />}
-          <input id="logo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(e) => e.target.files?.[0] && uploadLogo(e.target.files[0])} />
+          <input id="logo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(e) => e.target.files?.[0] && allowPicture(e.target.files[0]) && uploadLogo(e.target.files[0])} />
           {logo && <button type="button" className="btn ghost small" onClick={() => setLogo(null)}>Remove</button>}
         </div>
       </div>

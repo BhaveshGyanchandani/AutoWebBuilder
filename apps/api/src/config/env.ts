@@ -1,5 +1,7 @@
 import { RATE_LIMIT_PRESETS } from '@website-platform/templates';
 import { z } from 'zod';
+/** The most any picture may be. */
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 const booleanFromString = z.enum(['true', 'false']).transform((v) => v === 'true');
 
@@ -54,7 +56,8 @@ export const envSchema = z
     STORAGE_ACCESS_KEY_ID: z.string().optional(),
     STORAGE_SECRET_ACCESS_KEY: z.string().optional(),
     STORAGE_PUBLIC_URL: z.string().optional(),
-    MAX_UPLOAD_BYTES: z.coerce.number().int().min(1024).default(5 * 1024 * 1024),
+    // Can be lowered, never raised: 5 MB is the most any picture may be.
+    MAX_UPLOAD_BYTES: z.coerce.number().int().min(1024).default(MAX_IMAGE_BYTES).transform((n) => Math.min(n, MAX_IMAGE_BYTES)),
     MAX_IMPORT_BYTES: z.coerce.number().int().min(1024).default(5 * 1024 * 1024),
     MAX_IMPORT_ROWS: z.coerce.number().int().min(1).default(5000),
 

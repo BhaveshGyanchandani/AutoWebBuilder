@@ -1,5 +1,6 @@
 'use client';
 
+import { allowPicture } from '../lib/pictures';
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { errorText, useApi } from '../lib/hooks';
@@ -194,8 +195,8 @@ function ImagePicker({ id, url, busy, onPick, onClear }: { id: string; url?: str
     <div className="picker">
       {url ? <img src={url} alt="" /> : <span className="picker-empty">No photo yet</span>}
       <div>
-        <input id={id} type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onPick(f); }} />
-        <p className="muted small">JPG, PNG or WebP. Wide photos look best.</p>
+        <input id={id} type="file" accept="image/png,image/jpeg,image/webp,image/gif" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f && allowPicture(f)) onPick(f); }} />
+        <p className="muted small">JPG, PNG or WebP, up to 5 MB. Wide photos look best.</p>
         {url && onClear && <button type="button" className="btn ghost small" onClick={onClear}>Remove photo</button>}
       </div>
     </div>
