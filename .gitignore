@@ -13,3 +13,6 @@ coverage
 .storage
 .deployments
 .neon
+
+# demo shops written by the platform build
+apps/platform/public/demos/
