@@ -38,6 +38,7 @@ export function bakeryTemplate(look: BakeryLook): TemplateModule {
     listing: { path: '/product/', page: 'product', label: 'Products' },
     schemaType: 'Bakery',
     featuredCount: look.featuredCount,
+    nav: BAKERY_NAV,
     style: (custom) => {
       const theme = resolveTheme(custom, look.theme);
       return { css: [buildCss(theme), artCss(look.art.gradients, look.art.stroke), bakeryBaseCss, sceneCss, look.css, ...(look.builder ? [builderCss] : [])].join('\n'), themeColor: theme.primary };

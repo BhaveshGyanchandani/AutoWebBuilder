@@ -82,6 +82,8 @@ label.check{margin:4px 0 12px}label.check input{width:auto}
 .builder-bar{display:flex;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line, #26314a)}
 .builder-status{flex:1;font-size:13px;text-align:right}
 .builder-canvas{flex:1;min-height:0;background:#fff;color:#181818}
+.builder-bar select{width:auto;max-width:220px;margin:0}
+.menu-row{display:flex;gap:8px;align-items:center;margin:6px 0}.menu-row input[type=text]{flex:1;min-width:0;color:#181818;background:#fff}.menu-row label{display:flex;gap:4px;margin:0;color:inherit;white-space:nowrap}.menu-row label input{width:auto}
 .builder-image img{max-width:100%;border-radius:6px;margin:6px 0}
 .builder-image input{background:#fff;color:#181818;max-width:100%}
 .builder-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}

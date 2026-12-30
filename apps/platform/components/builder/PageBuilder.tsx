@@ -11,12 +11,15 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api } from '../../lib/api';
 import { errorText } from '../../lib/hooks';
 import { builderConfig } from './config';
+import { PagesMenu, type MenuEntry, type SitePage } from './PagesMenu';
 
 interface Loaded {
   layout: LayoutDocument;
   isDefault: boolean;
   css: string;
   site: SiteData;
+  pages: SitePage[];
+  menu: MenuEntry[];
 }
 
 const VIEWPORTS = [
@@ -65,18 +68,20 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
+  const [page, setPage] = useState('home');
+  const [managing, setManaging] = useState(false);
   const data = useRef<Data | null>(null);
   const saved = useRef('');
 
   useEffect(() => {
-    api<Loaded>(`/websites/${websiteId}/layout`)
+    api<Loaded>(`/websites/${websiteId}/layout?page=${page}`)
       .then((l) => {
         data.current = { content: l.layout.content, root: {} } as Data;
         saved.current = JSON.stringify(l.layout.content);
         setLoaded(l);
       })
       .catch((e) => setError(errorText(e)));
-  }, [websiteId, revision]);
+  }, [websiteId, page, revision]);
 
   const dirty = () => !!data.current && JSON.stringify(data.current.content) !== saved.current;
 
@@ -111,7 +116,7 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
   const save = () =>
     run(async () => {
       const content = data.current!.content;
-      await api(`/websites/${websiteId}/layout`, { method: 'PUT', body: { layout: { content } } });
+      await api(`/websites/${websiteId}/layout?page=${page}`, { method: 'PUT', body: { layout: { content } } });
       saved.current = JSON.stringify(content);
       return 'Saved. Publish your website to make it live.';
     });
@@ -123,14 +128,22 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
       return dirty() ? 'The preview shows your last save.' : '';
     });
 
+  const open = (next: string) => {
+    if (next === page || (dirty() && !window.confirm('Leave this page without saving your changes?'))) return;
+    data.current = null;
+    setStatus('');
+    setLoaded(null);
+    setPage(next);
+  };
+
   const reset = () => {
-    if (!window.confirm('Replace this home page with the original design? Your builder changes will be lost.')) return;
+    if (!window.confirm('Put this page back to how it started? Your builder changes to it will be lost.')) return;
     void run(async () => {
-      await api(`/websites/${websiteId}/layout`, { method: 'DELETE' });
+      await api(`/websites/${websiteId}/layout?page=${page}`, { method: 'DELETE' });
       data.current = null;
       setLoaded(null);
       setRevision((r) => r + 1);
-      return 'The original design is back.';
+      return 'This page is back to how it started.';
     });
   };
 
@@ -138,7 +151,11 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
     <div className="builder">
       <div className="builder-bar">
         <Link className="btn ghost small" href="/website" onClick={(e) => { if (dirty() && !window.confirm('Leave without saving your changes?')) e.preventDefault(); }}>← Back</Link>
-        <strong>Home page</strong>
+        <select aria-label="Page being edited" value={page} onChange={(e) => open(e.target.value)} disabled={!loaded}>
+          <option value="home">Home page</option>
+          {loaded?.pages.map((p) => <option key={p.slug} value={p.slug}>{p.title}</option>)}
+        </select>
+        <button className="btn ghost small" type="button" onClick={() => setManaging(true)} disabled={!loaded}>Pages &amp; menu</button>
         <span className="builder-status" role="status">{error ? <span className="err">{error}</span> : status}</span>
         <button className="btn ghost small" type="button" onClick={reset} disabled={busy || !loaded}>Start again</button>
         <button className="btn ghost small" type="button" onClick={preview} disabled={busy || !loaded}>Preview</button>
@@ -147,7 +164,7 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
       {loaded && config && (
         <div className="builder-canvas">
           <Puck
-            key={revision}
+            key={`${page}-${revision}`}
             config={config}
             data={{ content: loaded.layout.content, root: {} } as Data}
             onChange={(d) => { data.current = d; setStatus(''); }}
@@ -159,6 +176,24 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
             <Puck.Layout />
           </Puck>
         </div>
+      )}
+      {managing && loaded && (
+        <PagesMenu
+          websiteId={websiteId}
+          pages={loaded.pages}
+          menu={loaded.menu}
+          onClose={() => setManaging(false)}
+          onSaved={(pages, menu, added) => {
+            setManaging(false);
+            setLoaded((l) => (l ? { ...l, pages, menu } : l));
+            setStatus('Pages and menu saved.');
+            if (page !== 'home' && !pages.some((p) => p.slug === page)) {
+              data.current = null;
+              setLoaded(null);
+              setPage('home');
+            } else if (added) open(added);
+          }}
+        />
       )}
       {!loaded && !error && <p className="muted" style={{ padding: 24 }}>Loading your page…</p>}
     </div>

@@ -1,4 +1,4 @@
-import { BAKERY_NAV, bakeryTemplate } from '../bakery-kit';
+import { bakeryTemplate } from '../bakery-kit';
 import { bakeryDefinition } from '../bakery-kit/definition';
 import { Cta, HeroButtons, Highlights, Story, Testimonials } from '../bakery-kit/pages';
 import type { LayoutProps, StoreData } from '../storefront-kit/build';
@@ -22,7 +22,7 @@ export const bakery01Definition = bakeryDefinition(
   },
 );
 
-function Layout({ ctx, page, children }: LayoutProps) {
+function Layout({ ctx, page, children, nav }: LayoutProps) {
   const logo = safeLogo(ctx.site.config.logo);
   const announcement = ctx.text('global', 'announcement', 'text');
   const contacts = (['email', 'phone', 'address'] as const).map((k) => ctx.text('global', 'footer', k)).filter(Boolean);
@@ -38,7 +38,7 @@ function Layout({ ctx, page, children }: LayoutProps) {
             <span>{ctx.companyName}</span>
           </a>
           <nav id="primary-nav" className="nav" aria-label="Primary">
-            {BAKERY_NAV.map(([key, path, label]) => <a key={key} href={ctx.href(path)} {...(page === key ? { 'aria-current': 'page' as const } : {})}>{label}</a>)}
+            {nav.map((n) => <a key={n.key} href={n.href} {...(page === n.key ? { 'aria-current': 'page' as const } : {})}>{n.label}</a>)}
           </nav>
           <div className="actions">
             <SearchForm ctx={ctx} />
@@ -56,7 +56,7 @@ function Layout({ ctx, page, children }: LayoutProps) {
           </div>
           <div>
             <h2 className="foot-h">Explore</h2>
-            <ul>{BAKERY_NAV.map(([key, path, label]) => <li key={key}><a href={ctx.href(path)}>{label}</a></li>)}</ul>
+            <ul>{nav.map((n) => <li key={n.key}><a href={n.href}>{n.label}</a></li>)}</ul>
           </div>
           <div>
             <h2 className="foot-h">Get in touch</h2>

@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { ReactElement, ReactNode } from 'react';
 import type { TemplateDefinition, ThemeConfig } from '@website-platform/template-contract';
 import { renderBlocks, type LayoutDocument } from '../builder/blocks';
+import { customPages, menuFor, starterPage } from '../builder/site';
 import { pageCount, paginate } from '../System_design_and_optimization/pagination';
 import { safeJson } from '../System_design_and_optimization/seo';
 import type { BuildContext, PageMeta, PublicCategory, PublicProduct, SiteData, TemplateFile, TemplateModule } from '../types';
@@ -23,6 +24,8 @@ export interface LayoutProps {
   ctx: Ctx;
   page: string;
   categoryNav: Array<{ name: string; href: string }>;
+  /** The header and footer menu, in the owner's order and names. */
+  nav: Array<{ key: string; href: string; label: string }>;
   children: ReactNode;
 }
 
@@ -39,6 +42,8 @@ export interface StoreSpec {
   home(ctx: Ctx, data: StoreData): ReactNode;
   /** Lets owners redesign the home page in the page builder, starting from this document. */
   builderLayout?(ctx: Ctx): LayoutDocument;
+  /** The design's own menu: [page key, path, label]. */
+  nav?: Array<[string, string, string]>;
   /** Template-specific content pages, e.g. About, Service, Gallery. */
   pages: Array<{ slug: string; title: string; description(ctx: Ctx): string; render(ctx: Ctx, data: StoreData): ReactNode }>;
 }
@@ -82,9 +87,15 @@ function buildStore(spec: StoreSpec, site: SiteData, build: BuildContext): Templ
   const categoryNav = categories.map((c) => ({ name: c.name, href: ctx.categoryHref(c) }));
   const data: StoreData = { products, categories, featured: products.slice(0, spec.featuredCount ?? 8) };
 
+  const builderData = spec.builderLayout ? site.config.content.home?._layout : undefined;
+  const extraPages = customPages(builderData?.pages);
+  const nav = menuFor(spec.nav ?? [], extraPages, builderData?.menu)
+    .filter((m) => !m.hidden)
+    .map((m) => ({ key: m.key, href: ctx.href(m.path), label: m.label }));
+
   // CSS/JS are inline ON PURPOSE: the system-design pipeline extracts, minifies, fingerprints and CDN-routes them.
   const document = (s: Shell): string => {
-    const body = renderToStaticMarkup(spec.layout({ ctx, page: s.page, categoryNav, children: s.body }));
+    const body = renderToStaticMarkup(spec.layout({ ctx, page: s.page, categoryNav, nav, children: s.body }));
     const config = safeJson({
       websiteId: site.websiteId,
       apiUrl: site.apiUrl,
@@ -180,6 +191,20 @@ function buildStore(spec: StoreSpec, site: SiteData, build: BuildContext): Templ
   page('checkout/index.html', { page: 'checkout', body: CheckoutPage({ ctx }) }, { title: `Checkout · ${company}`, noindex: true });
   page('404.html', { page: 'notfound', body: NotFoundPage({ ctx }) }, { title: `Page not found · ${company}`, noindex: true });
 
+  // ---- pages the owner added in the page builder ----
+  for (const extra of extraPages) {
+    const path = `${extra.slug}/index.html`;
+    if (files.some((f) => f.path === path)) continue; // never replace a built-in page
+    const doc = builderData?.[`page-${extra.slug}`] as LayoutDocument | undefined;
+    const document = doc && Array.isArray(doc.content) ? doc : starterPage(extra.title);
+    const words = document.content.find((b) => typeof b?.props?.text === 'string' && b.props.text)?.props.text;
+    page(path, { page: extra.slug, body: renderBlocks(document, { ctx, products, categories }, extra.title) }, {
+      title: `${extra.title} · ${company}`.slice(0, 70),
+      description: typeof words === 'string' ? excerpt(words, 155) : `${extra.title} at ${company}.`,
+      priority: 0.6,
+    });
+  }
+
   // ---- data: one small JSON catalogue powers search, filters, cart and checkout in the browser ----
   files.push({ path: 'assets/catalog.json', kind: 'data', content: JSON.stringify(products.map(catalogEntry)) });
   return files;
@@ -190,6 +215,6 @@ export function storeModule(spec: StoreSpec): TemplateModule {
   return {
     definition: spec.definition,
     build: (site, build) => buildStore(spec, site, build),
-    ...(defaultLayout ? { builder: { css: (site: SiteData) => spec.style(site.config.theme).css, defaultLayout } } : {}),
+    ...(defaultLayout ? { builder: { css: (site: SiteData) => spec.style(site.config.theme).css, defaultLayout, nav: spec.nav ?? [] } } : {}),
   };
 }

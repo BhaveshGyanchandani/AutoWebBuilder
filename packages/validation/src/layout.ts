@@ -57,5 +57,17 @@ function depth(list: LayoutBlock[]): number {
   return max;
 }
 
+/** Addresses the shop already uses, which an added page may not take. */
+const RESERVED = new Set(['home', 'index', 'product', 'product-detail', 'category', 'cart', 'checkout', 'service', 'gallery', 'contact', 'shop', 'about', 'assets', 'page', 'api', 'preview', 'notfound', '404']);
+export const pageSlugSchema = z.string().min(1).max(40).regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Use letters, numbers and dashes').refine((s) => !RESERVED.has(s), 'That page address is already used by your shop');
+
+export const saveSiteSchema = z
+  .object({
+    pages: z.array(z.object({ slug: pageSlugSchema, title: z.string().trim().min(1).max(60) })).max(20).refine((list) => new Set(list.map((p) => p.slug)).size === list.length, 'Two pages have the same address'),
+    menu: z.array(z.object({ path: z.string().max(45).regex(/^\/([a-z0-9-]+\/)?$/), label: z.string().trim().min(1).max(30), hidden: z.boolean().default(false) })).max(30),
+  })
+  .strict();
+export type SaveSiteInput = z.infer<typeof saveSiteSchema>;
+
 export const saveLayoutSchema = z.object({ layout: layoutSchema }).strict();
 export type SaveLayoutInput = z.infer<typeof saveLayoutSchema>;

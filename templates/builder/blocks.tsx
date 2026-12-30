@@ -255,7 +255,7 @@ export const SLOTS: Record<string, string[]> = { Section: ['content'], Columns: 
 const blocksIn = (v: unknown): BlockData[] => list(v).filter((b) => typeof b.type === 'string' && !!b.props && typeof b.props === 'object') as unknown as BlockData[];
 
 /** Publishing side: a saved document to React elements. Unknown block types are skipped. */
-export function renderBlocks(doc: LayoutDocument, env: BuilderEnv): ReactNode {
+export function renderBlocks(doc: LayoutDocument, env: BuilderEnv, heading = env.ctx.companyName): ReactNode {
   // Exactly one <h1> per page: the first banner, found up front because nested blocks draw later.
   const firstHero = (blocks: unknown, depth: number): BlockData | undefined => {
     for (const b of blocksIn(blocks)) {
@@ -280,7 +280,7 @@ export function renderBlocks(doc: LayoutDocument, env: BuilderEnv): ReactNode {
   const body = render(doc.content, 0);
   return (
     <>
-      {!hero && <h1 className="sr">{env.ctx.companyName}</h1>}
+      {!hero && <h1 className="sr">{heading}</h1>}
       {body}
     </>
   );
