@@ -201,6 +201,15 @@ label.check{margin:4px 0 12px}label.check input{width:auto}
 
 .side-panel .side-tabs{grid-template-columns:repeat(3,1fr);top:-12px;margin:-12px -12px 0;padding:12px 12px 4px}
 .side-panel .side-tabs button{padding:9px 4px}
-.side-panel .side-chips button.fits:not([aria-pressed=true]){border-color:var(--primary)}
 .side-panel .look-grid{grid-template-columns:1fr 1fr;padding:0}
 .side-panel .look-grid button[aria-pressed=true]{border:2px solid var(--primary)}
+.part-scope{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.side-panel .part-scope button{padding:7px 4px;font-size:12px}
+.side-panel .part-scope button[aria-pressed=true]{background:var(--button-bg);border-color:var(--button-bg);color:var(--button-text)}
+.side-panel .part-current{display:flex;justify-content:space-between;align-items:center;width:100%;padding:8px 12px;text-align:left}
+.part-current span{display:grid}.part-current small{opacity:.65}
+.part-menu{display:grid;gap:6px;margin-top:4px;padding:6px;border:1px solid var(--primary);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.14)}
+.part-menu ul{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
+.side-panel .part-menu li button{display:flex;justify-content:space-between;width:100%;border:0;padding:8px 10px;text-align:left}
+.side-panel .part-menu li button[aria-selected=true]{background:color-mix(in srgb,var(--primary) 14%,transparent);font-weight:600}
+.part-menu li small{opacity:.55}

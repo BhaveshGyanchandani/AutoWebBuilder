@@ -60,11 +60,49 @@ function partsOf(block: BlockData): LookKind[] {
 
 const canvas = () => document.querySelector<HTMLIFrameElement>('#preview-frame')?.contentDocument;
 
+/** A drop-down with its own search box, for choosing which component to style. */
+function PartPicker({ kinds, value, onChoose }: { kinds: LookKind[]; value: LookKind; onChoose: (kind: LookKind) => void }) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const wanted = search.trim().toLowerCase();
+  // A component is found by its own name or by the name of one of its styles ("slider", "pill").
+  const found = kinds.filter((k) => `${LOOK_NAMES[k]} ${Object.values(LOOKS[k]).map((l) => l.label).join(' ')}`.toLowerCase().includes(wanted));
+  const choose = (k: LookKind) => {
+    onChoose(k);
+    setOpen(false);
+    setSearch('');
+  };
+  return (
+    <div className="part-picker" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
+      <button type="button" className="part-current" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span><strong>{LOOK_NAMES[value]}</strong><small>{Object.keys(LOOKS[value]).length} styles</small></span>
+        <b aria-hidden="true">{open ? '▴' : '▾'}</b>
+      </button>
+      {open && (
+        <div className="part-menu">
+          <input type="search" autoFocus aria-label="Search components" placeholder="Search: button, slider, price…" value={search} onChange={(e) => setSearch(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && found[0] && choose(found[0])} />
+          <ul role="listbox" aria-label="Components">
+            {found.map((k) => (
+              <li key={k}>
+                <button type="button" role="option" aria-selected={k === value} onClick={() => choose(k)}>
+                  {LOOK_NAMES[k]}<small>{Object.keys(LOOKS[k]).length}</small>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {!found.length && <p className="side-hint">Nothing matches that.</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function SidePanel() {
   const library = useContext(LibraryContext);
   const { appState, dispatch, config, selectedItem } = usePuck();
   const [tab, setTab] = useState<'page' | 'add' | 'styles'>('page');
   const [part, setPart] = useState<LookKind | null>(null);
+  const [wholePage, setWholePage] = useState(false);
   const [group, setGroup] = useState(SECTION_TEMPLATES[0]!.group);
   const [search, setSearch] = useState('');
   const kind = library?.env.kind;
@@ -112,19 +150,26 @@ export function SidePanel() {
     choose(item!.props.id, 300);
   };
 
-  // Components: the styles that suit whatever is chosen on the page.
+  // Components: only what the chosen thing holds, or everything when looking at the whole page.
   const item = selectedItem as unknown as BlockData | null;
-  const fits = item ? partsOf(item) : [];
-  const current = part ?? fits.find((k) => k !== 'section') ?? fits[0] ?? 'button';
-  const design = (item?.props.design ?? {}) as { looks?: Chosen };
-  const suits = fits.includes(current);
+  const one = !!item && !wholePage;
+  const kinds = one ? partsOf(item) : EVERY_LOOK;
+  const current = part && kinds.includes(part) ? part : kinds.find((k) => k !== 'section') ?? kinds[0] ?? 'section';
+  const styled = (block: BlockData) => ((block.props.design as { looks?: Chosen } | undefined)?.looks?.[current] ?? '');
+  const holders = content.filter((b) => partsOf(b).includes(current));
+  const chosenStyle = one ? styled(item) : holders.length && holders.every((b) => styled(b) === styled(holders[0]!)) ? styled(holders[0]!) : null;
 
-  function style(key: string) {
-    if (!item || !selected) return;
+  /** The block with this style given to it ('' goes back to the shop's own). */
+  const dressed = (block: BlockData, key: string): BlockData => {
+    const design = (block.props.design ?? {}) as { looks?: Chosen };
     const looks: Chosen = { ...design.looks, [current]: key };
     if (!key) delete looks[current];
-    const data = { ...item, props: { ...item.props, design: { ...design, looks } } };
-    dispatch({ type: 'replace', destinationIndex: selected.index, destinationZone: selected.zone ?? ROOT, data: data as never });
+    return { ...block, props: { ...block.props, design: { ...design, looks } } };
+  };
+
+  function style(key: string) {
+    if (!one) change(content.map((b) => (holders.includes(b) ? dressed(b, key) : b)));
+    else if (selected) dispatch({ type: 'replace', destinationIndex: selected.index, destinationZone: selected.zone ?? ROOT, data: dressed(item, key) as never });
   }
 
   const wanted = search.trim().toLowerCase();
@@ -166,15 +211,25 @@ export function SidePanel() {
 
       {tab === 'styles' && (
         <>
-          <div className="side-chips">
-            {[...EVERY_LOOK].sort((a, b) => Number(fits.includes(b)) - Number(fits.includes(a))).map((k) => <button key={k} type="button" aria-pressed={k === current} className={fits.includes(k) ? 'fits' : ''} onClick={() => setPart(k)}>{LOOK_NAMES[k]}</button>)}
-          </div>
+          {item && (
+            <div className="part-scope">
+              <button type="button" aria-pressed={one} onClick={() => setWholePage(false)}>{label(item.type)}</button>
+              <button type="button" aria-pressed={!one} onClick={() => setWholePage(true)}>Whole page</button>
+            </div>
+          )}
+          <PartPicker kinds={kinds} value={current} onChoose={setPart} />
           <p className="side-hint">
-            {!item ? 'Click something on your page, then pick a style for it.' : suits ? (current === 'button' && item.props.secondText ? 'This changes both buttons. To style one, first press “Make every part movable” on the right.' : `Styling: ${label(item.type)}. Only what you clicked changes.`) : `${label(item.type)} has no ${LOOK_NAMES[current].toLowerCase()}. Click a part of your page that does.`}
+            {one
+              ? current === 'button' && item.props.secondText
+                ? 'This changes both buttons. To style one, first press “Make every part movable” on the right.'
+                : 'Only what you clicked changes.'
+              : holders.length
+                ? `A style here goes to all ${holders.length} section${holders.length > 1 ? 's' : ''} on this page that have it. To change just one, click it first.`
+                : `This page has no ${LOOK_NAMES[current].toLowerCase()} yet. Add one from “Add new”.`}
           </p>
           <div className="look-grid">
             {[['', 'Default'] as const, ...Object.entries(LOOKS[current]).map(([key, l]) => [key, l.label] as const)].map(([key, name]) => (
-              <button key={key} type="button" disabled={!suits} aria-pressed={suits && (design.looks?.[current] ?? '') === key} onClick={() => style(key)}>
+              <button key={key} type="button" disabled={!one && !holders.length} aria-pressed={chosenStyle === key} onClick={() => style(key)}>
                 <Sample kind={current} look={key} css={library.css} />
                 {name}
               </button>
