@@ -21,8 +21,28 @@ export function SiteFooter({ groups }: { groups: Array<{ name: string; id: strin
           </nav>
         ))}
       </div>
-      <p className="mk-wrap mk-giant" aria-hidden="true">Make it yours.</p>
-      <p className="mk-wrap mk-small">© {new Date().getFullYear()} Website Platform</p>
+      <Link href="/create" className="mk-wrap mk-giant" aria-label="Make it yours: start your website">
+        <svg viewBox="0 0 1000 190" aria-hidden="true">
+          <defs>
+            <linearGradient id="mk-giant-ink" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#ffffff" />
+              <stop offset=".55" stopColor="#a797ff" />
+              <stop offset="1" stopColor="#d8f94b" />
+            </linearGradient>
+          </defs>
+          <text x="0" y="146" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="url(#mk-giant-ink)">Make it yours.</text>
+        </svg>
+        <span>Start your website <b aria-hidden="true">→</b></span>
+      </Link>
+      <div className="mk-wrap mk-base">
+        <p>© {new Date().getFullYear()} Website Platform</p>
+        <nav aria-label="Quick links">
+          <Link href="/designs">Designs</Link>
+          <Link href="/how-it-works">How to use it</Link>
+          <Link href="/enquire">Contact</Link>
+          <a href="#content">Back to top ↑</a>
+        </nav>
+      </div>
     </footer>
   );
 }
