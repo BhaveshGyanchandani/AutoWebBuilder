@@ -29,6 +29,18 @@ describe('templates, websites, pages (e2e)', () => {
     return http().post('/api/websites').set(auth(t)).send(body);
   }
 
+  describe('public demo shops', () => {
+    it('serves a design with sample products to visitors who are not signed in', async () => {
+      const home = await http().get('/api/demos/bakery-02').expect(200);
+      expect(home.text).toContain('Demo shop with sample products');
+      expect(home.text).toContain('href="/demos/bakery-02/product/"');
+      await http().get('/api/demos/bakery-02/product/').expect(200);
+      await http().get('/api/demos/instrument-01/shop').expect(200);
+      await http().get('/api/demos/business-01').expect(404);
+      await http().get('/api/demos/bakery-02/nothing-here').expect(404);
+    });
+  });
+
   describe('template registry (Step 5)', () => {
     it('requires authentication', async () => {
       await http().get('/api/templates').expect(401);

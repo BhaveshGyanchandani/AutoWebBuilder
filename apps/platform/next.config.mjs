@@ -6,7 +6,11 @@ const nextConfig = {
   reactStrictMode: true,
   // Same-origin API access: the httpOnly refresh cookie then belongs to the dashboard origin and no CORS is needed.
   async rewrites() {
-    return [{ source: '/api/:path*', destination: `${API_URL}/api/:path*` }];
+    return [
+      { source: '/api/:path*', destination: `${API_URL}/api/:path*` },
+      // The demo shops on the public website are built by the API.
+      { source: '/demos/:path*', destination: `${API_URL}/api/demos/:path*` },
+    ];
   },
   async headers() {
     return [
@@ -18,6 +22,8 @@ const nextConfig = {
           { key: 'X-Frame-Options', value: 'DENY' },
         ],
       },
+      // The public website shows the demo shops in frames of its own.
+      { source: '/demos/:path*', headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }] },
     ];
   },
 };

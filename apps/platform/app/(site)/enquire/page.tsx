@@ -1,10 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState, type FormEvent } from 'react';
-import { api } from '../../lib/api';
-import { errorText } from '../../lib/hooks';
-import type { Branch } from '../../lib/tree';
+import { api } from '../../../lib/api';
+import { errorText } from '../../../lib/hooks';
+import type { Branch } from '../../../lib/tree';
 
 export default function EnquirePage() {
   const [tree, setTree] = useState<Branch[]>([]);
@@ -30,9 +29,17 @@ export default function EnquirePage() {
   }
 
   return (
-    <main className="auth">
-      <p><Link href="/">← Home</Link></p>
-      <h1>Enquire</h1>
+    <div className="mk-wrap mk-split mk-contact">
+      <div>
+        <h1>Tell us about your shop</h1>
+        <p className="mk-lead">Ask a question, or tell us what you need and we will get back to you.</p>
+        <ul className="mk-list">
+          <li>Help choosing a design</li>
+          <li>Questions about setting up your products</li>
+          <li>Prices and anything else</li>
+        </ul>
+      </div>
+      <div>
       {sent ? (
         <p className="okmsg">Thank you. We have your message and will be in touch.</p>
       ) : (
@@ -52,6 +59,7 @@ export default function EnquirePage() {
           <button className="btn" disabled={busy}>{busy ? 'Sending…' : 'Send enquiry'}</button>
         </form>
       )}
-    </main>
+      </div>
+    </div>
   );
 }

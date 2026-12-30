@@ -1,0 +1,77 @@
+/**
+ * Live demo shops for the public website: every design built with sample products, exactly as the
+ * publisher builds a customer's site. Nothing here is read from or written to the database.
+ */
+import { Controller, Get, NotFoundException, Param, Res } from '@nestjs/common';
+import { SkipThrottle } from '@nestjs/throttler';
+import { TEMPLATE_DEFINITIONS, VERTICALS, buildSite, type SiteData, type SiteFile } from '@website-platform/templates';
+import type { Response } from 'express';
+import { Public } from '../common/decorators/public.decorator';
+
+const SHOPS: Record<string, { company: string; categories: string[]; products: Array<[string, number]> }> = {
+  bakery: {
+    company: 'Golden Crust',
+    categories: ['Breads', 'Cakes', 'Pastries'],
+    products: [['Country sourdough', 220], ['Chocolate truffle cake', 850], ['Butter croissant', 120], ['Rye loaf', 240], ['Vanilla cupcakes', 320], ['Cinnamon bun', 140], ['Focaccia', 260], ['Fruit tart', 380], ['Choco chip cookies', 180]],
+  },
+  instruments: {
+    company: 'Resonance',
+    categories: ['Strings', 'Keys & drums', 'Studio'],
+    products: [['Acoustic guitar', 8500], ['Digital piano', 32000], ['Snare drum', 6400], ['Studio microphone', 5200], ['Practice amp', 7800], ['Violin outfit', 9800], ['Headphones', 3400], ['Student flute', 6900], ['Bass guitar', 14500]],
+  },
+  general: {
+    company: 'Everyday Store',
+    categories: ['Home', 'Gifts', 'Essentials'],
+    products: [['Ceramic mug', 450], ['Linen tote', 650], ['Scented candle', 520], ['Desk lamp', 1850], ['Notebook set', 380], ['Water bottle', 720], ['Cushion cover', 560], ['Wall clock', 1450], ['Gift box', 990]],
+  },
+};
+
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+function demoSite(templateId: string): SiteData | null {
+  const vertical = VERTICALS.find((v) => (v.templates as readonly string[]).includes(templateId));
+  if (!vertical || !TEMPLATE_DEFINITIONS.some((t) => t.metadata.id === templateId)) return null;
+  const shop = SHOPS[vertical.id]!;
+  const categories = shop.categories.map((name, i) => ({ id: `c${i}`, name, slug: slug(name), description: null, count: 0 }));
+  const products = shop.products.map(([name, price], i) => {
+    const category = categories[i % categories.length]!;
+    category.count += 1;
+    return {
+      id: `p${i}`, slug: slug(name), name, description: `${name} from ${shop.company}. This is a sample product.`, sku: `DEMO-${i}`,
+      price: price.toFixed(2), discountPrice: null, image: null, images: [], category, attributes: null, inStock: true, stock: 'in' as const,
+      createdAt: new Date(Date.UTC(2026, 0, 30 - i)).toISOString(),
+    };
+  });
+  return { websiteId: 'demo', apiUrl: '', products, categories, config: { templateId, companyName: shop.company, businessType: vertical.label, currency: 'INR', theme: {}, content: {} } };
+}
+
+// A design's demo only changes when the code does, so it is built once per server.
+const built = new Map<string, Map<string, SiteFile>>();
+
+function demoFiles(templateId: string) {
+  let files = built.get(templateId);
+  if (!files) {
+    const site = demoSite(templateId);
+    if (!site) return null;
+    files = new Map(buildSite(site, { mode: 'preview', basePath: `/demos/${templateId}` }).map((f) => [f.path, f]));
+    built.set(templateId, files);
+  }
+  return files;
+}
+
+/** Served to visitors at /demos/... (the dashboard forwards that address here). */
+@Public()
+@SkipThrottle()
+@Controller('demos')
+export class DemosController {
+  @Get([':templateId', ':templateId/*path'])
+  serve(@Param('templateId') templateId: string, @Param('path') rest: string[] | string | undefined, @Res() res: Response) {
+    const files = demoFiles(templateId);
+    const path = (Array.isArray(rest) ? rest.join('/') : (rest ?? '')).replace(/\/+$/, '');
+    const file = files?.get(path) ?? files?.get(path ? `${path}/index.html` : 'index.html');
+    if (!file) throw new NotFoundException();
+    const type = file.path.endsWith('.html') ? 'text/html' : file.path.endsWith('.css') ? 'text/css' : file.path.endsWith('.js') ? 'text/javascript' : file.path.endsWith('.xml') ? 'application/xml' : 'text/plain';
+    const content = type === 'text/html' ? String(file.content).replace('Preview: this site is not published yet', 'Demo shop with sample products · checkout is switched off') : file.content;
+    res.set({ 'Content-Type': `${type}; charset=utf-8`, 'X-Robots-Tag': 'noindex' }).send(content);
+  }
+}

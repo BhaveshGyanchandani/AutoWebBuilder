@@ -31,3 +31,12 @@
   /* Status badges */
   --ok-soft:#dcfce7;--ok-ink:#166534;--warn-soft:#fef3c7;--warn-ink:#92400e;--bad-soft:#fee2e2;--bad-ink:#991b1b;--info-soft:#dbeafe;--info-ink:#1e40af;
 }
+
+/* ---- the public website: paper, ink and one brick red. Light in every mode, like print. ---- */
+.mk{
+  --bg:#f4f0e6;--panel:#fbf8f1;--text:#1d1b16;--muted:#57524a;--line:#cfc7b4;
+  --primary:#a8391a;--primary-dark:#86290f;--on-primary:#fff;--ok:#2f6b3a;
+  --button-bg:var(--text);--button-bg-hover:var(--primary);--button-text:var(--bg);
+  --art-bg:#e9e2d2;
+  color-scheme:light;color:var(--text);background:var(--bg);
+}
