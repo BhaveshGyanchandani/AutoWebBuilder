@@ -5,6 +5,7 @@
  */
 import type { ShopKind } from '../storefront-kit/scenes';
 import type { BlockData } from './blocks';
+import { unpair } from './presets';
 import type { Design } from './design';
 
 type Props = Record<string, unknown>;
@@ -26,7 +27,7 @@ function kit(id: Id, kind: ShopKind) {
     cols: (parts: BlockData[][], valign = 'center') => b('Columns', { columns: parts.length === 3 ? '3' : '2', valign, first: parts[0] ?? [], second: parts[1] ?? [], third: parts[2] ?? [] }),
     heading: (title: string, subtitle = '', align = 'center', size = 'large', design?: Design) => b('Heading', { title, subtitle, size, align }, design),
     text: (text: string, align = 'center', size = 'normal', format = 'paragraph', design?: Design) => b('Text', { text, size, format, align }, design),
-    button: (label: string, link: string, align = 'center', variant = 'solid', secondLabel = '', secondLink = '') => b('Button', { label, link, secondLabel, secondLink, variant, align }),
+    button: (label: string, link: string, align = 'center', variant = 'solid', secondLabel = '', secondLink = '') => unpair([b('Button', { label, link, secondLabel, secondLink, variant, align })], id)[0]!,
     picture: (shape = 'natural', art: ShopKind = kind, width = 'full') => b('Image', { image: '', art, alt: '', caption: '', shape, width, align: 'center' }),
     space: (size = 'small') => b('Spacer', { size }),
   };

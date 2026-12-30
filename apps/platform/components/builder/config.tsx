@@ -47,7 +47,8 @@ const SPECS: Record<string, Spec> = {
   },
   Heading: { label: 'Heading', fields: { subtitle: text('Small line above'), title: text('Heading'), size: options('Size', [['hero', 'Page headline'], ['large', 'Large'], ['medium', 'Medium']]), align }, defaults: { title: 'Your heading', subtitle: '', size: 'large', align: 'left' } },
   Text: { label: 'Description', fields: { text: area('Text (empty line: new paragraph; in a list, one item per line)'), format: options('Format', [['paragraph', 'Paragraph'], ['quote', 'Quote'], ['list', 'Bullet list']]), size: options('Size', [['normal', 'Normal'], ['large', 'Large']]), align }, defaults: { text: 'Tell your customers more here.', format: 'paragraph', size: 'normal', align: 'left' } },
-  Button: { label: 'Button', fields: { label: text('Words on the button'), link: link('Opens'), secondLabel: text('Second button (optional)'), secondLink: link('Second button opens'), variant: options('Style', [['solid', 'Filled'], ['outline', 'Outline'], ['light', 'Light']]), align }, defaults: { label: 'Contact us', link: '/contact/', secondLabel: '', secondLink: '', variant: 'solid', align: 'left' } },
+  Button: { label: 'Button', fields: { label: text('Words on the button'), link: link('Opens'), variant: options('Style', [['solid', 'Filled'], ['outline', 'Outline'], ['light', 'Light']]), align }, defaults: { label: 'Contact us', link: '/contact/', secondLabel: '', secondLink: '', variant: 'solid', align: 'left' } },
+  ButtonRow: { label: 'Row of buttons', fields: { content: { type: 'slot' }, align }, defaults: { content: [], align: 'left' } },
   Image: {
     label: 'Single picture',
     fields: { image, art, alt: text('Describe the picture'), caption: text('Caption'), shape: options('Shape', [['natural', 'Original'], ['wide', 'Wide'], ['square', 'Square'], ['tall', 'Tall'], ['circle', 'Circle']]), width: options('Width', [['small', 'Small'], ['medium', 'Medium'], ['full', 'Full width']]), align },
@@ -101,7 +102,11 @@ const VARIANTS: Record<string, { base: string; label: string; defaults: () => Re
   TextQuote: { base: 'Text', label: 'Quote', defaults: () => ({ format: 'quote', text: 'The best shop in town.' }) },
   TextList: { base: 'Text', label: 'Bullet list', defaults: () => ({ format: 'list', text: 'First point\nSecond point\nThird point' }) },
   ButtonOutline: { base: 'Button', label: 'Outline button', defaults: () => ({ variant: 'outline' }) },
-  ButtonPair: { base: 'Button', label: 'Two buttons', defaults: () => ({ secondLabel: 'See products', secondLink: '/product/' }) },
+  ButtonPair: {
+    base: 'ButtonRow',
+    label: 'Two buttons',
+    defaults: () => ({ content: [['Contact us', '/contact/', 'solid'], ['See products', '/product/', 'outline']].map(([label, to, variant]) => ({ type: 'Button', props: { id: `Button-${uid()}`, label, link: to, variant, align: 'left', secondLabel: '', secondLink: '' } })) }),
+  },
   ImageCircle: { base: 'Image', label: 'Round picture', defaults: () => ({ shape: 'circle', width: 'small' }) },
   ImageWide: { base: 'Image', label: 'Wide picture', defaults: () => ({ shape: 'wide' }) },
   CollageBento: { base: 'Collage', label: 'Bento', defaults: () => ({ layout: 'bento' }) },
@@ -128,14 +133,17 @@ export function toSaved(blocks: unknown): BlockData[] {
   });
 }
 
-/** Which parts of each block have ready-made looks. Containers reach everything inside them. */
-const EVERY_LOOK: LookKind[] = ['section', 'heading', 'button', 'card', 'image'];
-const LOOKS_FOR: Record<string, LookKind[]> = {
-  Heading: ['heading', 'section'], Text: ['section'], Button: ['button', 'section'], Image: ['image', 'section'], Collage: ['image', 'heading', 'section'],
-  Spacer: ['section'], Divider: [], Cards: ['card', 'heading', 'section'], Reviews: ['card', 'heading', 'section'], Faq: ['heading', 'section'],
-  PriceList: ['heading', 'section'], Hours: ['heading', 'section'], Team: ['image', 'heading', 'section'], Banner: ['button', 'heading', 'section'],
-  Stats: ['heading', 'section'], Steps: ['heading', 'section'], Plans: ['button', 'heading', 'section'], Marquee: ['section'],
-  Products: ['card', 'image', 'button', 'heading', 'section'], Categories: ['image', 'heading', 'section'],
+/** Which parts of each block have ready-made styles. Containers reach everything inside them. */
+export const EVERY_LOOK: LookKind[] = ['section', 'button', 'heading', 'text', 'label', 'card', 'product', 'category', 'image', 'gallery', 'review', 'price', 'faq', 'stat', 'steps', 'list', 'team', 'marquee', 'divider'];
+export const LOOKS_FOR: Record<string, LookKind[]> = {
+  Hero: ['button', 'heading', 'label', 'text', 'image', 'section'], ImageText: ['button', 'heading', 'label', 'text', 'image', 'section'],
+  Heading: ['heading', 'label', 'section'], Text: ['text', 'section'], ButtonRow: ['button', 'section'], Button: ['button', 'section'], Image: ['image', 'section'],
+  Collage: ['gallery', 'image', 'heading', 'section'], Spacer: ['section'], Divider: ['divider'],
+  Cards: ['card', 'heading', 'label', 'section'], Reviews: ['review', 'card', 'heading', 'section'], Faq: ['faq', 'heading', 'label', 'section'],
+  PriceList: ['list', 'heading', 'label', 'section'], Hours: ['list', 'heading', 'label', 'section'], Team: ['team', 'image', 'heading', 'section'],
+  Banner: ['button', 'heading', 'section'], Stats: ['stat', 'heading', 'section'], Steps: ['steps', 'heading', 'label', 'section'],
+  Plans: ['price', 'button', 'heading', 'section'], Marquee: ['marquee', 'section'],
+  Products: ['product', 'card', 'image', 'button', 'heading', 'section'], Categories: ['category', 'image', 'heading', 'section'],
 };
 
 export function builderConfig(env: BuilderEnv): Config {

@@ -7,7 +7,11 @@
 import { usePuck } from '@puckeditor/core';
 import type { BlockData } from '@website-platform/templates/dist/builder/blocks';
 import { PAGE_TEMPLATES, SECTION_TEMPLATES, withNewIds } from '@website-platform/templates/dist/builder/library';
+import { unpair } from '@website-platform/templates/dist/builder/presets';
+import { LOOK_NAMES, LOOKS, type LookKind } from '@website-platform/templates/dist/builder/looks';
 import { useContext, useMemo, useState } from 'react';
+import { EVERY_LOOK, LOOKS_FOR } from './config';
+import { Sample, type Chosen } from './LookPicker';
 import { LibraryContext, Thumb, uid } from './Gallery';
 
 const ROOT = 'root:default-content';
@@ -47,12 +51,20 @@ function kindOf(block: BlockData): string {
   return 'Words';
 }
 
+/** The kinds of component inside a block: a container offers only what it really holds. */
+function partsOf(block: BlockData): LookKind[] {
+  const inside = Object.values(block.props).flatMap((v) => (Array.isArray(v) ? (v as BlockData[]).filter((b) => b.type) : []));
+  if (!['Section', 'Columns', 'ButtonRow'].includes(block.type)) return LOOKS_FOR[block.type] ?? EVERY_LOOK;
+  return [...new Set<LookKind>([...inside.flatMap(partsOf), 'section'])];
+}
+
 const canvas = () => document.querySelector<HTMLIFrameElement>('#preview-frame')?.contentDocument;
 
 export function SidePanel() {
   const library = useContext(LibraryContext);
-  const { appState, dispatch, config } = usePuck();
-  const [tab, setTab] = useState<'page' | 'add'>('page');
+  const { appState, dispatch, config, selectedItem } = usePuck();
+  const [tab, setTab] = useState<'page' | 'add' | 'styles'>('page');
+  const [part, setPart] = useState<LookKind | null>(null);
   const [group, setGroup] = useState(SECTION_TEMPLATES[0]!.group);
   const [search, setSearch] = useState('');
   const kind = library?.env.kind;
@@ -85,7 +97,7 @@ export function SidePanel() {
 
   /** Below the chosen section, or at the bottom of the page. */
   function insert(blocks: BlockData[], replace = false) {
-    const fresh = blocks.map((b) => withNewIds(b, uid));
+    const fresh = unpair(blocks, uid).map((b) => withNewIds(b, uid));
     const next = replace ? [] : [...content];
     next.splice(!replace && chosen >= 0 ? chosen + 1 : next.length, 0, ...fresh);
     change(next);
@@ -100,6 +112,21 @@ export function SidePanel() {
     choose(item!.props.id, 300);
   };
 
+  // Components: the styles that suit whatever is chosen on the page.
+  const item = selectedItem as unknown as BlockData | null;
+  const fits = item ? partsOf(item) : [];
+  const current = part ?? fits.find((k) => k !== 'section') ?? fits[0] ?? 'button';
+  const design = (item?.props.design ?? {}) as { looks?: Chosen };
+  const suits = fits.includes(current);
+
+  function style(key: string) {
+    if (!item || !selected) return;
+    const looks: Chosen = { ...design.looks, [current]: key };
+    if (!key) delete looks[current];
+    const data = { ...item, props: { ...item.props, design: { ...design, looks } } };
+    dispatch({ type: 'replace', destinationIndex: selected.index, destinationZone: selected.zone ?? ROOT, data: data as never });
+  }
+
   const wanted = search.trim().toLowerCase();
   const shown = group === MINE && !wanted
     ? library.saved.map((s) => ({ key: s.id, group: MINE, name: s.name, blocks: [s.block] }))
@@ -110,6 +137,7 @@ export function SidePanel() {
       <div className="side-tabs" role="tablist">
         <button type="button" role="tab" aria-selected={tab === 'page'} onClick={() => setTab('page')}>My page ({content.length})</button>
         <button type="button" role="tab" aria-selected={tab === 'add'} onClick={() => setTab('add')}>Add new</button>
+        <button type="button" role="tab" aria-selected={tab === 'styles'} onClick={() => setTab('styles')}>Components</button>
       </div>
 
       {tab === 'page' && (
@@ -133,6 +161,25 @@ export function SidePanel() {
           </ol>
           {!content.length && <p className="side-hint">This page is empty.</p>}
           <button type="button" className="side-add" onClick={() => setTab('add')}>+ Add a section</button>
+        </>
+      )}
+
+      {tab === 'styles' && (
+        <>
+          <div className="side-chips">
+            {[...EVERY_LOOK].sort((a, b) => Number(fits.includes(b)) - Number(fits.includes(a))).map((k) => <button key={k} type="button" aria-pressed={k === current} className={fits.includes(k) ? 'fits' : ''} onClick={() => setPart(k)}>{LOOK_NAMES[k]}</button>)}
+          </div>
+          <p className="side-hint">
+            {!item ? 'Click something on your page, then pick a style for it.' : suits ? (current === 'button' && item.props.secondText ? 'This changes both buttons. To style one, first press “Make every part movable” on the right.' : `Styling: ${label(item.type)}. Only what you clicked changes.`) : `${label(item.type)} has no ${LOOK_NAMES[current].toLowerCase()}. Click a part of your page that does.`}
+          </p>
+          <div className="look-grid">
+            {[['', 'Default'] as const, ...Object.entries(LOOKS[current]).map(([key, l]) => [key, l.label] as const)].map(([key, name]) => (
+              <button key={key} type="button" disabled={!suits} aria-pressed={suits && (design.looks?.[current] ?? '') === key} onClick={() => style(key)}>
+                <Sample kind={current} look={key} css={library.css} />
+                {name}
+              </button>
+            ))}
+          </div>
         </>
       )}
 

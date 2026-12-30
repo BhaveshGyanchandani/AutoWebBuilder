@@ -1,3 +1,4 @@
+import { unpair } from '../builder/presets';
 import { VERTICALS } from '../verticals';
 import { typeCss } from '../builder/type';
 import { LOOKS, looksCss } from '../builder/looks';
@@ -247,6 +248,12 @@ describe('style library', () => {
     }
   });
 
+  it('the server keeps a choice of every kind of component', () => {
+    const all = Object.fromEntries(Object.entries(LOOKS).map(([kind, looks]) => [kind, Object.keys(looks)[0]!]));
+    expect(saveStyleSchema.parse({ looks: all }).looks).toEqual(all);
+    expect(Object.keys(LOOKS).flatMap((kind) => Object.keys(LOOKS[kind as keyof typeof LOOKS]).filter((key) => key.length > 20))).toEqual([]);
+  });
+
   it('ignores a look it does not have', () => {
     expect(looksCss({ button: 'x}body{display:none', nope: 'pill', heading: 'toString' })).toBe('');
     expect(styleCss({ looks: { button: 'pill' } })).toContain('.btn{border-radius:99px}');
@@ -310,5 +317,18 @@ describe('section and page designs', () => {
   it('keeps every design through the server check', () => {
     let n = 0;
     for (const section of SECTION_TEMPLATES) expect(() => layoutSchema.parse({ content: [section.build(() => String(++n))] })).not.toThrow();
+  });
+});
+
+describe('two buttons', () => {
+  const pair = { type: 'Button', props: { id: 'Button-1', label: 'Order', link: '/shop/', secondLabel: 'Visit', secondLink: '/contact/', variant: 'solid', align: 'center' } };
+
+  it('become two separate buttons in a row, wherever they are', () => {
+    let n = 0;
+    const [section] = unpair([{ type: 'Section', props: { id: 'S', content: [pair] } }], () => String(++n));
+    const row = (section!.props.content as Array<{ type: string; props: Record<string, any> }>)[0]!;
+    expect(row.type).toBe('ButtonRow');
+    expect(row.props.content.map((b: any) => [b.props.label, b.props.variant])).toEqual([['Order', 'solid'], ['Visit', 'outline']]);
+    expect(() => layoutSchema.parse({ content: [section] })).not.toThrow();
   });
 });

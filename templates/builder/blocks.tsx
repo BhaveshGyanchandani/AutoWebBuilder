@@ -131,6 +131,12 @@ const ButtonBlock = ({ env, ...p }: Props) => (
   </div>
 );
 
+/** Separate buttons side by side. */
+const ButtonRow = (p: Props) => {
+  const Content = p.content as ((slot: { className?: string }) => ReactElement) | undefined;
+  return <div className={`b-buttons wrap ${align(p.align)}`}>{Content ? <Content className="b-buttons-in" /> : null}</div>;
+};
+
 const ImageBlock = (p: Props) => (
   <figure className={`b-block wrap b-figure w-${pick(p.width, ['small', 'medium', 'full'], 'full')} ${align(p.align)}`}>
     <Picture url={p.image} art={p.art} scene="story" alt={s(p.alt)} shape={p.shape} />
@@ -390,10 +396,10 @@ const Spacer = (p: Props) => <div className={`b-space sp-${pick(p.size, ['small'
 const Divider = () => <div className="wrap"><hr className="b-rule" /></div>;
 
 export const BLOCKS: Record<string, (p: Props) => ReactElement> = {
-  Hero, Heading, Text, Button: ButtonBlock, Image: ImageBlock, Collage, ImageText, Cards, Reviews, Faq, PriceList, Hours, Team, Banner, Stats, Steps, Plans, Marquee, Products, Categories, Section, Columns, Spacer, Divider,
+  Hero, Heading, Text, Button: ButtonBlock, ButtonRow, Image: ImageBlock, Collage, ImageText, Cards, Reviews, Faq, PriceList, Hours, Team, Banner, Stats, Steps, Plans, Marquee, Products, Categories, Section, Columns, Spacer, Divider,
 };
 /** Props that hold nested blocks. */
-export const SLOTS: Record<string, string[]> = { Section: ['content'], Columns: ['first', 'second', 'third'] };
+export const SLOTS: Record<string, string[]> = { Section: ['content'], Columns: ['first', 'second', 'third'], ButtonRow: ['content'] };
 
 const blocksIn = (v: unknown): BlockData[] => list(v).filter((b) => typeof b.type === 'string' && !!b.props && typeof b.props === 'object') as unknown as BlockData[];
 
@@ -438,6 +444,10 @@ export function layoutCss(doc: LayoutDocument): string {
 }
 
 export const builderCss = `
+.b-buttons,.b-buttons-in{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.b-buttons{margin-block:14px}.b-buttons-in{width:100%}
+.b-buttons.al-center,.al-center .b-buttons-in{justify-content:center}.b-buttons.al-right,.al-right .b-buttons-in{justify-content:flex-end}
+.b-buttons .b-block{margin:0;padding:0;max-width:none}.b-buttons .cta-row{margin:0}
+.tone-brand .b-buttons .btn.ghost,.tone-dark .b-buttons .btn.ghost{background:transparent;color:#fff;border-color:#fff}
 .b-stats{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));text-align:center}
 .b-stats strong{display:block;font:600 clamp(2.2rem,5vw,3.6rem)/1.05 var(--serif)}.b-stats span{opacity:.75}
 .b-steps{list-style:none;padding:0;counter-reset:step;display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}

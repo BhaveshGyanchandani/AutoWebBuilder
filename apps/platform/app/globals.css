@@ -180,3 +180,27 @@ label.check{margin:4px 0 12px}label.check input{width:auto}
 .side-card .gallery-thumb{height:150px}.side-card .gallery-thumb iframe{left:0;transform-origin:top left;transform:scale(.22)}
 @container (max-width:225px){.side-card .gallery-thumb{height:112px}.side-card .gallery-thumb iframe{transform:scale(.16)}}
 @container (min-width:265px){.side-card .gallery-thumb{height:170px}.side-card .gallery-thumb iframe{transform:scale(.245)}}
+
+/* Design settings of a section: grouped cards */
+.design-field{display:grid;gap:8px}
+.design-field h4{margin:8px 0 0;font-size:11px;letter-spacing:.09em;text-transform:uppercase;opacity:.55}
+.design-field .design-panel{border:1px solid var(--tool-line);border-radius:10px;background:var(--tool-bg);color:var(--tool-text);margin:0;padding:0;overflow:hidden}
+.design-field .design-panel[open]{border-color:var(--primary)}
+.design-field .design-panel>summary{display:flex;align-items:center;gap:10px;padding:10px;margin:0;cursor:pointer;list-style:none}
+.design-panel>summary::-webkit-details-marker{display:none}
+.design-panel>summary:hover{background:color-mix(in srgb,var(--primary) 8%,transparent)}
+.design-panel>summary i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:color-mix(in srgb,var(--primary) 12%,transparent);font-style:normal;font-size:14px;font-weight:700}
+.design-panel>summary span{display:grid;min-width:0;line-height:1.35;margin:0}
+.design-panel>summary strong{font-size:14px}.design-panel>summary small{font-size:12px;font-weight:400;opacity:.65}
+.design-panel>summary em{font-style:normal;font-size:10px;font-weight:700;padding:2px 6px;border-radius:99px;background:var(--button-bg);color:var(--button-text);margin-left:auto}
+.design-panel>summary::after{content:"›";margin-left:auto;font-size:20px;line-height:1;opacity:.5;transition:transform .15s}
+.design-panel>summary em+*,.design-panel>summary em~::after{margin-left:0}
+.design-panel[open]>summary::after{transform:rotate(90deg)}
+.design-panel-body{border-top:1px solid var(--tool-line);padding:10px}
+.design-panel-body input[type=file]{width:100%;font-size:12px}
+
+.side-panel .side-tabs{grid-template-columns:repeat(3,1fr);top:-12px;margin:-12px -12px 0;padding:12px 12px 4px}
+.side-panel .side-tabs button{padding:9px 4px}
+.side-panel .side-chips button.fits:not([aria-pressed=true]){border-color:var(--primary)}
+.side-panel .look-grid{grid-template-columns:1fr 1fr;padding:0}
+.side-panel .look-grid button[aria-pressed=true]{border:2px solid var(--primary)}

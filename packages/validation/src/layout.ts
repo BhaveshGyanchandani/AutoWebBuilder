@@ -15,7 +15,8 @@ const id = z.string().max(80);
 const hex = z.string().regex(/^$|^#[0-9a-fA-F]{6}$/).optional();
 const lookKey = z.string().max(20).optional();
 /** Keys into the style library (templates/builder/looks.ts), which ignores any it does not have. */
-const looks = z.object({ button: lookKey, heading: lookKey, card: lookKey, image: lookKey, section: lookKey, header: lookKey, footer: lookKey }).optional();
+const LOOK_KINDS = ['button', 'heading', 'text', 'label', 'card', 'product', 'category', 'image', 'gallery', 'review', 'price', 'faq', 'stat', 'steps', 'list', 'team', 'marquee', 'divider', 'section', 'form', 'header', 'footer'] as const;
+const looks = z.object(Object.fromEntries(LOOK_KINDS.map((kind) => [kind, lookKey])) as Record<(typeof LOOK_KINDS)[number], typeof lookKey>).optional();
 const word = z.string().max(12).optional();
 const typeValue = z.object({ font: word, size: z.number().min(11).max(140).nullish(), weight: word, italic: word, case: word, spacing: word, line: word }).optional();
 /** Keys into the lists in templates/builder/type.ts, which ignores any it does not have. */
@@ -63,6 +64,7 @@ const block = z.lazy(() =>
     of('Steps', { title: short, subtitle: short, tone, items: z.array(z.object({ title: short, text: long })).max(12).default([]) }),
     of('Plans', { title: short, subtitle: short, tone, items: z.array(z.object({ name: short, price: short, features: long, buttonText: short, buttonLink: link })).max(6).default([]) }),
     of('Marquee', { tone, items: z.array(z.object({ title: short })).max(12).default([]) }),
+    of('ButtonRow', { align, content: blocks.default([]) }),
     of('Banner', { title: short, text: long, buttonText: short, buttonLink: link }),
     of('Products', { title: short, text: long, count: z.coerce.number().int().min(1).max(24).default(8), tone }),
     of('Categories', { title: short, text: long, tone, view: z.enum(['tiles', 'circles', 'menu']).default('tiles') }),

@@ -5,6 +5,7 @@ import { FONTS, styleCss, type SiteStyle } from '@website-platform/templates/dis
 import { PARTS } from '@website-platform/templates/dist/theme/colours';
 import { useState } from 'react';
 import { api } from '../../lib/api';
+import { LOOKS, type LookKind } from '@website-platform/templates/dist/builder/looks';
 import { LookPicker } from './LookPicker';
 import { TypeControls } from './TypeControls';
 import { errorText } from '../../lib/hooks';
@@ -98,7 +99,7 @@ export function StylePanel({ websiteId, value, designCss, onChange, onCancel, on
       <h4>Fonts and sizes</h4>
       <TypeControls value={value.type ?? {}} onChange={(type) => onChange({ ...value, type })} />
       <h4>Ready-made looks</h4>
-      <LookPicker kinds={['button', 'heading', 'card', 'image', 'section', 'header', 'footer']} value={value.looks ?? {}} onChange={(looks) => onChange({ ...value, looks })} css={`${designCss}${styleCss({ ...value, looks: {} })}`} />
+      <LookPicker kinds={Object.keys(LOOKS) as LookKind[]} value={value.looks ?? {}} onChange={(looks) => onChange({ ...value, looks })} css={`${designCss}${styleCss({ ...value, looks: {} })}`} />
       <p className="muted">Header and footer looks show in Preview.</p>
       <details>
         <summary>Colours for separate parts</summary>

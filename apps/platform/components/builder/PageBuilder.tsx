@@ -13,7 +13,8 @@ import { api } from '../../lib/api';
 import { errorText } from '../../lib/hooks';
 import { builderConfig, toSaved } from './config';
 import { SidePanel } from './SidePanel';
-import { LibraryContext, type Library, type SavedSection } from './Gallery';
+import { unpair } from '@website-platform/templates/dist/builder/presets';
+import { LibraryContext, uid, type Library, type SavedSection } from './Gallery';
 import { PageSettings, type SiteSettings } from './PageSettings';
 import { HistoryDialog } from './HistoryDialog';
 import { StylePanel } from './StylePanel';
@@ -96,6 +97,8 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
   useEffect(() => {
     api<Loaded>(`/websites/${websiteId}/layout?page=${page}`)
       .then((l) => {
+        // Older pages kept two buttons in one block; the editor works with them separately.
+        l.layout = { ...l.layout, content: unpair(l.layout.content, uid) };
         data.current = { content: l.layout.content, root: {} } as Data;
         saved.current = JSON.stringify(l.layout.content);
         setLoaded(l);
