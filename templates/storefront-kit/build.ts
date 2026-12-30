@@ -1,8 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ReactElement, ReactNode } from 'react';
 import type { TemplateDefinition, ThemeConfig } from '@website-platform/template-contract';
-import { renderBlocks, type LayoutDocument } from '../builder/blocks';
+import { layoutCss, renderBlocks, type LayoutDocument } from '../builder/blocks';
 import { customPages, menuFor, starterPage } from '../builder/site';
+import { styleCss } from '../builder/style';
 import { pageCount, paginate } from '../System_design_and_optimization/pagination';
 import { safeJson } from '../System_design_and_optimization/seo';
 import type { BuildContext, PageMeta, PublicCategory, PublicProduct, SiteData, TemplateFile, TemplateModule } from '../types';
@@ -52,6 +53,8 @@ interface Shell {
   page: string;
   body: ReactNode;
   head?: string;
+  /** Rules for this page's own block designs. */
+  css?: string;
 }
 
 function catalogEntry(p: PublicProduct) {
@@ -73,7 +76,9 @@ function catalogEntry(p: PublicProduct) {
 
 function buildStore(spec: StoreSpec, site: SiteData, build: BuildContext): TemplateFile[] {
   const ctx = makeCtx(site, build, spec.definition, spec.listing);
-  const { css, themeColor } = spec.style(site.config.theme);
+  const design = spec.style(site.config.theme);
+  const themeColor = design.themeColor;
+  const css = design.css + (spec.builderLayout ? styleCss(site.config.content.home?._layout?.style) : '');
   const pageSize = build.sd.pagination.pageSize;
   const abs = (path: string) => (build.siteUrl ? `${build.siteUrl}${path}` : undefined);
   const company = ctx.companyName;
@@ -104,7 +109,7 @@ function buildStore(spec: StoreSpec, site: SiteData, build: BuildContext): Templ
       mode: build.mode,
       catalogUrl: ctx.href('/assets/catalog.json'),
     });
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="${themeColor}"><style>${css}</style>${s.head ?? ''}</head><body data-page="${s.page}">${body}<script type="application/json" id="sf-config">${config}</script><script>${STOREFRONT_JS}</script></body></html>`;
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="${themeColor}"><style>${css}</style>${s.css ? `<style>${s.css}</style>` : ''}${s.head ?? ''}</head><body data-page="${s.page}">${body}<script type="application/json" id="sf-config">${config}</script><script>${STOREFRONT_JS}</script></body></html>`;
   };
 
   const files: TemplateFile[] = [];
@@ -118,7 +123,7 @@ function buildStore(spec: StoreSpec, site: SiteData, build: BuildContext): Templ
   const hero = layout?.content.find((b) => b?.type === 'Hero')?.props;
   const heading = typeof hero?.title === 'string' ? hero.title : ctx.text('home', 'hero', 'title');
   const summary = typeof hero?.text === 'string' ? hero.text : ctx.text('home', 'hero', 'description');
-  page('index.html', { page: 'home', body: layout ? renderBlocks(layout, { ctx, products, categories }) : spec.home(ctx, data) }, {
+  page('index.html', { page: 'home', css: layout ? layoutCss(layout) : '', body: layout ? renderBlocks(layout, { ctx, products, categories }) : spec.home(ctx, data) }, {
     title: `${company} · ${heading}`.slice(0, 70),
     description: summary,
     image: products[0]?.images[0]?.url,
@@ -198,7 +203,7 @@ function buildStore(spec: StoreSpec, site: SiteData, build: BuildContext): Templ
     const doc = builderData?.[`page-${extra.slug}`] as LayoutDocument | undefined;
     const document = doc && Array.isArray(doc.content) ? doc : starterPage(extra.title);
     const words = document.content.find((b) => typeof b?.props?.text === 'string' && b.props.text)?.props.text;
-    page(path, { page: extra.slug, body: renderBlocks(document, { ctx, products, categories }, extra.title) }, {
+    page(path, { page: extra.slug, css: layoutCss(document), body: renderBlocks(document, { ctx, products, categories }, extra.title) }, {
       title: `${extra.title} · ${company}`.slice(0, 70),
       description: typeof words === 'string' ? excerpt(words, 155) : `${extra.title} at ${company}.`,
       priority: 0.6,

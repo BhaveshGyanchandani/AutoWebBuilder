@@ -1,0 +1,33 @@
+/*
+ * THE global colour file for the dashboard and page builder.
+ *
+ * "Common" colours are shared. "Parts" point at a common colour with var(...); to give one part its
+ * own colour, replace the var(...) with a hex value. To make it common again, put the var(...) back.
+ */
+
+/* ---- common ---- */
+:root{
+  --bg:#f6f7f9;--panel:#fff;--text:#111827;--muted:#6b7280;--line:#e5e7eb;
+  --primary:#2563eb;--primary-dark:#1d4ed8;--on-primary:#fff;
+  --danger:#dc2626;--ok:#16a34a;--warn:#d97706;--radius:10px;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#0b1020;--panel:#141b2f;--text:#e5e7eb;--muted:#94a3b8;--line:#25304a;--primary:#3b82f6;--primary-dark:#60a5fa}
+}
+
+/* ---- parts ---- */
+:root{
+  --button-bg:var(--primary);--button-bg-hover:var(--primary-dark);--button-text:var(--on-primary);
+  --menu-active-bg:var(--primary);--menu-active-text:var(--on-primary);
+  --chip-active-bg:var(--primary);
+
+  /* Page builder pop-ups stay light in both modes, like the canvas beside them. */
+  --tool-bg:#fff;--tool-text:#181818;--tool-line:#bbb;--tool-accent:#2563eb;--tool-on-accent:#fff;--tool-checker:#eee;
+
+  /* Home page welcome banner */
+  --hero-from:#1e3a8a;--hero-to:#7c3aed;--hero-text:#fff;--hero-button-bg:#fff;--hero-button-text:#111827;--hero-button-hover:#e5e7eb;
+  --art-bg:#f4efe8;
+
+  /* Status badges */
+  --ok-soft:#dcfce7;--ok-ink:#166534;--warn-soft:#fef3c7;--warn-ink:#92400e;--bad-soft:#fee2e2;--bad-ink:#991b1b;--info-soft:#dbeafe;--info-ink:#1e40af;
+}

@@ -7,6 +7,7 @@
  */
 import type { ReactElement, ReactNode } from 'react';
 import type { PublicCategory, PublicProduct } from '../types';
+import { designClass, designCss } from './design';
 import { ProductGrid } from '../storefront-kit/components';
 import { phIndex, type Ctx } from '../storefront-kit/context';
 import { Icon } from '../storefront-kit/icons';
@@ -43,7 +44,7 @@ export function linkTo(ctx: Ctx, value: unknown): string | null {
 }
 
 const align = (v: unknown) => `al-${pick(v, ['left', 'center', 'right'], 'left')}`;
-const tone = (v: unknown) => `tone-${pick(v, ['plain', 'soft', 'brand', 'dark'], 'plain')}`;
+const tone = (v: unknown) => `tone-${pick(v, ['plain', 'soft', 'brand', 'dark', 'own1', 'own2', 'own3'], 'plain')}`;
 
 function Button({ env, label, link, variant }: { env: BuilderEnv; label: unknown; link: unknown; variant?: unknown }) {
   const href = linkTo(env.ctx, link);
@@ -92,25 +93,39 @@ function Hero({ env, primary, ...p }: Props & { primary?: boolean }) {
   );
 }
 
-const Heading = (p: Props) => {
-  const Tag = pick(p.size, ['large', 'medium'], 'large') === 'large' ? 'h2' : 'h3';
+const Heading = ({ primary, ...p }: Props & { primary?: boolean }) => {
+  const size = pick(p.size, ['hero', 'large', 'medium'], 'large');
+  const Tag = primary ? 'h1' : size === 'medium' ? 'h3' : 'h2';
   return (
-    <div className={`b-block wrap ${align(p.align)}`}>
+    <div className={`b-block wrap ${align(p.align)}${size === 'hero' ? ' b-hero-title' : ''}`}>
       {s(p.subtitle) && <p className="eyebrow">{s(p.subtitle)}</p>}
       <Tag>{s(p.title)}</Tag>
     </div>
   );
 };
 
-const Text = (p: Props) => (
-  <div className={`b-block wrap ${align(p.align)}`}>
-    {s(p.text).split(/\n{2,}/).map((para, i) => <p key={i} className={pick(p.size, ['normal', 'large'], 'normal') === 'large' ? 'lead' : 'b-text'}>{para}</p>)}
-  </div>
-);
+const Text = (p: Props) => {
+  const format = pick(p.format, ['paragraph', 'quote', 'list'], 'paragraph');
+  const size = pick(p.size, ['normal', 'large'], 'normal') === 'large' ? 'lead' : 'b-text';
+  return (
+    <div className={`b-block wrap ${align(p.align)}`}>
+      {format === 'list' ? (
+        <ul className={`b-list ${size}`}>{s(p.text).split('\n').filter((l) => l.trim()).map((l, i) => <li key={i}>{l}</li>)}</ul>
+      ) : format === 'quote' ? (
+        <blockquote className="b-quote">{s(p.text)}</blockquote>
+      ) : (
+        s(p.text).split(/\n{2,}/).map((para, i) => <p key={i} className={size}>{para}</p>)
+      )}
+    </div>
+  );
+};
 
 const ButtonBlock = ({ env, ...p }: Props) => (
   <div className={`b-block wrap ${align(p.align)}`}>
-    <Button env={env} label={p.label} link={p.link} variant={p.variant} />
+    <div className="cta-row">
+      <Button env={env} label={p.label} link={p.link} variant={p.variant} />
+      <Button env={env} label={p.secondLabel} link={p.secondLink} variant="outline" />
+    </div>
   </div>
 );
 
@@ -180,7 +195,7 @@ const Collage = (p: Props) => {
   if (!photos.length) return <></>;
   const classes = [
     'b-collage',
-    `lay-${pick(p.layout, ['grid', 'feature', 'strip'], 'grid')}`,
+    `lay-${pick(p.layout, ['grid', 'feature', 'strip', 'bento'], 'grid')}`,
     `n${pick(p.columns, ['2', '3', '4'], '3')}`,
     `gap-${pick(p.gap, ['none', 'small', 'medium'], 'small')}`,
     `shape-${pick(p.shape, ['square', 'wide', 'tall'], 'square')}`,
@@ -259,8 +274,8 @@ export function renderBlocks(doc: LayoutDocument, env: BuilderEnv, heading = env
   // Exactly one <h1> per page: the first banner, found up front because nested blocks draw later.
   const firstHero = (blocks: unknown, depth: number): BlockData | undefined => {
     for (const b of blocksIn(blocks)) {
-      if (depth > 3) break;
-      if (b.type === 'Hero') return b;
+      if (depth > 5) break;
+      if (b.type === 'Hero' || (b.type === 'Heading' && b.props.size === 'hero')) return b;
       for (const name of SLOTS[b.type] ?? []) {
         const found = firstHero(b.props[name], depth + 1);
         if (found) return found;
@@ -272,10 +287,11 @@ export function renderBlocks(doc: LayoutDocument, env: BuilderEnv, heading = env
   const render = (blocks: unknown, depth: number): ReactNode =>
     blocksIn(blocks).map((b, i) => {
       const Block = BLOCKS[b.type];
-      if (!Block || depth > 3) return null;
+      if (!Block || depth > 5) return null;
       const slots = Object.fromEntries((SLOTS[b.type] ?? []).map((name) => [name, () => <>{render(b.props[name], depth + 1)}</>]));
       const primary = b === hero;
-      return <Block key={i} {...b.props} {...slots} env={env} {...(primary ? { primary } : {})} />;
+      const element = <Block key={i} {...b.props} {...slots} env={env} {...(primary ? { primary } : {})} />;
+      return designCss(b.props.id, b.props.design) ? <div key={i} className={designClass(b.props.id)}>{element}</div> : element;
     });
   const body = render(doc.content, 0);
   return (
@@ -284,6 +300,13 @@ export function renderBlocks(doc: LayoutDocument, env: BuilderEnv, heading = env
       {body}
     </>
   );
+}
+
+/** The stylesheet rules for every block of a page that has its own design. */
+export function layoutCss(doc: LayoutDocument): string {
+  const walk = (blocks: unknown, depth: number): string =>
+    depth > 5 ? '' : blocksIn(blocks).map((b) => designCss(b.props.id, b.props.design) + (SLOTS[b.type] ?? []).map((n) => walk(b.props[n], depth + 1)).join('')).join('');
+  return walk(doc.content, 0);
 }
 
 export const builderCss = `
@@ -311,5 +334,9 @@ export const builderCss = `
 .b-collage.lay-feature{grid-auto-flow:dense}.b-collage.lay-feature img:first-child{grid-column:span 2;grid-row:span 2}
 .b-collage.lay-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.b-collage.lay-strip img{flex:0 0 70%;height:auto;scroll-snap-align:start}
 @media(min-width:760px){.b-collage.lay-strip.n2 img{flex-basis:48%}.b-collage.lay-strip.n3 img{flex-basis:32%}.b-collage.lay-strip.n4 img{flex-basis:24%}}
+.b-hero-title h1,.b-hero-title h2{font-size:clamp(2.2rem,5.2vw,4rem)}
+.b-list{list-style:disc;padding-left:1.2em;text-align:left;display:inline-block}.b-quote{margin:0;font:italic 1.35rem/1.5 var(--serif);border-left:4px solid var(--accent);padding-left:18px;text-align:left}
+.b-collage.lay-bento{grid-auto-rows:140px;grid-auto-flow:dense}.b-collage.lay-bento img{aspect-ratio:auto;height:100%}.b-collage.lay-bento img:nth-child(6n+1){grid-column:span 2;grid-row:span 2}
+@media(min-width:760px){.b-collage.lay-bento{grid-template-columns:repeat(4,1fr);grid-auto-rows:190px}.b-collage.lay-bento img:nth-child(6n+4){grid-column:span 2}}
 .b-rule{border:0;border-top:1px solid var(--line);margin:24px 0}
 `;

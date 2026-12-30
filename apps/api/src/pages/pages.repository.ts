@@ -22,7 +22,7 @@ export class PagesRepository {
   }
 
   findContent(tenantId: string, pageId: string): Promise<PageContent[]> {
-    return this.prisma.forTenant(tenantId).pageContent.findMany({ where: { pageId } });
+    return this.prisma.forTenant(tenantId).pageContent.findMany({ where: { pageId, sectionKey: { not: '_history' } } });
   }
 
   /**

@@ -1,7 +1,10 @@
 'use client';
 
 import type { Config, Field } from '@puckeditor/core';
-import { BLOCKS, SLOTS, type BuilderEnv } from '@website-platform/templates/dist/builder/blocks';
+import { BLOCKS, SLOTS, type BlockData, type BuilderEnv } from '@website-platform/templates/dist/builder/blocks';
+import { designClass, designCss, type Design } from '@website-platform/templates/dist/builder/design';
+import { composed } from '@website-platform/templates/dist/builder/presets';
+import { DesignField, SplitField } from './DesignField';
 import { ImageField, PhotosField, type Photo } from './ImageField';
 
 type Fields = Record<string, Field>;
@@ -13,7 +16,7 @@ const link = (label: string): Field => text(`${label} (web address, or a page su
 const image: Field = { type: 'custom', label: 'Picture', render: ({ value, onChange }) => <ImageField value={value as string} onChange={onChange} /> };
 
 const align = options('Alignment', [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']]);
-const tone = options('Background', [['plain', 'Plain'], ['soft', 'Soft'], ['brand', 'Brand colour'], ['dark', 'Dark']]);
+const tone = options('Background', [['plain', 'Plain'], ['soft', 'Soft'], ['brand', 'Brand colour'], ['dark', 'Dark'], ['own1', 'Colour set A'], ['own2', 'Colour set B'], ['own3', 'Colour set C']]);
 const art = options('Drawing to use when there is no picture', [['bakery', 'Bakery'], ['instrument', 'Music'], ['general', 'General'], ['none', 'None']]);
 const icon = options('Icon', ['wheat', 'clock', 'gift', 'truck', 'shield', 'leaf', 'heart', 'star'].map((i) => [i, i]));
 const items = (label: string, arrayFields: Fields, defaultItemProps: Record<string, string>): Field => ({
@@ -38,11 +41,11 @@ const SPECS: Record<string, Spec> = {
     fields: { columns: options('Number of columns', [['2', 'Two'], ['3', 'Three']]), valign: options('Line up', [['top', 'At the top'], ['center', 'In the middle']]), first: { type: 'slot' }, second: { type: 'slot' }, third: { type: 'slot' } },
     defaults: { columns: '2', valign: 'top', first: [], second: [], third: [] },
   },
-  Heading: { label: 'Heading', fields: { subtitle: text('Small line above'), title: text('Heading'), size: options('Size', [['large', 'Large'], ['medium', 'Medium']]), align }, defaults: { title: 'Your heading', subtitle: '', size: 'large', align: 'left' } },
-  Text: { label: 'Description', fields: { text: area('Text (leave an empty line between paragraphs)'), size: options('Size', [['normal', 'Normal'], ['large', 'Large']]), align }, defaults: { text: 'Tell your customers more here.', size: 'normal', align: 'left' } },
-  Button: { label: 'Button', fields: { label: text('Words on the button'), link: link('Opens'), variant: options('Style', [['solid', 'Filled'], ['outline', 'Outline'], ['light', 'Light']]), align }, defaults: { label: 'Contact us', link: '/contact/', variant: 'solid', align: 'left' } },
+  Heading: { label: 'Heading', fields: { subtitle: text('Small line above'), title: text('Heading'), size: options('Size', [['hero', 'Page headline'], ['large', 'Large'], ['medium', 'Medium']]), align }, defaults: { title: 'Your heading', subtitle: '', size: 'large', align: 'left' } },
+  Text: { label: 'Description', fields: { text: area('Text (empty line: new paragraph; in a list, one item per line)'), format: options('Format', [['paragraph', 'Paragraph'], ['quote', 'Quote'], ['list', 'Bullet list']]), size: options('Size', [['normal', 'Normal'], ['large', 'Large']]), align }, defaults: { text: 'Tell your customers more here.', format: 'paragraph', size: 'normal', align: 'left' } },
+  Button: { label: 'Button', fields: { label: text('Words on the button'), link: link('Opens'), secondLabel: text('Second button (optional)'), secondLink: link('Second button opens'), variant: options('Style', [['solid', 'Filled'], ['outline', 'Outline'], ['light', 'Light']]), align }, defaults: { label: 'Contact us', link: '/contact/', secondLabel: '', secondLink: '', variant: 'solid', align: 'left' } },
   Image: {
-    label: 'Picture',
+    label: 'Single picture',
     fields: { image, art, alt: text('Describe the picture'), caption: text('Caption'), shape: options('Shape', [['natural', 'Original'], ['wide', 'Wide'], ['square', 'Square'], ['tall', 'Tall'], ['circle', 'Circle']]), width: options('Width', [['small', 'Small'], ['medium', 'Medium'], ['full', 'Full width']]), align },
     defaults: { image: '', art: 'general', alt: '', caption: '', shape: 'natural', width: 'full', align: 'center' },
   },
@@ -51,7 +54,7 @@ const SPECS: Record<string, Spec> = {
     fields: {
       title: text('Heading'),
       items: { type: 'custom', label: 'Pictures', render: ({ value, onChange }) => <PhotosField value={value as Photo[]} onChange={onChange} /> },
-      layout: options('Arrangement', [['grid', 'Even grid'], ['feature', 'One large, others around'], ['strip', 'Side-scrolling row']]),
+      layout: options('Arrangement', [['grid', 'Even grid'], ['feature', 'One large, others around'], ['strip', 'Side-scrolling row'], ['bento', 'Bento']]),
       columns: options('Pictures across', [['2', 'Two'], ['3', 'Three'], ['4', 'Four']]),
       shape: options('Shape of each picture', [['square', 'Square'], ['wide', 'Wide'], ['tall', 'Tall']]),
       gap: options('Space between', [['none', 'None'], ['small', 'Small'], ['medium', 'Medium']]),
@@ -77,33 +80,92 @@ const SPECS: Record<string, Spec> = {
   Divider: { label: 'Dividing line', fields: {}, defaults: {} },
 };
 
+const uid = () => Math.random().toString(36).slice(2, 10);
+const SPLITTABLE: Record<string, 'hero' | 'imageText' | 'cta'> = { Hero: 'hero', ImageText: 'imageText', Banner: 'cta' };
+
+/** Library entries that are a block with different starting settings. Saved pages hold the base type. */
+const VARIANTS: Record<string, { base: string; label: string; defaults: () => Record<string, unknown> }> = {
+  TextLead: { base: 'Text', label: 'Large intro text', defaults: () => ({ size: 'large' }) },
+  TextQuote: { base: 'Text', label: 'Quote', defaults: () => ({ format: 'quote', text: 'The best bread in town.' }) },
+  TextList: { base: 'Text', label: 'Bullet list', defaults: () => ({ format: 'list', text: 'First point\nSecond point\nThird point' }) },
+  ButtonOutline: { base: 'Button', label: 'Outline button', defaults: () => ({ variant: 'outline' }) },
+  ButtonPair: { base: 'Button', label: 'Two buttons', defaults: () => ({ secondLabel: 'See products', secondLink: '/product/' }) },
+  ImageCircle: { base: 'Image', label: 'Round picture', defaults: () => ({ shape: 'circle', width: 'small' }) },
+  ImageWide: { base: 'Image', label: 'Wide picture', defaults: () => ({ shape: 'wide' }) },
+  CollageBento: { base: 'Collage', label: 'Bento', defaults: () => ({ layout: 'bento' }) },
+  CollageFeature: { base: 'Collage', label: 'One large, others around', defaults: () => ({ layout: 'feature' }) },
+  CollageStrip: { base: 'Collage', label: 'Scrolling row', defaults: () => ({ layout: 'strip' }) },
+  BuildHero: { base: 'Section', label: 'Headline and picture', defaults: () => preset('hero', { eyebrow: 'Welcome', title: 'Your headline', text: 'A few words about your shop.', buttonText: 'Shop now', buttonLink: '/product/', art: 'bakery' }) },
+  BuildImageText: { base: 'Section', label: 'Picture and words', defaults: () => preset('imageText', { title: 'Your story', text: 'How it all began.', buttonText: 'Contact us', buttonLink: '/contact/', art: 'bakery' }) },
+  BuildCards: { base: 'Section', label: 'Three columns', defaults: () => preset('cards', { title: 'Why choose us' }) },
+  BuildCta: { base: 'Section', label: 'Call to action', defaults: () => preset('cta', { title: 'Ready to order?', text: 'We would love to hear from you.', buttonText: 'Contact us', buttonLink: '/contact/' }) },
+};
+
+function preset(kind: Parameters<typeof composed>[0], props: Record<string, unknown>): Record<string, unknown> {
+  const { id: _id, ...rest } = composed(kind, props, uid).props;
+  return rest;
+}
+
+/** The saved form of the editor's content: variants become their base block. */
+export function toSaved(blocks: unknown): BlockData[] {
+  return (Array.isArray(blocks) ? (blocks as BlockData[]) : []).map((b) => {
+    const type = VARIANTS[b.type]?.base ?? b.type;
+    const props: Record<string, unknown> = { ...b.props, id: b.props.id ?? `${type}-${uid()}` };
+    for (const slot of SLOTS[type] ?? []) if (props[slot]) props[slot] = toSaved(props[slot]);
+    return { type, props };
+  });
+}
+
 export function builderConfig(env: BuilderEnv): Config {
-  const components = Object.fromEntries(
-    Object.entries(SPECS).map(([type, spec]) => {
-      const Block = BLOCKS[type]!;
-      return [type, {
-        label: spec.label,
-        fields: spec.fields,
-        defaultProps: spec.defaults,
-        render: (props: Record<string, unknown>) =>
+  const component = (type: string, spec: Spec) => {
+    const Block = BLOCKS[type]!;
+    const split = SPLITTABLE[type];
+    const fields: Fields = {
+      ...(split ? { split: { type: 'custom', label: 'Pieces', render: () => <SplitField build={(props) => composed(split, props, uid)} /> } } : {}),
+      ...spec.fields,
+      design: { type: 'custom', label: 'Design', render: ({ value, onChange }) => <DesignField value={value as Design} onChange={onChange} /> },
+    };
+    return {
+      label: spec.label,
+      fields,
+      defaultProps: spec.defaults,
+      render: (props: Record<string, unknown>) => {
+        const block =
           type === 'Collage' && !(props.items as Photo[] | undefined)?.length ? (
             <p className="b-block wrap empty-note">Add pictures to your collage in the panel on the right.</p>
           ) : (
-            <Block {...props} env={env} {...(type === 'Hero' ? { primary: true } : {})} />
-          ),
-      }];
-    }),
-  );
+            <Block {...props} env={env} {...(type === 'Hero' || (type === 'Heading' && props.size === 'hero') ? { primary: true } : {})} />
+          );
+        const css = designCss(props.id, props.design);
+        return css ? (
+          <div className={designClass(props.id)}>
+            <style>{css}</style>
+            {block}
+          </div>
+        ) : (
+          block
+        );
+      },
+    };
+  };
+  const components = Object.fromEntries(Object.entries(SPECS).map(([type, spec]) => [type, component(type, spec)]));
+  for (const [key, v] of Object.entries(VARIANTS)) {
+    const base = SPECS[v.base]!;
+    const item = component(v.base, { ...base, label: v.label });
+    // Sections arrive already filled; everything else is the base settings with a few changed.
+    components[key] = { ...item, defaultProps: { ...base.defaults, ...v.defaults() } };
+  }
   return {
     categories: {
       layout: { title: 'Layout', components: ['Section', 'Columns', 'Spacer', 'Divider'] },
-      basic: { title: 'Words and pictures', components: ['Heading', 'Text', 'Button', 'Image', 'Collage'] },
-      ready: { title: 'Ready-made sections', components: ['Hero', 'ImageText', 'Cards', 'Reviews', 'Banner'] },
+      words: { title: 'Text', components: ['Heading', 'Text', 'TextLead', 'TextQuote', 'TextList'] },
+      buttons: { title: 'Buttons', components: ['Button', 'ButtonOutline', 'ButtonPair'] },
+      images: { title: 'Images', components: ['Image', 'ImageWide', 'ImageCircle', 'Collage', 'CollageBento', 'CollageFeature', 'CollageStrip'] },
+      editable: { title: 'Sections you can rearrange', components: ['BuildHero', 'BuildImageText', 'BuildCards', 'BuildCta'] },
+      ready: { title: 'One-piece sections', components: ['Hero', 'ImageText', 'Cards', 'Reviews', 'Banner'] },
       shop: { title: 'Your shop', components: ['Products', 'Categories'] },
     },
     components,
     root: { fields: {} },
   } as Config;
 }
-
-export { SLOTS };

@@ -7,10 +7,13 @@ import { resolveSystemDesign } from '@website-platform/templates/dist/System_des
 import type { BuilderEnv, LayoutDocument } from '@website-platform/templates/dist/builder/blocks';
 import { makeCtx } from '@website-platform/templates/dist/storefront-kit/context';
 import type { SiteData } from '@website-platform/templates/dist/types';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { styleCss, type SiteStyle } from '@website-platform/templates/dist/builder/style';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api } from '../../lib/api';
 import { errorText } from '../../lib/hooks';
-import { builderConfig } from './config';
+import { builderConfig, toSaved } from './config';
+import { HistoryDialog } from './HistoryDialog';
+import { StylePanel } from './StylePanel';
 import { PagesMenu, type MenuEntry, type SitePage } from './PagesMenu';
 
 interface Loaded {
@@ -20,7 +23,11 @@ interface Loaded {
   site: SiteData;
   pages: SitePage[];
   menu: MenuEntry[];
+  style: SiteStyle;
 }
+
+/** The canvas styles travel by context, so changing a colour does not rebuild the whole canvas. */
+const CanvasCss = createContext('');
 
 const VIEWPORTS = [
   { width: 390, label: 'Phone', icon: 'Smartphone' as const },
@@ -50,7 +57,8 @@ function editorRules(): string {
   return css;
 }
 
-function Canvas({ children, frame, css }: { children: ReactNode; frame?: Document; css: string }) {
+function Canvas({ children, frame }: { children: ReactNode; frame?: Document }) {
+  const css = useContext(CanvasCss);
   useEffect(() => {
     if (!frame) return;
     const style = frame.createElement('style');
@@ -70,6 +78,9 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
   const [busy, setBusy] = useState(false);
   const [page, setPage] = useState('home');
   const [managing, setManaging] = useState(false);
+  const [styling, setStyling] = useState(false);
+  const [browsing, setBrowsing] = useState(false);
+  const [style, setStyle] = useState<SiteStyle>({});
   const data = useRef<Data | null>(null);
   const saved = useRef('');
 
@@ -79,6 +90,7 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
         data.current = { content: l.layout.content, root: {} } as Data;
         saved.current = JSON.stringify(l.layout.content);
         setLoaded(l);
+        setStyle(l.style);
       })
       .catch((e) => setError(errorText(e)));
   }, [websiteId, page, revision]);
@@ -94,10 +106,10 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
   }, []);
 
   const config = useMemo(() => (loaded ? builderConfig(envFor(loaded.site)) : null), [loaded]);
-  const css = loaded?.css ?? '';
+  const css = `${loaded?.css ?? ''}${styleCss(style)}`;
   const overrides = useMemo(
-    () => ({ headerActions: () => <></>, iframe: ({ children, document: frame }: { children: ReactNode; document?: Document }) => <Canvas frame={frame} css={css}>{children}</Canvas> }),
-    [css],
+    () => ({ headerActions: () => <></>, iframe: ({ children, document: frame }: { children: ReactNode; document?: Document }) => <Canvas frame={frame}>{children}</Canvas> }),
+    [],
   );
 
   async function run(action: () => Promise<string>) {
@@ -115,9 +127,9 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
 
   const save = () =>
     run(async () => {
-      const content = data.current!.content;
+      const content = toSaved(data.current!.content);
       await api(`/websites/${websiteId}/layout?page=${page}`, { method: 'PUT', body: { layout: { content } } });
-      saved.current = JSON.stringify(content);
+      saved.current = JSON.stringify(data.current!.content);
       return 'Saved. Publish your website to make it live.';
     });
 
@@ -156,6 +168,8 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
           {loaded?.pages.map((p) => <option key={p.slug} value={p.slug}>{p.title}</option>)}
         </select>
         <button className="btn ghost small" type="button" onClick={() => setManaging(true)} disabled={!loaded}>Pages &amp; menu</button>
+        <button className="btn ghost small" type="button" onClick={() => setStyling(true)} disabled={!loaded}>Style</button>
+        <button className="btn ghost small" type="button" onClick={() => setBrowsing(true)} disabled={!loaded}>History</button>
         <span className="builder-status" role="status">{error ? <span className="err">{error}</span> : status}</span>
         <button className="btn ghost small" type="button" onClick={reset} disabled={busy || !loaded}>Start again</button>
         <button className="btn ghost small" type="button" onClick={preview} disabled={busy || !loaded}>Preview</button>
@@ -163,6 +177,7 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
       </div>
       {loaded && config && (
         <div className="builder-canvas">
+          <CanvasCss.Provider value={css}>
           <Puck
             key={`${page}-${revision}`}
             config={config}
@@ -175,7 +190,38 @@ export function PageBuilder({ websiteId }: { websiteId: string }) {
           >
             <Puck.Layout />
           </Puck>
+          </CanvasCss.Provider>
         </div>
+      )}
+      {styling && loaded && (
+        <StylePanel
+          websiteId={websiteId}
+          value={style}
+          designCss={loaded.css}
+          onChange={setStyle}
+          onCancel={() => { setStyle(loaded.style); setStyling(false); }}
+          onSaved={(next) => {
+            setLoaded((l) => (l ? { ...l, style: next } : l));
+            setStyle(next);
+            setStyling(false);
+            setStatus('Style saved. Publish your website to make it live.');
+          }}
+        />
+      )}
+      {browsing && (
+        <HistoryDialog
+          websiteId={websiteId}
+          onClose={() => setBrowsing(false)}
+          hasUnsaved={dirty}
+          onRestored={() => {
+            setBrowsing(false);
+            data.current = null;
+            setLoaded(null);
+            setPage('home');
+            setRevision((r) => r + 1);
+            setStatus('Earlier version restored.');
+          }}
+        />
       )}
       {managing && loaded && (
         <PagesMenu
