@@ -194,7 +194,7 @@ export function builderConfig(env: BuilderEnv): Config {
           render: () => (
             <div className="builder-image select-hint">
               <strong>Please select a part of the page to start editing</strong>
-              <p>Click any heading, picture or section on the page. To add something new, drag it in from the left or use “+ Section designs”.</p>
+              <p>Click any heading, picture or section on the page. To add something new, click it in the list on the left (or drag it where you want it), or use “+ Section designs”.</p>
             </div>
           ),
         },
