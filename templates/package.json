@@ -10,7 +10,8 @@
     "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput",
     "lint": "echo \"(templates) no lint yet\"",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "preview": "tsc -p tsconfig.json && node preview/build.js"
   },
   "dependencies": {
     "@website-platform/template-contract": "workspace:*",
