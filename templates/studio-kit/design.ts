@@ -62,6 +62,8 @@ export interface ExtraPage {
 }
 
 export interface StudioDesign {
+  /** Headings inside extra pages follow the page title as h2, not h3. */
+  outline?: boolean;
   /** No drawings anywhere: pictures appear only where there is a real one. */
   plain?: boolean;
   pages?: ExtraPage[];
@@ -162,14 +164,14 @@ function definitionOf(d: StudioDesign) {
 }
 
 /** An extra page: its title, the owner's headed paragraphs, then the design's own blocks. */
-function extraBlocks(p: ExtraPage, h: Composer, ctx: Ctx): BlockData[] {
+function extraBlocks(p: ExtraPage, h: Composer, ctx: Ctx, outline = false): BlockData[] {
   const items = ctx.list(p.slug, 'body', 'items');
   return [
     h.b('Section', { tone: 'plain', padding: 'small', content: [
       h.b('Heading', { title: ctx.text(p.slug, 'header', 'title'), size: 'hero', align: 'left' }),
       h.b('Text', { text: ctx.text(p.slug, 'header', 'description'), format: 'paragraph', size: 'large', align: 'left' }),
       ...items.flatMap((i) => [
-        h.b('Heading', { title: String(i.title ?? ''), size: 'medium', align: 'left' }),
+        h.b('Heading', { title: String(i.title ?? ''), size: outline ? 'large' : 'medium', align: 'left' }),
         h.b('Text', { text: String(i.text ?? ''), format: 'paragraph', size: 'normal', align: 'left' }),
       ]),
     ] }),
@@ -212,7 +214,7 @@ export function studioTemplate(d: StudioDesign): TemplateModule {
     contact: (ctx) => ContactPage({ ctx, kind: d.kind, look: d.contact }),
     pages: [
       { slug: 'about', title: 'About', description: (ctx) => ctx.text('about', 'hero', 'description'), render: (ctx, data) => renderBlocks({ content: d.aboutPage ? d.aboutPage(composer(ctx, d.kind, art), ctx) : aboutBlocks(ctx, d.kind, d.about) }, { ctx, products: data.products, categories: data.categories }) },
-      ...extra.map((p) => ({ slug: p.slug, title: p.title, yields: true, description: (ctx: Ctx) => ctx.text(p.slug, 'header', 'description'), render: (ctx: Ctx, data: { products: PublicProduct[]; categories: PublicCategory[] }) => renderBlocks({ content: extraBlocks(p, composer(ctx, d.kind, art), ctx) }, { ctx, products: data.products, categories: data.categories }) })),
+      ...extra.map((p) => ({ slug: p.slug, title: p.title, yields: true, description: (ctx: Ctx) => ctx.text(p.slug, 'header', 'description'), render: (ctx: Ctx, data: { products: PublicProduct[]; categories: PublicCategory[] }) => renderBlocks({ content: extraBlocks(p, composer(ctx, d.kind, art), ctx, d.outline) }, { ctx, products: data.products, categories: data.categories }) })),
       ...(gallery ? [{ slug: 'gallery', title: d.galleryLabel ?? 'Gallery', description: (ctx: Parameters<typeof composer>[0]) => ctx.text('gallery', 'header', 'description'), render: (ctx: Parameters<typeof composer>[0], data: Parameters<typeof GalleryPage>[0]['data']) => GalleryPage({ ctx, data, kind: d.kind, look: d.gallery ?? 'masonry' }) }] : []),
     ],
   });
