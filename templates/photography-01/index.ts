@@ -3,6 +3,7 @@ import { studioTemplate } from '../studio-kit/design';
 /** A photographer: nearly black, thin capitals, and the pictures doing all the talking. */
 export const photography01 = studioTemplate({
   id: 'photography-01',
+  version: '1.1.0',
   name: 'Quiet Shutter',
   description: 'A near-black photography portfolio with full-screen pictures, a wide gallery, packages and date enquiries.',
   kind: 'photography',
@@ -54,15 +55,13 @@ export const photography01 = studioTemplate({
   },
   home: (h) => [
     h.hero('full', { to: '/gallery/' }),
-    h.words('Good pictures are mostly patience. The speech is not the picture. The picture is the grandmother during the speech.', 'plain'),
     h.show('mosaic', 'plain', 'Recent days', [['A wedding in the hills', 'It rained. It was better.', 'Two days', 'item0'], ['Four generations', 'One sofa, one hour, one biscuit.', 'Portrait', 'item1'], ['A morning with teapots', 'For a small pottery.', 'Work', 'item3'], ['Day nine', 'He slept through all of it.', 'Newborn', 'item6']], '/gallery/'),
+    h.plans('rows', 'plain', 'What it costs', [['An hour', '₹7,500', 'One place, one family; Forty finished pictures; Three prints'], ['A whole day', '₹65,000', 'From buttons to goodbyes; Five hundred pictures; Album included'], ['Two days and a film', '₹95,000', 'Everything above; Eight-minute film; Second photographer']], 'Check a date'),
     h.products('slider', 8, 'soft'),
     h.reasons('rows', 'dark'),
     h.feature('Hold it in your hands|Forty pages, sewn', 'We choose the order together, over a long table. It is printed on heavy cotton paper and bound so that it opens flat. Files are easy to lose. This will be on a shelf when your grandchildren are rude about your clothes.', { side: 'right', scene: 'item4', button: 'Ask about albums', to: '/contact/' }),
-    h.plans('rows', 'plain', 'What it costs', [['An hour', '₹7,500', 'One place, one family; Forty finished pictures; Three prints'], ['A whole day', '₹65,000', 'From buttons to goodbyes; Five hundred pictures; Album included'], ['Two days and a film', '₹95,000', 'Everything above; Eight-minute film; Second photographer']], 'Check a date'),
     h.pictures('feature', '', { gap: 'small' }),
     h.reviews('single', 'soft'),
-    h.promo('giant'),
     h.faq('split'),
   ],
 });

@@ -3,6 +3,7 @@ import { studioTemplate } from '../studio-kit/design';
 /** A furniture maker: a room on one half of the screen, very few words on the other. */
 export const furniture01 = studioTemplate({
   id: 'furniture-01',
+  version: '1.1.0',
   name: 'Plain Joinery',
   description: 'A quiet, gallery-like furniture shop with half-screen rooms, wood and fabric notes, and a clear making time for every piece.',
   kind: 'furniture',
@@ -15,7 +16,7 @@ export const furniture01 = studioTemplate({
   head: 'instrumentSerif',
   body: 'figtree',
   header: 'split',
-  footer: 'light',
+  footer: 'colophon',
   card: 'plain',
   view: 'wide',
   contact: 'picture',
@@ -52,15 +53,14 @@ export const furniture01 = studioTemplate({
     gallery: ['Rooms', 'Pieces we made, in the places they went.', ['A reading corner', 'The ash lounge chair', 'A quiet study', 'A table for the plant', 'Open shelves', 'The sofa, finally']],
   },
   home: (h) => [
-    h.hero('half', { scene: 'hero' }),
+    h.hero('plate', { scene: 'hero' }),
     h.products('grid', 4, 'plain'),
     h.feature('Take a seat|The ash lounge chair', 'Low, wide and slightly reclined, so it is easy to fall into and just as easy to leave. The webbing is replaceable. The arms are flat enough to hold a cup.', { layout: 'wide', scene: 'item1', button: 'See the chairs' }),
+    h.steps('grid', 'dark', 'From order to sofa', [['You choose', 'Wood, fabric and size. We post swatches first.'], ['We draw it', 'You get the measurements to check against your room.'], ['We make it', 'About six weeks, with a photograph from the bench.'], ['We bring it in', 'Two people, no boxes left behind.']]),
     h.reasons('rows', 'soft'),
     h.show('mosaic', 'plain', 'Four corners of a house', [['Somewhere to land', 'A sofa for four people or one person lying down.', 'Living', 'item0'], ['Somewhere to eat', 'Oak, oiled, happy to be marked.', 'Dining', 'item3'], ['Somewhere to keep things', 'Shelves that take real books.', 'Storage', 'item4'], ['Somewhere to sleep', 'Slats, no squeaks.', 'Bedroom', 'item5']]),
-    h.steps('grid', 'dark', 'From order to sofa', [['You choose', 'Wood, fabric and size. We post swatches first.'], ['We draw it', 'You get the measurements to check against your room.'], ['We make it', 'About six weeks, with a photograph from the bench.'], ['We bring it in', 'Two people, no boxes left behind.']]),
     h.categories('index'),
     h.reviews('single', 'soft'),
-    h.promo('picture', { scene: 'story' }),
     h.faq('split'),
   ],
 });

@@ -3,6 +3,7 @@ import { studioTemplate } from '../studio-kit/design';
 /** A sports shop under floodlights: pitch green, condensed numerals, scoreboard sections. */
 export const sports01 = studioTemplate({
   id: 'sports-01',
+  version: '1.1.0',
   name: 'Long Off Sports',
   description: 'A floodlit sports shop with scoreboard numbers, bat and racket guides, team orders and restringing.',
   kind: 'sports',
@@ -26,9 +27,9 @@ export const sports01 = studioTemplate({
     categories: ['Pick your sport', ''],
     featured: ['First on the team sheet', 'What the league bought this month.'],
     reasons: { title: 'Why play it from here', items: [
-      ['We knock bats in', 'Six hours with a mallet, by hand, so yours does not split in the first over.', 'clock'],
-      ['Restrung overnight', 'Leave it by six, collect it at ten. Tell us how you play and we set the tension.', 'refresh'],
-      ['Eleven or more', 'Team price, names and numbers included.', 'star'],
+      ['We knock bats in', 'Six hours with a mallet, by hand, so yours does not split in the first over.', ''],
+      ['Restrung overnight', 'Leave it by six, collect it at ten. Tell us how you play and we set the tension.', ''],
+      ['Eleven or more', 'Team price, names and numbers included.', ''],
     ] },
     promo: ['Names on eleven shirts', 'Send us the squad list, the colours and the match date. We will tell you honestly if we can make it.', 'Kit out a team'],
     reviews: { title: 'Post-match', items: [['Adil, opener', 'Middled the first one. I blame the bat.'], ['Coach Mary', 'Fourteen kits, fourteen correct spellings.'], ['Sanjay P.', 'They sold me a cheaper racket than the one I asked for. I win more.']] },
@@ -49,13 +50,12 @@ export const sports01 = studioTemplate({
   home: (h) => [
     h.hero('full', { points: ['Bats knocked in', 'Restrung overnight', 'Team prices from eleven'], scene: 'hero' }),
     h.categories('tiles'),
-    h.products('slider', 9, 'dark'),
-    h.stats('ledger', 'plain', [['6 hrs', 'to knock in a bat by hand'], ['24 lbs', 'where most club players are happiest'], ['11+', 'players for a team price'], ['20', 'balls in the net before you buy']]),
     h.feature('Choose a bat like you mean it|Pick it up, tap it, listen', 'A good one sounds like a door closing in an expensive car. Look for straight grain, a big middle where you hit the ball, and a pick-up that feels lighter than the scales say. Then come and hit twenty balls.', { layout: 'wide', scene: 'item0', button: 'See the bats' }),
-    h.reasons('split', 'brand'),
+    h.products('slider', 9, 'dark'),
+    h.reasons('rows', 'brand'),
     h.products('grid', 8, 'plain', 'On the bench|Good, reliable, always turns up'),
-    h.promo('giant'),
     h.reviews('wall', 'soft'),
+    h.promo('giant'),
     h.faq('split'),
   ],
 });

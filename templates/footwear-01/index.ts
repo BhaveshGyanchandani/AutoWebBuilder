@@ -3,6 +3,7 @@ import { studioTemplate } from '../studio-kit/design';
 /** Shoes: enormous grotesque letters, one bright orange, the product allowed to be huge. */
 export const footwear01 = studioTemplate({
   id: 'footwear-01',
+  version: '1.1.0',
   name: 'Ninefold',
   description: 'A bold shoe shop with poster-size headlines, a fit guide, resoling and a listing that puts the pair first.',
   kind: 'footwear',
@@ -49,12 +50,10 @@ export const footwear01 = studioTemplate({
   home: (h) => [
     h.hero('poster', { points: ['Free size swaps', 'Stitched soles', 'Mended here'], scene: 'hero' }),
     h.products('feature', 5),
-    h.moving('brand', ['Left', 'Right', 'Left', 'Right', 'Coffee', 'Left', 'Right']),
-    h.show('grid', 'plain', 'Pick a pace', [['Run for it', 'Light, quick to dry, forgiving.', 'Sneakers', 'item0'], ['Mean business', 'Oxfords that will take a resole.', 'Leather', 'item3'], ['Do very little', 'Two straps and a cork bed.', 'Sandals', 'item4']]),
     h.feature('Measure your feet tonight|Three minutes, one sheet of paper', 'Feet are larger in the evening, and one is larger than the other. Draw round both. Send us the longer one and we will tell you the size, honestly, even if it is not the one you have always bought.', { layout: 'wide', scene: 'item7', button: 'Send us your number', to: '/contact/' }),
+    h.show('grid', 'plain', 'Pick a pace', [['Run for it', 'Light, quick to dry, forgiving.', 'Sneakers', 'item0'], ['Mean business', 'Oxfords that will take a resole.', 'Leather', 'item3'], ['Do very little', 'Two straps and a cork bed.', 'Sandals', 'item4']]),
     h.products('slider', 9, 'dark', 'New on the shelf'),
     h.reasons('rows'),
-    h.stats('giant', 'brand', [['9', 'shapes, each drawn for real feet'], ['30', 'days to swap a size, free both ways'], ['3×', 'as many years, if you resole them']]),
     h.promo('ticket'),
     h.reviews('wall'),
     h.faq('split', 'soft'),

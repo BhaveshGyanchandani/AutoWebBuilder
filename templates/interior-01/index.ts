@@ -3,6 +3,7 @@ import { studioTemplate } from '../studio-kit/design';
 /** An interiors practice: a drawing-office page. Thin lines, a side column, one brick colour. */
 export const interior01 = studioTemplate({
   id: 'interior-01',
+  version: '1.1.0',
   name: 'Room Tone',
   description: 'An architectural interiors practice with a side menu, numbered projects, a clear process and fees explained.',
   kind: 'interior',
@@ -54,12 +55,10 @@ export const interior01 = studioTemplate({
   },
   home: (h) => [
     h.hero('editorial', { to: '/service/', points: ['Six homes a year', 'Fixed design fee', 'One person throughout'] }),
-    h.words('We begin by watching. Where do the keys land? Who cooks, and who stands in the way? Which window does everybody move towards at four in the afternoon? Most of the design is already there, waiting for somebody to write it down.'),
     h.show('mosaic', 'plain', 'Recent rooms', [['House with a dark corridor', 'We moved one door. It is not dark now.', '01', 'story'], ['Kitchen for two cooks', 'Two sinks, no collisions.', '02', 'item3'], ['Eleven desks', 'And one good place to be alone.', '03', 'item4'], ['A flat of forty square metres', 'Everything folds but the bed.', '04', 'item7']], '/gallery/'),
-    h.reasons('rows', 'dark'),
     h.products('grid', 4),
     h.steps('path', 'soft', 'How it goes', [['Listen, two weeks', 'We visit twice, once in the evening.'], ['Draw, six weeks', 'Plan, light, materials. You see everything three times.'], ['Price', 'Three builders, one drawing, no guesswork.'], ['Build', 'We are on site each week until the last handle is on.']]),
-    h.stats('ledger', 'plain', [['6', 'homes a year'], ['8', 'weeks to design one'], ['3', 'builders asked to price it'], ['0', 'commission from anybody']]),
+    h.reasons('rows', 'dark'),
     h.feature('Colour comes last|It is usually quieter than you expect', 'We live with samples for a fortnight, on the real wall, at every hour. Most people begin with twelve and end with one, slightly warmer than the one they started with.', { layout: 'panel', side: 'right', tone: 'brand', scene: 'item2', button: 'Ask about a palette', to: '/contact/' }),
     h.reviews('single'),
     h.faq('split', 'soft'),
