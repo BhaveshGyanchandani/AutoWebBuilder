@@ -9,6 +9,13 @@
  * Selectors are kept weak on purpose, so the owner's own choices from the Style panel still win.
  */
 export const studioBlockCss = `
+.contact-form [aria-invalid=true]{border-color:#b42318;border-width:2px}
+.hy{padding:clamp(40px,6vw,88px) 0}.hy h1,.hy h2{font-size:var(--fs-hero,clamp(2.3rem,5vw,4.2rem));line-height:1.04}.hy .cta-row{margin:24px 0 0}
+.hy-in{display:grid;gap:36px;align-items:start}@media(min-width:900px){.hy-brief .hy-in,.hy-quote .hy-in{grid-template-columns:7fr 5fr;gap:72px}.hy-plate .hy-in{grid-template-columns:7fr 5fr;gap:72px;align-items:end}}
+.hy-facts{margin:0;border-top:2px solid currentColor}.hy-facts>div{display:grid;grid-template-columns:minmax(96px,2fr) 3fr;gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}.hy-facts dt{font-weight:700}.hy-facts dd{margin:0}
+.hy-form{display:grid;gap:12px;background:var(--surface);color:var(--ink);border:2px solid var(--ink);padding:24px}.hy-form label{font-weight:700}.hy-form select{min-height:48px}
+.hy-plate figure{margin:0}.hy-plate img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}figure.hy-plate{margin:0}figure.hy-plate figcaption{padding-top:10px;font-size:.85rem;color:var(--muted)}
+`+`
 /* on a dark or coloured section, words take the section's colour unless they sit on a card of their own */
 .tone-dark .card,.tone-brand .card,.tone-dark .benefit,.tone-brand .benefit,.tone-dark .quote,.tone-brand .quote{color:inherit}
 .tone-dark .price,.tone-brand .price,.tone-dark .price strong,.tone-brand .price strong,.tone-dark .card-cat,.tone-brand .card-cat,.tone-dark .benefit p,.tone-brand .benefit p,.tone-dark .quote small,.tone-brand .quote small,.tone-dark .link-arrow,.tone-brand .link-arrow{color:inherit}

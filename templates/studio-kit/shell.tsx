@@ -10,12 +10,13 @@ import { lines } from './pages';
  * float: a rounded bar that hovers · block: ruled cells · over: lies on the first picture ·
  * side: a column down the left · desk: a line of practical details above.
  */
-export type HeaderStyle = 'bar' | 'split' | 'stack' | 'float' | 'block' | 'over' | 'side' | 'desk';
-export type FooterStyle = 'columns' | 'giant' | 'centre' | 'panel' | 'ledger' | 'light';
+export type HeaderStyle = 'bar' | 'split' | 'stack' | 'float' | 'block' | 'over' | 'side' | 'desk' | 'call' | 'tabs' | 'index';
+export type FooterStyle = 'columns' | 'giant' | 'centre' | 'panel' | 'ledger' | 'light' | 'sheet' | 'colophon' | 'slim';
 
 const tel = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`;
 
-export const studioShell = (header: HeaderStyle, footer: FooterStyle) =>
+/** legal: [path, label] of the privacy and terms pages, for designs that have them. */
+export const studioShell = (header: HeaderStyle, footer: FooterStyle, legal: Array<[string, string]> = []) =>
   function StudioLayout({ ctx, page, categoryNav, children, nav }: LayoutProps): ReactElement {
     const logo = safeLogo(ctx.site.config.logo);
     const announcement = ctx.text('global', 'announcement', 'text');
@@ -42,14 +43,21 @@ export const studioShell = (header: HeaderStyle, footer: FooterStyle) =>
         ) : announcement ? <div className="announce"><p>{announcement}</p></div> : null}
         <header className={`site-header hd-${header}`}>
           <div className="wrap bar">
-            <button className="icon-btn menu-btn" type="button" data-nav-toggle aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav"><Icon name="menu" /></button>
+            {header === 'index' ? (
+              <button className="icon-btn menu-btn" type="button" data-nav-toggle aria-expanded="false" aria-controls="primary-nav">Menu</button>
+            ) : (
+              <button className="icon-btn menu-btn" type="button" data-nav-toggle aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav"><Icon name="menu" /></button>
+            )}
             {name}
             <nav id="primary-nav" className="nav" aria-label="Primary">
               {links.map(({ key, href, label }) => <a key={key} href={href} {...(page === key ? { 'aria-current': 'page' as const } : {})}>{label}</a>)}
-              {categoryNav.slice(0, 4).map((c) => <a key={c.href} className="nav-cat" href={c.href}>{c.name}</a>)}
+              {header !== 'tabs' && categoryNav.slice(0, 4).map((c) => <a key={c.href} className="nav-cat" href={c.href}>{c.name}</a>)}
+              {header === 'index' && <p className="nav-meta">{lines([phone, email, hours].filter(Boolean).join('\n'))}</p>}
             </nav>
             <div className="actions">
-              {ctx.enquire ? (
+              {header === 'call' && phone ? (
+                <a className="hd-tel" href={tel(phone)}><small>Call us</small><strong>{phone}</strong></a>
+              ) : ctx.enquire ? (
                 <a className="btn sm" href={ctx.href('/contact/')}>{ctx.enquire}</a>
               ) : (
                 <><SearchForm ctx={ctx} /><CartButton ctx={ctx} /></>
@@ -60,7 +68,46 @@ export const studioShell = (header: HeaderStyle, footer: FooterStyle) =>
 
         <main id="main">{children}</main>
 
+        {header === 'call' && phone ? (
+          <div className="hd-callbar"><a href={tel(phone)}>Call {phone}</a><a href={ctx.href('/contact/')}>{ctx.enquire ?? 'Write to us'}</a></div>
+        ) : null}
+
         <footer className={`site-footer ft-${footer}`}>
+          {footer === 'sheet' ? (
+            <div className="wrap">
+              <div className="sheet">
+                <div><p className="foot-brand">{ctx.companyName}</p><p>{ctx.text('global', 'footer', 'description')}</p><Social ctx={ctx} /></div>
+                <dl>
+                  {hours && <div><dt>Open</dt><dd>{lines(hours)}</dd></div>}
+                  {address && <div><dt>Address</dt><dd>{address}</dd></div>}
+                  {phone && <div><dt>Phone</dt><dd><a href={tel(phone)}>{phone}</a></dd></div>}
+                  {email && <div><dt>Email</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>}
+                </dl>
+              </div>
+              <nav className="sheet-links" aria-label="Footer">{links.map((n) => <a key={n.key} href={n.href}>{n.label}</a>)}</nav>
+            </div>
+          ) : footer === 'colophon' ? (
+            <div className="wrap">
+              <p className="invite">{ctx.text('global', 'footer', 'description')} <a href={ctx.href('/contact/')}>{ctx.enquire ?? 'Write to us'}</a></p>
+              <div className="cols">
+                <div><p className="foot-brand">{ctx.companyName}</p><p>{lines([address, hours].filter(Boolean).join('\n'))}</p><Social ctx={ctx} /></div>
+                <ul>{links.map((n) => <li key={n.key}><a href={n.href}>{n.label}</a></li>)}</ul>
+                <ul>
+                  {phone && <li><a href={tel(phone)}>{phone}</a></li>}
+                  {email && <li><a href={`mailto:${email}`}>{email}</a></li>}
+                </ul>
+              </div>
+            </div>
+          ) : footer === 'slim' ? (
+            <div className="wrap slim">
+              <p className="foot-brand">{ctx.companyName}</p>
+              <ul>{links.map((n) => <li key={n.key}><a href={n.href}>{n.label}</a></li>)}</ul>
+              <ul>
+                {phone && <li><a href={tel(phone)}>{phone}</a></li>}
+                {email && <li><a href={`mailto:${email}`}>{email}</a></li>}
+              </ul>
+            </div>
+          ) : (
           <div className="wrap foot-grid">
             <div className="foot-about">
               <p className="foot-brand">{ctx.companyName}</p>
@@ -91,8 +138,9 @@ export const studioShell = (header: HeaderStyle, footer: FooterStyle) =>
               </ul>
             </div>
           </div>
+          )}
           {footer === 'giant' && <p className="wrap foot-giant" aria-hidden="true">{ctx.companyName}</p>}
-          <div className="wrap foot-base"><p>© {new Date().getFullYear()} {ctx.companyName}. All rights reserved.</p></div>
+          <div className="wrap foot-base"><p>© {new Date().getFullYear()} {ctx.companyName}. All rights reserved.{legal.length > 0 && <span className="foot-legal">{legal.map(([path, label]) => <a key={path} href={ctx.href(path)}>{label}</a>)}</span>}</p></div>
         </footer>
 
         <CartDrawer ctx={ctx} />

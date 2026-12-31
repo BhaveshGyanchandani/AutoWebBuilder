@@ -7,15 +7,17 @@ import type { PageDefinition } from '@website-platform/template-contract';
 import { builderCss, renderBlocks, type BlockData } from '../builder/blocks';
 import { classicDefinition } from '../storefront-kit/classic-definition';
 import { storeModule } from '../storefront-kit/build';
-import { SHOP_WORDS, type Words } from '../storefront-kit/context';
+import { SHOP_WORDS, type Ctx, type Words } from '../storefront-kit/context';
+import type { PublicCategory, PublicProduct } from '../types';
 import { phCss, type NewArt } from '../storefront-kit/art';
 import { sceneCss } from '../storefront-kit/scenes';
 import { buildCss, resolveTheme, type Theme } from '../storefront-kit/theme';
 import { COMMON } from '../theme/colours';
 import { fontFace, fontStack, type WebFontName } from '../theme/fonts';
-import type { TemplateModule } from '../types';
+import type { TemplateFile, TemplateModule } from '../types';
 import { composer, type Composer } from './home';
 import { studioShell, type FooterStyle, type HeaderStyle } from './shell';
+import { LEGAL_CSS, PLAIN_CSS, VARIANT_FOOTER_CSS, VARIANT_HEADER_CSS } from './variants';
 import { aboutBlocks, ContactPage, GalleryPage, type AboutStyle, type ContactStyle, type GalleryStyle } from './pages';
 import { CARD_CSS, shellCss, type CardStyle } from './css';
 
@@ -44,7 +46,28 @@ export interface DesignCopy {
   gallery?: [string, string, string[]];
 }
 
+/** A page beyond the usual set: prices, questions, privacy, terms. */
+export interface ExtraPage {
+  slug: string;
+  title: string;
+  /** Shown in the header menu, under this name. */
+  menu?: string;
+  /** Linked from the foot of every page, beside the copyright line. */
+  legal?: boolean;
+  intro: string;
+  /** [heading, words]: the owner can edit these in the dashboard. */
+  sections?: Array<[string, string]>;
+  blocks?(h: Composer, ctx: Ctx): BlockData[];
+}
+
 export interface StudioDesign {
+  /** No drawings anywhere: pictures appear only where there is a real one. */
+  plain?: boolean;
+  pages?: ExtraPage[];
+  /** Replaces the usual About page. */
+  aboutPage?(h: Composer, ctx: Ctx): BlockData[];
+  /** Files shipped with the design, such as sample photographs. */
+  assets?: TemplateFile[];
   id: string;
   name: string;
   description: string;
@@ -123,23 +146,53 @@ function definitionOf(d: StudioDesign) {
       defaultContent: { header: { title, description }, photos: { items: photos.map((t) => ({ title: t, url: '' })) } },
     });
   }
+  for (const p of d.pages ?? []) {
+    pages.push({
+      pageType: p.slug,
+      name: p.title,
+      schema: { page: p.slug, sections: { header: { title: 'string', description: 'string' }, body: { items: 'array' } } },
+      hints: { 'body.items': 'Objects: {"title","text"}; plain headings and short paragraphs.' },
+      defaultContent: { header: { title: p.title, description: p.intro }, body: { items: (p.sections ?? []).map(([title, text]) => ({ title, text })) } },
+    });
+  }
   return { ...definition, pages };
+}
+
+/** An extra page: its title, the owner's headed paragraphs, then the design's own blocks. */
+function extraBlocks(p: ExtraPage, h: Composer, ctx: Ctx): BlockData[] {
+  const items = ctx.list(p.slug, 'body', 'items');
+  return [
+    h.b('Section', { tone: 'plain', padding: 'small', content: [
+      h.b('Heading', { title: ctx.text(p.slug, 'header', 'title'), size: 'hero', align: 'left' }),
+      h.b('Text', { text: ctx.text(p.slug, 'header', 'description'), format: 'paragraph', size: 'large', align: 'left' }),
+      ...items.flatMap((i) => [
+        h.b('Heading', { title: String(i.title ?? ''), size: 'medium', align: 'left' }),
+        h.b('Text', { text: String(i.text ?? ''), format: 'paragraph', size: 'normal', align: 'left' }),
+      ]),
+    ] }),
+    ...(p.blocks?.(h, ctx) ?? []),
+  ];
 }
 
 export function studioTemplate(d: StudioDesign): TemplateModule {
   const definition = definitionOf(d);
   const path = d.enquire ? '/service/' : '/shop/';
   const gallery = d.copy.gallery;
-  const nav: Array<[string, string, string]> = [['home', '/', 'Home'], ['shop', path, d.listing], ...(gallery ? [['gallery', '/gallery/', d.galleryLabel ?? 'Gallery'] as [string, string, string]] : []), ['about', '/about/', 'About'], ['contact', '/contact/', 'Contact']];
+  const extra = d.pages ?? [];
+  const art = d.plain || d.assets ? 'none' : d.kind;
+  const nav: Array<[string, string, string]> = [['home', '/', 'Home'], ['shop', path, d.listing], ...(gallery ? [['gallery', '/gallery/', d.galleryLabel ?? 'Gallery'] as [string, string, string]] : []), ...extra.filter((p) => p.menu).map((p): [string, string, string] => [p.slug, `/${p.slug}/`, p.menu!]), ['about', '/about/', 'About'], ['contact', '/contact/', 'Contact']];
+  const legal = extra.filter((p) => p.legal).map((p): [string, string] => [`/${p.slug}/`, p.title]);
+  const variantCss = [VARIANT_HEADER_CSS[d.header], VARIANT_FOOTER_CSS[d.footer], legal.length ? LEGAL_CSS : '', d.plain ? PLAIN_CSS : ''].filter(Boolean).join('\n');
 
   return storeModule({
     definition,
     listing: { path, page: 'shop', label: d.listing },
     schemaType: d.schemaType ?? (d.enquire ? 'LocalBusiness' : 'Store'),
     kind: d.kind,
-    options: { kind: d.kind, enquire: d.enquire, words: { ...(d.enquire ? SERVICE_WORDS : {}), ...d.words }, view: d.view },
+    options: { kind: d.kind, enquire: d.enquire, words: { ...(d.enquire ? SERVICE_WORDS : {}), ...d.words }, view: d.view, tidy: !!(d.plain || d.assets) },
+    assets: d.assets,
     nav,
-    builderLayout: (ctx) => ({ content: d.home(composer(ctx, d.kind)).filter((b) => b !== null) }),
+    builderLayout: (ctx) => ({ content: d.home(composer(ctx, d.kind, art)).filter((b) => b !== null) }),
     publishLayout: true,
     style: (custom) => {
       const theme = resolveTheme(custom, { ...d.theme, heading: fontStack(d.head), ...(d.body ? { font: fontStack(d.body) } : {}) });
@@ -148,13 +201,14 @@ export function studioTemplate(d: StudioDesign): TemplateModule {
       const own = theme.accent !== d.theme.accent;
       const tokens = `:root{--accent-ink:${own ? 'var(--accent)' : d.accentInk ?? 'var(--accent)'};--on-accent:${wordsOn(theme.accent)};--on-primary:${wordsOn(theme.primary)};--button-text:var(--on-primary);--announcement-text:var(--on-primary);--banner-text:var(--on-primary);--own2-text:var(--on-accent)${d.night ? ';color-scheme:dark' : ''}}`;
       const drawings = phCss(d.kind, { primary: theme.primary, accent: theme.accent, dark: theme.dark ?? COMMON.dark });
-      return { css: [fonts, buildCss(theme), sceneCss, drawings, builderCss, tokens, shellCss, CARD_CSS[d.card], d.night ? nightCss : '', d.css].join('\n'), themeColor: theme.primary };
+      return { css: [fonts, buildCss(theme), sceneCss, drawings, builderCss, tokens, shellCss, CARD_CSS[d.card], d.night ? nightCss : '', ...(variantCss ? [variantCss] : []), d.css].join('\n'), themeColor: theme.primary };
     },
-    layout: studioShell(d.header, d.footer),
+    layout: studioShell(d.header, d.footer, legal),
     home: () => null,
     contact: (ctx) => ContactPage({ ctx, kind: d.kind, look: d.contact }),
     pages: [
-      { slug: 'about', title: 'About', description: (ctx) => ctx.text('about', 'hero', 'description'), render: (ctx, data) => renderBlocks({ content: aboutBlocks(ctx, d.kind, d.about) }, { ctx, products: data.products, categories: data.categories }) },
+      { slug: 'about', title: 'About', description: (ctx) => ctx.text('about', 'hero', 'description'), render: (ctx, data) => renderBlocks({ content: d.aboutPage ? d.aboutPage(composer(ctx, d.kind, art), ctx) : aboutBlocks(ctx, d.kind, d.about) }, { ctx, products: data.products, categories: data.categories }) },
+      ...extra.map((p) => ({ slug: p.slug, title: p.title, yields: true, description: (ctx: Ctx) => ctx.text(p.slug, 'header', 'description'), render: (ctx: Ctx, data: { products: PublicProduct[]; categories: PublicCategory[] }) => renderBlocks({ content: extraBlocks(p, composer(ctx, d.kind, art), ctx) }, { ctx, products: data.products, categories: data.categories }) })),
       ...(gallery ? [{ slug: 'gallery', title: d.galleryLabel ?? 'Gallery', description: (ctx: Parameters<typeof composer>[0]) => ctx.text('gallery', 'header', 'description'), render: (ctx: Parameters<typeof composer>[0], data: Parameters<typeof GalleryPage>[0]['data']) => GalleryPage({ ctx, data, kind: d.kind, look: d.gallery ?? 'masonry' }) }] : []),
     ],
   });
