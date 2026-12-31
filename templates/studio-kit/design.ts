@@ -179,7 +179,7 @@ function extraBlocks(p: ExtraPage, h: Composer, ctx: Ctx, outline = false): Bloc
   ];
 }
 
-export function studioTemplate(d: StudioDesign): TemplateModule {
+export function studioTemplate(d: StudioDesign): TemplateModule & { design: StudioDesign } {
   const definition = definitionOf(d);
   const path = d.enquire ? '/service/' : '/shop/';
   const gallery = d.copy.gallery;
@@ -189,7 +189,7 @@ export function studioTemplate(d: StudioDesign): TemplateModule {
   const legal = extra.filter((p) => p.legal).map((p): [string, string] => [`/${p.slug}/`, p.title]);
   const variantCss = [VARIANT_HEADER_CSS[d.header], VARIANT_FOOTER_CSS[d.footer], legal.length ? LEGAL_CSS : '', d.plain ? PLAIN_CSS : '', d.category ? CATEGORY_CSS : ''].filter(Boolean).join('\n');
 
-  return storeModule({
+  const module = storeModule({
     definition,
     listing: { path, page: 'shop', label: d.listing },
     schemaType: d.schemaType ?? (d.enquire ? 'LocalBusiness' : 'Store'),
@@ -218,6 +218,8 @@ export function studioTemplate(d: StudioDesign): TemplateModule {
       ...(gallery ? [{ slug: 'gallery', title: d.galleryLabel ?? 'Gallery', description: (ctx: Parameters<typeof composer>[0]) => ctx.text('gallery', 'header', 'description'), render: (ctx: Parameters<typeof composer>[0], data: Parameters<typeof GalleryPage>[0]['data']) => GalleryPage({ ctx, data, kind: d.kind, look: d.gallery ?? 'masonry' }) }] : []),
     ],
   });
+  // The design itself is kept so that another edition can be built from it.
+  return Object.assign(module, { design: d });
 }
 
 /** What changes when the page itself is dark. */
