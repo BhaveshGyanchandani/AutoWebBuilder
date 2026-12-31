@@ -12,6 +12,7 @@ const NAV = [
   ['/inventory', 'Stock', '📦'],
   ['/orders', 'Orders', '🧾'],
   ['/customers', 'Customers', '👥'],
+  ['/profile', 'My profile', '👤'],
 ] as const;
 
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -41,7 +42,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           {user.email}
           <br />
           <button className="btn ghost small" style={{ marginTop: 8 }} onClick={() => logout().then(() => router.replace('/login'))}>
-            Sign out
+            Log out
           </button>
         </div>
       </aside>
