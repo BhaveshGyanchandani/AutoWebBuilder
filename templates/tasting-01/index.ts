@@ -61,14 +61,14 @@ export const tasting01 = studioTemplate({
   css: `h1,h2,h3{font-weight:500;letter-spacing:-.005em}:root{--fs-hero:clamp(3rem,6.6vw,6.2rem);--lh-hero:1;--fs-h2:clamp(2.2rem,3.8vw,3.4rem);--fs-page:clamp(3rem,6vw,5rem)}body{font-weight:300}strong,.btn{font-weight:500}.brand{font:500 1.8rem/1 var(--serif)}
 .b-section h2{font-size:1.5rem}.b-section .b-hero-title~* h2{margin-top:1em}
 .sec{padding-block:clamp(72px,9vw,132px)}.sec-head .lead{max-width:40ch}
-.hy-plate .hy-in{align-items:center}.hy-plate figcaption{font-style:italic}
+.hy-plate .hy-in{align-items:center}@media(min-width:900px){.hy-plate .hy-in{grid-template-columns:5fr 6fr}}@media(max-width:700px){.hy-plate .hy-in>figure{order:2}}.hy-plate figcaption{font-style:italic}
 .pl-rows .b-rows{max-width:600px;margin-inline:auto;gap:0;text-align:center}.pl-rows .b-rows li,.pl-rows .b-rows li>span:first-child{display:flex;flex-direction:column;align-items:center;gap:4px}.pl-rows .b-rows li{border:0;padding:22px 0}
 .pl-rows .b-rows strong{max-width:none;font:500 clamp(1.6rem,2.8vw,2.2rem)/1.2 var(--serif)}.pl-rows .b-rows small{color:var(--muted);font-size:1rem;margin:0}.pl-rows .b-rows li>span:last-child{order:-1;text-align:center;font:italic 500 1.1rem/1 var(--serif);color:var(--accent-ink)}
 .pl-split .wrap,.fq-split .wrap{display:grid;gap:20px}@media(min-width:900px){.pl-split .wrap,.fq-split .wrap{grid-template-columns:5fr 7fr;gap:80px}}.b-rows,.b-faq{max-width:none}
 .pn-rows .b-plans{gap:0;border-top:1px solid var(--line)}.pn-rows .b-plans article{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink)}
 .pl-rows .b-rows small{opacity:1}.story-art:empty{display:none}.story-grid:has(.story-art:empty){grid-template-columns:minmax(0,68ch)}
 .b-visit .visit-art:empty{display:none}.b-visit .visit-in:has(.visit-art:empty){grid-template-columns:1fr}
-.story-art img{width:100%;aspect-ratio:4/5;object-fit:cover}.it-wide .story-art img{aspect-ratio:21/9}.it-wide .story-grid{grid-template-columns:1fr}
+.story-art img{width:100%;height:auto;aspect-ratio:auto}
 .visit-art img{width:100%;aspect-ratio:4/5;object-fit:cover}.card-media{aspect-ratio:4/3}`,
   copy: {
     announcement: '',
@@ -118,12 +118,12 @@ export const tasting01 = studioTemplate({
   ],
   aboutPage: textAbout('Reserve a table'),
   home: (h) => [
-    h.hero('plate', { image: photo('sweets'), to: '/contact/', second: '/menu/', points: [photo('sweets') ? 'Juan van der Hamen y León, Still Life with Sweets, 1622 (placeholder picture)' : ''] }),
+    h.hero('plate', { image: photo('fruit'), to: '/contact/', second: '/menu/', points: ['Willem Kalf, Wineglass and a Bowl of Fruit, 1663 (placeholder picture)'] }),
     h.prices('rows', 'soft', 'This month’s menu|[Placeholder menu] ₹3,800 a guest', MENU),
     h.feature('Bought that morning|The market decides', 'The fish is whatever the boats brought in. The greens come from two farms in the hills. When something does not arrive, the menu changes and we tell you.', { layout: 'side', image: photo('kitchen'), button: 'About the kitchen', to: '/about/' }),
     h.hours('split', 'soft', 'Sittings|[Placeholder times]', SITTINGS),
     h.plans('rows', 'plain', 'What an evening costs|[Placeholder prices] Before tax', COSTS, 'Ask for this'),
-    h.feature('The private room|Six to twelve', 'One table behind its own door, the same menu and nobody waiting for your seats.', { layout: 'side', side: 'right', tone: 'soft', image: photo('fruit'), button: 'About the room', to: '/private/' }),
+    h.feature('The private room|Six to twelve', 'One table behind its own door, the same menu and nobody waiting for your seats.', { layout: 'side', side: 'right', tone: 'soft', image: photo('sweets'), button: 'About the room', to: '/private/' }),
     h.reasons('grid', 'plain'),
     h.faq('split', 'soft'),
     h.visit('plain', 'Finding the door', 'A green door beside the old post office. Ring once.', [['Address', '12 Sample Street, Your City'], ['Parking', '[Placeholder] In the square, after 7 pm'], ['Phone', '+91 00000 00000']], { button: 'Reserve a table', image: photo('plums') }),
