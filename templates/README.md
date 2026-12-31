@@ -13,6 +13,7 @@ templates/
 ├── studio-kit/                       the design system behind most templates: header, footer, card, about, gallery
 │                                     and contact variants, plus the `composer` that lays out a home page
 ├── designs.ts · verticals.ts         the studio-kit designs, and which business type each one belongs to
+├── preview/build.js                  every component, variant and state on one local site (`pnpm preview`)
 ├── samples.ts                        sample names, products and reviews used by previews and demo sites
 ├── theme/fonts/                      self-hosted open fonts (licences in LICENSES.txt)
 ├── <design>-01/index.ts              one studio-kit design each, e.g. gym-01, hotel-01, clinic-01
@@ -24,8 +25,19 @@ templates/
 A template is **design + content only**. It exports a `TemplateModule` (`definition` with page schemas/default content,
 and `build(site, ctx)` returning HTML pages). Delivery concerns are never repeated per template.
 
+## Components and their variants
+
+`pnpm --filter @website-platform/templates preview` writes `preview/out/`; serve that folder with any static
+server and open `index.html` for the inventory. A design picks variants with `header`, `footer`, `card`,
+`view`, `contact`, `about`, `gallery` and, per block, `layout`.
+
+Options added for newer designs: `plain` (no drawings), `assets` (photographs shipped with the design, each
+listed in that folder's `LICENCES.md`), `pages` (extra pages such as prices, privacy and terms) and
+`aboutPage` (your own About page). An owner's page with the same address replaces an extra page.
+
 ## Adding a studio-kit design
 
+0. Check `docs/TEMPLATE_AUDIT.md`, so the new design is not another copy of an existing one.
 1. Copy the folder closest to what you want (`gym-01` for enquiries, `footwear-01` for a cart) and change the id, palette,
    fonts, layout variants, copy and the `home` list. Pick a different hero, header and card from its neighbours.
 2. Add it to `designs.ts`, and a branch in `verticals.ts` so it shows up under a business type.
