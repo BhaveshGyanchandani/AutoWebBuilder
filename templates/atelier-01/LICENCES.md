@@ -18,3 +18,5 @@ CC0: https://creativecommons.org/publicdomain/zero/1.0/ · Open access policy: h
 | beadNecklace | Necklace | 700s | Korea, Unified Silla period (676-935) | 1945.380 | https://clevelandart.org/art/1945.380 | https://openaccess-cdn.clevelandart.org/1945.380/1945.380_web.jpg | CC0 |
 | spiralRing | Spiral Ring with Isis and Serapis | 1–100 CE | Greece or Italy, Rome (?) | 1916.103 | https://clevelandart.org/art/1916.103 | https://openaccess-cdn.clevelandart.org/1916.103/1916.103_web.jpg | CC0 |
 | seahorseRing | Ring with Hippocampus | 100–200 CE | Italy, Roman | 1916.101 | https://clevelandart.org/art/1916.101 | https://openaccess-cdn.clevelandart.org/1916.101/1916.101_web.jpg | CC0 |
+
+Some of these are also shipped by other designs as stand-ins (jewel-01, interior-01, restaurant-02, photography-01).

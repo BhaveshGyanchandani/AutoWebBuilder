@@ -1,4 +1,10 @@
 import { studioTemplate } from '../studio-kit/design';
+import { photoSet } from '../studio-kit/photos';
+import { PHOTOS as PAINTINGS } from '../tasting-01/photos';
+import { PHOTOS as ROOMS } from '../hotel-01/photos';
+
+/** Stand-in photographs, CC0; sources are in tasting-01/LICENCES.md, hotel-01/LICENCES.md. */
+const { assets, photo } = photoSet({ ...PAINTINGS, ...ROOMS }, ['kitchen', 'fruit', 'plums', 'terrace']);
 
 /** An evening restaurant: a dark room, copper light, and the menu written out like a menu. */
 export const restaurant02 = studioTemplate({
@@ -23,6 +29,7 @@ export const restaurant02 = studioTemplate({
   about: 'poster',
   gallery: 'wide',
   css: `:root{--fs-hero:clamp(3.1rem,8.6vw,8rem);--lh-hero:.95}h1,h2,h3{font-weight:400}.b-cat-menu h3{color:var(--accent)}.pl-board .b-rows strong{font:400 1.35rem/1.3 var(--serif)}`,
+  assets,
   copy: {
     announcement: 'Kitchen open from 12 to 3 and 7 to 11. Closed on Mondays',
     footer: 'Slow pots, a hot clay oven and a table by the window.',
@@ -52,7 +59,8 @@ export const restaurant02 = studioTemplate({
     gallery: ['The room', 'Forty seats, low light and a view of the oven.', ['The kitchen before service', 'The thali', 'The pantry shelf', 'Something cold', 'The pass', 'The last bowl of the night']],
   },
   home: (h) => [
-    h.hero('full', { to: '/shop/' }),
+    h.hero('full', { image: photo('kitchen'), to: '/shop/' }),
+    h.show('grid', 'soft', 'From the pantry|Paintings stand in until you add your own food photographs', [['Fish and copper', 'What the pot is for.', 'Kitchen', undefined, photo('kitchen')], ['Fruit and a glass', 'Something to finish on.', 'Table', undefined, photo('fruit')], ['Plums and bread', 'In season.', 'Pantry', undefined, photo('plums')]], '/shop/'),
     h.categories('menu', 'plain'),
     h.visit('soft', 'Find the green door|Two lanes behind the old market', 'There is parking on the square and a bell if the door is shut.', [['Lunch', 'Tue to Sun, 12 to 3'], ['Dinner', 'Tue to Sun, 7 to 11'], ['Closed', 'Mondays']], { button: 'Book a table', scene: 'story' }),
     h.prices('board', 'plain', 'The set evening|One price, five plates, for the whole table.', [['Smoked paneer and pickled onion', 'From the oven', 'First'], ['Pepper mushrooms', 'Dry, hot and quick', 'Second'], ['Clay pot biryani', 'Opened at the table', 'Third'], ['Slow black dal and garlic naan', 'Twelve hours, two minutes', 'Fourth'], ['Saffron kheer', 'Cold, with pistachio', 'Fifth'], ['Tamarind cooler', 'Or a glass of something else', 'Alongside']]),

@@ -16,3 +16,5 @@ fictional business, so replace them before publishing.
 | mistLake | Pete Johnson | https://stocksnap.io/photo/misty-lake-VVN120BTSY | https://cdn.stocksnap.io/img-thumbs/960w/VVN120BTSY.jpg | CC0 1.0 | 2026-12-31 |
 | hillLake | eberhard grossgasteiger | https://stocksnap.io/photo/lake-lakeside-3UP0W2EGTK | https://cdn.stocksnap.io/img-thumbs/960w/3UP0W2EGTK.jpg | CC0 1.0 | 2026-12-31 |
 | boat | Ian Prince | https://stocksnap.io/photo/fishing-fisherman-UQE01YNPX0 | https://cdn.stocksnap.io/img-thumbs/960w/UQE01YNPX0.jpg | CC0 1.0 | 2026-12-31 |
+
+Some of these are also shipped by other designs as stand-ins (jewel-01, interior-01, restaurant-02, photography-01).

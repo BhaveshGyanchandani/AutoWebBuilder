@@ -1,4 +1,9 @@
 import { studioTemplate } from '../studio-kit/design';
+import { photoSet } from '../studio-kit/photos';
+import { PHOTOS as JEWELS } from '../atelier-01/photos';
+
+/** Stand-in photographs, CC0; sources are in atelier-01/LICENCES.md. */
+const { assets, photo } = photoSet({ ...JEWELS }, ['emeraldRing', 'bowNecklace', 'cabochonNecklace', 'pearlEarrings', 'doveBangle', 'signet']);
 
 /** A jeweller at night: ink, one gold, thin letters, each piece on its own stand. */
 export const jewel01 = studioTemplate({
@@ -20,6 +25,7 @@ export const jewel01 = studioTemplate({
   contact: 'split',
   about: 'half',
   css: `h1,h2,h3{font-weight:400;letter-spacing:0}:root{--fs-hero:clamp(3.2rem,7.6vw,7.2rem);--lh-hero:.98;--fs-h2:clamp(2.5rem,5.2vw,4.6rem);--fs-page:clamp(3rem,7vw,6rem)}.brand{font-size:2.3rem;font-weight:400}.card-title{font:400 1.45rem/1.15 var(--serif)}.show-cap h3,.benefit h3{font-size:1.75rem}.b-rows strong{font:400 1.45rem/1.2 var(--serif)}`,
+  assets,
   copy: {
     announcement: 'Rings are resized free for a year',
     footer: 'Rings, chains and earrings, finished by hand.',
@@ -49,7 +55,8 @@ export const jewel01 = studioTemplate({
     policies: ['Sent insured, in a plain box, and signed for.', 'Thirty days to return it unworn. Made pieces cannot come back, but we will put them right.'],
   },
   home: (h) => [
-    h.hero('split'),
+    h.hero('split', { image: photo('doveBangle') }),
+    h.show('grid', 'plain', 'Pieces to study|Museum pieces stand in until yours are photographed', [['Necklaces', 'Stones, links and how they sit.', 'Necks', undefined, photo('bowNecklace')], ['Earrings', 'Weight matters most here.', 'Ears', undefined, photo('pearlEarrings')], ['Rings', 'Set, carved or plain.', 'Fingers', undefined, photo('emeraldRing')]], '/shop/'),
     h.products('feature', 5),
     h.prices('split', 'soft', 'Choosing a metal', [['22 karat gold', 'Deep colour, softer', 'Ceremony'], ['18 karat gold', 'Harder, better every day', 'Daily'], ['Sterling silver', 'Bright, kind to the purse', 'Start'], ['Platinum', 'Heavy, white, for ever', 'Always']]),
     h.steps('grid', 'plain', 'Made for you', [['Talk', 'What it is for, and when.'], ['Drawing', 'Three sketches, in pencil, within a week.'], ['Wax', 'You try it on before it is metal.'], ['Metal', 'Cast, filed, set, polished, stamped.']]),

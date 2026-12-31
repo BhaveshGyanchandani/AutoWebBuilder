@@ -1,4 +1,10 @@
 import { studioTemplate } from '../studio-kit/design';
+import { photoSet } from '../studio-kit/photos';
+import { PHOTOS as PLACES } from '../hotel-01/photos';
+import { PHOTOS as SPACES } from '../architect-01/photos';
+
+/** Stand-in photographs, CC0; sources are in hotel-01/LICENCES.md, architect-01/LICENCES.md. */
+const { assets, photo } = photoSet({ ...PLACES, ...SPACES }, ['mistLake', 'hillLake', 'boat', 'porch', 'spiralStair', 'stepsDetail']);
 
 /** A photographer: nearly black, thin capitals, and the pictures doing all the talking. */
 export const photography01 = studioTemplate({
@@ -25,6 +31,7 @@ export const photography01 = studioTemplate({
   about: 'half',
   gallery: 'wide',
   css: `h1,h2,h3{font-weight:400;letter-spacing:-.01em}:root{--fs-hero:clamp(3.6rem,9.4vw,9rem);--lh-hero:.94;--fs-h2:clamp(2.6rem,5.6vw,5rem);--fs-page:clamp(3.2rem,8vw,7rem);--wrap:1400px}.brand{font-size:1.9rem;font-weight:400}.card-title{font:400 1.7rem/1.1 var(--serif)}.show-cap h3,.benefit h3,.b-plans h3{font-size:1.7rem}.b-rows strong{font:400 1.5rem/1.2 var(--serif)}`,
+  assets,
   copy: {
     announcement: 'Booking weddings for the coming winter',
     footer: 'Weddings, families and work. Mostly natural light.',
@@ -54,8 +61,8 @@ export const photography01 = studioTemplate({
     gallery: ['Portfolio', 'Some of it. The rest belongs to the people in it.', ['Before the guests arrive', 'Sisters', 'The studio table', 'First light', 'The album, afterwards', 'The old camera', 'Rain, second day', 'Still on film']],
   },
   home: (h) => [
-    h.hero('full', { to: '/gallery/' }),
-    h.show('mosaic', 'plain', 'Recent days', [['A wedding in the hills', 'It rained. It was better.', 'Two days', 'item0'], ['Four generations', 'One sofa, one hour, one biscuit.', 'Portrait', 'item1'], ['A morning with teapots', 'For a small pottery.', 'Work', 'item3'], ['Day nine', 'He slept through all of it.', 'Newborn', 'item6']], '/gallery/'),
+    h.hero('full', { image: photo('mistLake'), to: '/gallery/' }),
+    h.show('mosaic', 'plain', 'Sample pictures|Stand-ins: replace them with your own work', [['Morning on the lake', 'Waiting for the light.', 'Landscape', undefined, photo('hillLake')], ['One boat', 'Nothing else needed.', 'Travel', undefined, photo('boat')], ['The porch', 'A quiet corner.', 'Homes', undefined, photo('porch')], ['A stair from below', 'Shape before colour.', 'Architecture', undefined, photo('spiralStair')]], '/gallery/'),
     h.plans('rows', 'plain', 'What it costs', [['An hour', '₹7,500', 'One place, one family; Forty finished pictures; Three prints'], ['A whole day', '₹65,000', 'From buttons to goodbyes; Five hundred pictures; Album included'], ['Two days and a film', '₹95,000', 'Everything above; Eight-minute film; Second photographer']], 'Check a date'),
     h.products('slider', 8, 'soft'),
     h.reasons('rows', 'dark'),

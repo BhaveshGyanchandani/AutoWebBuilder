@@ -1,4 +1,10 @@
 import { studioTemplate } from '../studio-kit/design';
+import { photoSet } from '../studio-kit/photos';
+import { PHOTOS as SPACES } from '../architect-01/photos';
+import { PHOTOS as ROOMS } from '../hotel-01/photos';
+
+/** Stand-in photographs, CC0; sources are in architect-01/LICENCES.md, hotel-01/LICENCES.md. */
+const { assets, photo } = photoSet({ ...SPACES, ...ROOMS }, ['concreteFlat', 'curtainRoom', 'panelRoom', 'atticRoom', 'plasterStair']);
 
 /** An interiors practice: a drawing-office page. Thin lines, a side column, one brick colour. */
 export const interior01 = studioTemplate({
@@ -24,6 +30,7 @@ export const interior01 = studioTemplate({
   about: 'poster',
   gallery: 'wide',
   css: `h1,h2,h3{font-weight:300;letter-spacing:-.045em}:root{--fs-hero:clamp(3rem,7vw,7rem);--lh-hero:.95;--fs-poster:clamp(2.8rem,8vw,7.6rem);--fs-h2:clamp(2.2rem,4.8vw,4.2rem);--sec:clamp(72px,9vw,140px)}.card-media{aspect-ratio:4/3}.card-title{font-weight:400;font-size:1.4rem;letter-spacing:-.02em}.benefit h3,.b-steps h3{font-weight:400;font-size:1.3rem}.brand{font-weight:500}`,
+  assets,
   copy: {
     announcement: '',
     footer: 'Interiors for homes, offices and small shops.',
@@ -54,8 +61,8 @@ export const interior01 = studioTemplate({
     gallery: ['Work', 'Recent rooms.', ['A house round a courtyard', 'The model, before the house', 'Choosing the colours', 'One good sofa', 'A small office, planned', 'The plan, version nine']],
   },
   home: (h) => [
-    h.hero('editorial', { to: '/service/', points: ['Six homes a year', 'Fixed design fee', 'One person throughout'] }),
-    h.show('mosaic', 'plain', 'Recent rooms', [['House with a dark corridor', 'We moved one door. It is not dark now.', '01', 'story'], ['Kitchen for two cooks', 'Two sinks, no collisions.', '02', 'item3'], ['Eleven desks', 'And one good place to be alone.', '03', 'item4'], ['A flat of forty square metres', 'Everything folds but the bed.', '04', 'item7']], '/gallery/'),
+    h.hero('editorial', { image: photo('panelRoom'), to: '/service/', points: ['Six homes a year', 'Fixed design fee', 'One person throughout'] }),
+    h.show('mosaic', 'plain', 'Rooms and details|Sample photographs, not our own projects', [['Living and working', 'Low furniture, deep windows.', '01', undefined, photo('concreteFlat')], ['A bedroom with morning light', 'Curtains first, then colour.', '02', undefined, photo('curtainRoom')], ['Under the roof', 'One window, placed well.', '03', undefined, photo('atticRoom')], ['A stair', 'Plaster and a thin rail.', '04', undefined, photo('plasterStair')]], '/gallery/'),
     h.products('grid', 4),
     h.steps('path', 'soft', 'How it goes', [['Listen, two weeks', 'We visit twice, once in the evening.'], ['Draw, six weeks', 'Plan, light, materials. You see everything three times.'], ['Price', 'Three builders, one drawing, no guesswork.'], ['Build', 'We are on site each week until the last handle is on.']]),
     h.reasons('rows', 'dark'),
