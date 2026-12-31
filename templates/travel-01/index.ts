@@ -22,7 +22,7 @@ export const travel01 = studioTemplate({
   contact: 'panel',
   about: 'strip',
   gallery: 'masonry',
-  css: `h1,h2,h3{font-weight:800;letter-spacing:-.05em}:root{--fs-hero:clamp(2.7rem,6.8vw,6.4rem);--lh-hero:.94;--fs-h2:clamp(2rem,4.6vw,3.9rem);--giant:800;--giant-ls:-.07em}.foot-giant{font-size:clamp(2.6rem,10.4vw,9.6rem)}.card-title{font:700 1.3rem/1.15 var(--serif)}`,
+  css: `h1,h2,h3{font-weight:800;letter-spacing:-.05em}:root{--fs-hero:clamp(2.7rem,6.8vw,6.4rem);--lh-hero:.94;--fs-h2:clamp(2rem,4.6vw,3.9rem);--giant:800;--giant-ls:-.07em}.card-title{font:700 1.3rem/1.15 var(--serif)}`,
   copy: {
     announcement: 'Mountain season opens in April. Eight places left on the first walk',
     footer: 'Small groups, long lunches, very few buses.',

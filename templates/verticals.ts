@@ -17,6 +17,7 @@ export const VERTICALS = [
   { id: 'salon', label: 'Salon and spa', group: 'Fashion & beauty', description: 'Haircuts, care and calm.', templates: ['salon-01'] },
   { id: 'jewellery', label: 'Jewellery', group: 'Fashion & beauty', description: 'Rings, chains and pieces made to keep.', templates: ['jewel-01'] },
   { id: 'atelier', label: 'Goldsmith and atelier', group: 'Fashion & beauty', description: 'Commissions, repairs and appointments.', templates: ['atelier-01'] },
+  { id: 'architect', label: 'Architecture studio', group: 'Services', description: 'Projects, fee stages and enquiries.', templates: ['architect-01'] },
   { id: 'footwear', label: 'Shoes', group: 'Fashion & beauty', description: 'Sneakers, leather and sandals.', templates: ['footwear-01'] },
   { id: 'ethnic', label: 'Sarees and ethnic wear', group: 'Fashion & beauty', description: 'Handloom, festive and everyday.', templates: ['ethnic-01'] },
   { id: 'beauty', label: 'Beauty and skincare', group: 'Fashion & beauty', description: 'Skin, colour and scent.', templates: ['beauty-01'] },

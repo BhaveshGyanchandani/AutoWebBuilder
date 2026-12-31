@@ -33,8 +33,10 @@ server and open `index.html` for the inventory. A design picks variants with `he
 
 Options added for newer designs: `plain` (no drawings), `assets` (photographs shipped with the design, each
 listed in that folder's `LICENCES.md`), `pages` (extra pages such as prices, privacy and terms) and
-`aboutPage` (your own About page; `textAbout()` is a ready one made of words only) and
-`outline` (extra pages use h2 for their section headings). An owner's page with the same address replaces an extra page.
+`aboutPage` (your own About page;
+`textAbout()` is a ready one made of words only) and `outline` (extra pages use h2 for their section headings).
+An owner's page with the same address replaces an extra page. `category` gives a design its own category pages (a price list
+or large pictures, with a side panel drawn from content the owner can edit) instead of the filtered listing.
 
 ## Adding a studio-kit design
 

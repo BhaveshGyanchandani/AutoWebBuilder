@@ -20,6 +20,7 @@ export const atelier01 = studioTemplate({
   id: 'atelier-01',
   name: 'Marden Atelier',
   description: 'A goldsmith’s atelier with large photography, commissions, the making process, starting prices and appointments.',
+  version: '1.1.0',
   kind: 'jewellery',
   schemaType: 'JewelryStore',
   listing: 'Pieces',
@@ -33,6 +34,10 @@ export const atelier01 = studioTemplate({
   card: 'plain',
   view: 'wide',
   contact: 'split',
+  category: {
+    layout: 'plates',
+    panel: { title: 'Seeing a piece', facts: [['booking', 'Appointments'], ['hours', 'Open'], ['address', 'The workshop'], ['changes', 'Commissions']], links: [['Care and repairs', '/care/'], ['More photographs', '/gallery/']] },
+  },
   about: 'letter',
   gallery: 'frames',
   assets,
@@ -47,7 +52,8 @@ export const atelier01 = studioTemplate({
 .card-title{font:400 1.45rem/1.25 var(--serif)}.card-media{background:var(--alt)}.card-cat{color:var(--muted)}
 @media(min-width:700px){.show-rows .show-item{grid-template-columns:5fr 7fr}}.show-rows .show-pic{aspect-ratio:4/3;background:var(--alt)}
 .gl-frames .shot{border:0;padding:0}.gl-frames .shot img{object-fit:cover}
-.story-art img,.visit-art img{width:100%;aspect-ratio:4/5;object-fit:cover}`,
+.story-art img,.visit-art img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.cg-cats a[aria-current]{font-weight:400;font-style:italic}.cg-what h2{font:400 1.6rem/1.25 var(--serif)}.cg-ask{font-weight:500}`,
   copy: {
     announcement: '',
     footer: 'Have something made, or bring something to be made again.',

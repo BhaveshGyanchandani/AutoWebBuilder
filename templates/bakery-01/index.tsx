@@ -25,7 +25,7 @@ export const bakery01Definition = bakeryDefinition(
 function Layout({ ctx, page, children, nav }: LayoutProps) {
   const logo = safeLogo(ctx.site.config.logo);
   const announcement = ctx.text('global', 'announcement', 'text');
-  const contacts = (['email', 'phone', 'address'] as const).map((k) => ctx.text('global', 'footer', k)).filter(Boolean);
+  const contacts = (['email', 'phone', 'address'] as const).map((k) => ctx.text('global', 'footer', k) || ctx.text('contact', 'details', k)).filter(Boolean);
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
@@ -62,6 +62,7 @@ function Layout({ ctx, page, children, nav }: LayoutProps) {
             <h2 className="foot-h">Get in touch</h2>
             <ul className="contact-list">
               {contacts.map((c) => <li key={c}>{c}</li>)}
+              {ctx.text('contact', 'details', 'hours') && <li>{ctx.text('contact', 'details', 'hours')}</li>}
               {!contacts.length && <li><a href={ctx.href('/contact/')}>Send us a message</a></li>}
             </ul>
           </div>
