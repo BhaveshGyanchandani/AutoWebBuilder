@@ -6,7 +6,13 @@ import { TEMPLATE_DEFINITIONS } from './registry';
 import type { SiteData } from './types';
 import { VERTICALS } from './verticals';
 
-export const SAMPLE_SHOPS: Record<string, { company: string; categories: string[]; products: Array<[string, number]> }> = {
+export const SAMPLE_SHOPS: Record<string, { company: string; categories: string[]; products: Array<[name: string, price: number, photo?: string]> }> = {
+  removals: { company: 'Tailboard Removals', categories: ['Moving', 'Packing', 'Storage'], products: [['One room move', 4500], ['Full packing', 5500], ['Monthly storage', 2500], ['One bedroom move', 8000], ['Fragile items only', 1800], ['Short-stay storage', 1500], ['Two bedroom move', 13000], ['Packing materials', 1200], ['Office records storage', 3000]] },
+  atelier: {
+    company: 'Marden Atelier',
+    categories: ['Rings', 'Necklaces', 'Earrings and more'],
+    products: ([['Square emerald ring', 165000, 'emeraldRing'], ['Cabochon bead necklace', 98000, 'cabochonNecklace'], ['Pearl triangle earrings', 74000, 'pearlEarrings'], ['Victory signet', 68000, 'signet'], ['Bow necklace', 240000, 'bowNecklace'], ['Dove mosaic bangle', 112000, 'doveBangle'], ['Sea-horse band', 46000, 'seahorseRing'], ['Carved emerald pendant', 185000, 'pendant'], ['Lily comb', 36000, 'comb']] as const).map(([name, price, photo]): [string, number, string] => [name, price, `/assets/photos/${photo}.svg`]),
+  },
   bakery: {
     company: 'Golden Crust',
     categories: ['Breads', 'Cakes', 'Pastries'],
@@ -78,12 +84,12 @@ export function sampleSite(templateId: string): SiteData | null {
   if (!vertical || !TEMPLATE_DEFINITIONS.some((t) => t.metadata.id === templateId)) return null;
   const shop = SAMPLE_SHOPS[vertical.id]!;
   const categories = shop.categories.map((name, i) => ({ id: `c${i}`, name, slug: slug(name), description: null, count: 0 }));
-  const products = shop.products.map(([name, price], i) => {
+  const products = shop.products.map(([name, price, photo], i) => {
     const category = categories[i % categories.length]!;
     category.count += 1;
     return {
       id: `p${i}`, slug: slug(name), name, description: `${name} from ${shop.company}. This is a sample: your own words go here, such as what it is, what is included and who it suits.`, sku: `DEMO-${i}`,
-      price: price.toFixed(2), discountPrice: null, image: null, images: [], category, attributes: null, inStock: true, stock: 'in' as const,
+      price: price.toFixed(2), discountPrice: null, image: photo ? { url: photo, alt: name } : null, images: photo ? [{ url: photo, alt: name }] : [], category, attributes: null, inStock: true, stock: 'in' as const,
       createdAt: new Date(Date.UTC(2026, 0, 30 - i)).toISOString(),
     };
   });

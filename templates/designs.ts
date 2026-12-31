@@ -32,6 +32,8 @@ import { consulting01 } from './consulting-01';
 import { realestate01 } from './realestate-01';
 import { hotel01 } from './hotel-01';
 import { travel01 } from './travel-01';
+import { removals01 } from './removals-01';
+import { atelier01 } from './atelier-01';
 import type { TemplateModule } from './types';
 
 export const STUDIO_DESIGNS: TemplateModule[] = [
@@ -68,4 +70,6 @@ export const STUDIO_DESIGNS: TemplateModule[] = [
   realestate01,
   hotel01,
   travel01,
+  removals01,
+  atelier01,
 ];
