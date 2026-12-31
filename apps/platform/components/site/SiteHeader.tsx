@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../lib/auth';
+import { AccountMenu } from './AccountMenu';
 import type { Design } from './catalogue';
 import { SearchDialog } from './SearchDialog';
 
@@ -60,13 +61,14 @@ export function SiteHeader({ designs, groups }: { designs: Design[]; groups: Arr
             </div>
           </div>
           {LINKS.map(([href, label]) => <Link key={href} href={href} aria-current={current(href)}>{label}</Link>)}
-          <Link href={user ? '/dashboard' : '/login'} className="mk-signin">{user ? 'My dashboard' : 'Sign in'}</Link>
+          {!user && <Link href="/login" className="mk-signin">Log in</Link>}
         </nav>
         <div className="mk-tools">
           <button type="button" className="mk-searchbtn" onClick={() => setSearch(true)}>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
             <span>Search</span><kbd>⌘K</kbd>
           </button>
+          <AccountMenu />
           <Link href="/create" className="mk-btn small">Start now</Link>
           <button type="button" className="mk-menu" aria-expanded={open} aria-controls="mk-nav" onClick={() => setOpen(!open)}><i /><i /><span className="mk-sr">Menu</span></button>
         </div>

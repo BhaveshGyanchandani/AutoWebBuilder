@@ -48,3 +48,17 @@ export interface HealthResponse {
   uptimeSeconds: number;
   timestamp: string;
 }
+
+export interface ProfileDto {
+  email: string;
+  businessName: string;
+  memberSince: string;
+  fullName: string | null;
+  phone: string | null;
+  address: string | null;
+  city: string | null;
+  state: string | null;
+  postalCode: string | null;
+  country: string | null;
+  about: string | null;
+}
