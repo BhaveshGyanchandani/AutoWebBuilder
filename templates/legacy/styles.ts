@@ -70,7 +70,9 @@ nav{display:flex;gap:18px;flex-wrap:wrap}nav a{text-decoration:none;opacity:.8}n
 .cart-items{list-style:none;padding:0}.cart-items li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
 .checkout{display:grid;gap:10px;max-width:480px}.checkout input{padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius);font:inherit;background:var(--bg);color:var(--text)}
 .cart-fab{position:fixed;right:16px;bottom:16px;z-index:20}
-footer{border-top:1px solid var(--line);padding:32px 0;color:var(--muted);font-size:.9rem}
+footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-size:.9rem}
+.foot-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;align-items:baseline}.foot-name{color:var(--text);font-weight:700;font-size:1.1rem;margin:0}
+@media(max-width:600px){.site-header .container{flex-wrap:wrap;padding-block:10px}}
 .preview-banner{background:#fde68a;color:#78350f;text-align:center;padding:6px;font:600 13px system-ui}
 `.trim();
 }

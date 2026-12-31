@@ -19,7 +19,7 @@ export const auto01 = studioTemplate({
   card: 'boxed',
   contact: 'panel',
   about: 'half',
-  css: `h1,h2,h3{font-weight:600;letter-spacing:-.045em}:root{--fs-hero:clamp(2.3rem,5vw,4.6rem);--lh-hero:1.02;--fs-h2:clamp(1.7rem,3.4vw,2.9rem);--giant:700;--giant-ls:-.07em;--fs-page:clamp(2rem,4.6vw,3.8rem)}.foot-giant{font-size:clamp(2.2rem,9.4vw,8.6rem)}.brand{font-size:1.05rem}`,
+  css: `h1,h2,h3{font-weight:600;letter-spacing:-.045em}:root{--fs-hero:clamp(2.3rem,5vw,4.6rem);--lh-hero:1.02;--fs-h2:clamp(1.7rem,3.4vw,2.9rem);--giant:700;--giant-ls:-.07em;--fs-page:clamp(2rem,4.6vw,3.8rem)}.brand{font-size:1.05rem}`,
   copy: {
     announcement: 'Send your number plate and we check the fit',
     footer: 'Parts, tyres and care for things with engines.',

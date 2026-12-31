@@ -23,6 +23,10 @@ function Page({ site, pageSlug, canBuy }: { site: SiteData; pageSlug: string; ca
   const keys = page ? Object.keys(page.schema.sections) : Object.keys(content);
   const visible = keys.filter((k) => content[k] && Object.keys(content[k]!).length > 0);
 
+  const links = visible.filter((k) => k !== 'hero').map((k) => ({ href: `#${anchor(k)}`, label: k.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()) }));
+  const details = Object.values(content.contact ?? {}).length ? (content.contact as Record<string, unknown>) : {};
+  const reach = ['email', 'phone', 'address'].map((k) => details[k]).filter((v): v is string => typeof v === 'string' && v !== '');
+
   return (
     <>
       <header className="site-header">
@@ -31,13 +35,7 @@ function Page({ site, pageSlug, canBuy }: { site: SiteData; pageSlug: string; ca
             {logo && <img src={logo} alt="" />}
             <span>{config.companyName}</span>
           </a>
-          <nav aria-label="Primary">
-            {visible.filter((k) => k !== 'hero').map((k) => (
-              <a key={k} href={`#${anchor(k)}`}>
-                {k.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase())}
-              </a>
-            ))}
-          </nav>
+          <nav aria-label="Primary">{links.map((l) => <a key={l.href} href={l.href}>{l.label}</a>)}</nav>
         </div>
       </header>
       <main id="top">
@@ -48,7 +46,12 @@ function Page({ site, pageSlug, canBuy }: { site: SiteData; pageSlug: string; ca
       </main>
       <footer>
         <div className="container">
-          © {new Date().getFullYear()} {config.companyName}
+          <div className="foot-row">
+            <p className="foot-name">{config.companyName}</p>
+            <nav aria-label="Footer">{links.map((l) => <a key={l.href} href={l.href}>{l.label}</a>)}</nav>
+          </div>
+          {reach.length > 0 && <p>{reach.join(' · ')}</p>}
+          <p>© {new Date().getFullYear()} {config.companyName}. All rights reserved. <a href="#top">Back to top</a></p>
         </div>
       </footer>
     </>

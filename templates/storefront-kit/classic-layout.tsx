@@ -6,9 +6,8 @@ import { Icon } from './icons';
 export function Layout({ ctx, page, categoryNav, children, nav }: LayoutProps) {
   const logo = safeLogo(ctx.site.config.logo);
   const announcement = ctx.text('global', 'announcement', 'text');
-  const email = ctx.text('global', 'footer', 'email');
-  const phone = ctx.text('global', 'footer', 'phone');
-  const address = ctx.text('global', 'footer', 'address');
+  const [email, phone, address] = (['email', 'phone', 'address'] as const).map((k) => ctx.text('global', 'footer', k) || ctx.text('contact', 'details', k)) as [string, string, string];
+  const hours = ctx.text('contact', 'details', 'hours');
   // The shop's name already links home.
   const links = nav.filter((n) => n.key !== 'home');
 
@@ -61,8 +60,9 @@ export function Layout({ ctx, page, categoryNav, children, nav }: LayoutProps) {
             <h2 className="foot-h">Get in touch</h2>
             <ul className="contact-list">
               {email && <li><Icon name="mail" size={16} /> <a href={`mailto:${email}`}>{email}</a></li>}
-              {phone && <li><Icon name="phone" size={16} /> {phone}</li>}
+              {phone && <li><Icon name="phone" size={16} /> <a href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</a></li>}
               {address && <li><Icon name="pin" size={16} /> {address}</li>}
+              {hours && <li><Icon name="clock" size={16} /> {hours}</li>}
               {!email && !phone && !address && <li><a href={ctx.href('/contact/')}>Send us a message</a></li>}
             </ul>
           </div>

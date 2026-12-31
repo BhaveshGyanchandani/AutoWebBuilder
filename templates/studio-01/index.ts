@@ -19,7 +19,7 @@ export const studio01 = studioTemplate({
   card: 'frame',
   contact: 'panel',
   about: 'poster',
-  css: `h1,h2,h3{font-weight:700;letter-spacing:-.06em}:root{--fs-poster:clamp(2.5rem,9.2vw,8.8rem);--lh-poster:.92;--fs-h2:clamp(1.8rem,4.2vw,3.7rem);--fs-page:clamp(2.1rem,6vw,5rem);--giant:800;--giant-ls:-.08em}.foot-giant{font-size:clamp(2.5rem,11.5vw,10.6rem)}.brand{font-size:1.05rem}`,
+  css: `h1,h2,h3{font-weight:700;letter-spacing:-.06em}:root{--fs-poster:clamp(2.5rem,9.2vw,8.8rem);--lh-poster:.92;--fs-h2:clamp(1.8rem,4.2vw,3.7rem);--fs-page:clamp(2.1rem,6vw,5rem);--giant:800;--giant-ls:-.08em}.brand{font-size:1.05rem}`,
   copy: {
     announcement: 'Two project slots open this season',
     footer: 'Names, pages, posters and pictures.',

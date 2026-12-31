@@ -31,6 +31,7 @@ body{padding-bottom:58px}}
 .hd-tabs .nav{order:3;position:static;display:flex;flex-direction:row;flex:0 0 calc(100% + 48px);width:auto;margin:10px -24px 0;padding:0 24px;overflow-x:auto;border:0;border-bottom:1px solid var(--ink);box-shadow:none;background:none;max-height:none;gap:2px;scrollbar-width:none}
 .hd-tabs .nav a{border:1px solid transparent;border-bottom:0;padding:11px 16px;color:var(--header-text)}
 @media(max-width:600px){.hd-tabs .nav a{padding-inline:10px;font-size:.94rem}}
+@media(max-width:400px){.hd-tabs .nav{padding:0 8px}.hd-tabs .nav a{padding-inline:7px;font-size:.86rem}}
 .hd-tabs .nav a[aria-current]{border-color:var(--ink);background:var(--bg);font-weight:700;margin-bottom:-1px;padding-bottom:12px}
 .hd-tabs .nav a:hover{text-decoration:underline;text-underline-offset:5px}
 `,

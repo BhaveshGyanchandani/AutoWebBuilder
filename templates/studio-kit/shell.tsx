@@ -106,6 +106,7 @@ export const studioShell = (header: HeaderStyle, footer: FooterStyle, legal: Arr
                 {phone && <li><a href={tel(phone)}>{phone}</a></li>}
                 {email && <li><a href={`mailto:${email}`}>{email}</a></li>}
               </ul>
+              {(address || hours) && <p className="foot-where">{[address, hours.split('\n').join(', ')].filter(Boolean).join(' · ')}</p>}
             </div>
           ) : (
           <div className="wrap foot-grid">
