@@ -55,7 +55,7 @@ export const driving01 = studioTemplate({
 @media(min-width:760px){.sp-grid .b-steps li{grid-template-columns:56px 4fr 7fr;align-items:center}}
 .pl-board .b-rows li>span:last-child{font:800 1.8rem/1 var(--serif);white-space:nowrap}
 .pl-split .wrap,.fq-split .wrap{display:grid;gap:16px}@media(min-width:900px){.pl-split .wrap,.fq-split .wrap{grid-template-columns:4fr 8fr;gap:64px}}
-.tm-rows .b-initial{display:none}.hd-block .nav-cat{display:none}@media(min-width:701px) and (max-width:1100px){.hd-block .nav a{padding-inline:8px}}
+.tm-rows .b-initial{display:none}.hd-block .nav a.nav-cat{display:none}@media(min-width:701px) and (max-width:1100px){.hd-block .nav a{padding-inline:8px}}
 .b-visit .visit-in{grid-template-columns:1fr}.b-visit .visit-art{display:none}`,
   copy: {
     announcement: 'Early morning slots from 6 am, before college and work',
