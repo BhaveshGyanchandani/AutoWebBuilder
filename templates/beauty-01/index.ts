@@ -3,6 +3,7 @@ import { studioTemplate } from '../studio-kit/design';
 /** Skincare: high-contrast letters, lots of air, ingredients treated like an index. */
 export const beauty01 = studioTemplate({
   id: 'beauty-01',
+  version: '1.1.0',
   name: 'Dew & Clay',
   description: 'A fine-lined skincare and beauty shop with a routine builder, an ingredient index and mounted product pictures.',
   kind: 'beauty',
@@ -49,14 +50,13 @@ export const beauty01 = studioTemplate({
   },
   home: (h) => [
     h.hero('editorial', { to: '/shop/' }),
+    h.show('overlay', 'plain', 'Choose by what bothers you', [['It feels tight', 'Barrier cream, twice a day, and nothing clever for a month.', 'Dry', 'item1'], ['It shines by noon', 'Gel cleanser, light layers and patience.', 'Oily', 'item3'], ['It has a memory', 'Vitamin C in the morning and sun gel always.', 'Marks', 'item0']]),
     h.products('grid', 4),
     h.steps('path', 'soft', 'A routine that fits on one shelf|Mornings. Evenings are the same, without the sun.', [['Clean', 'Gel, lukewarm water, thirty seconds. Hot water undoes the rest.'], ['Treat', 'Four drops of serum on damp skin. Neck as well.'], ['Protect', 'Two fingers of sun gel, every day, including the grey ones.']]),
-    h.show('overlay', 'plain', 'Choose by what bothers you', [['It feels tight', 'Barrier cream, twice a day, and nothing clever for a month.', 'Dry', 'item1'], ['It shines by noon', 'Gel cleanser, light layers and patience.', 'Oily', 'item3'], ['It has a memory', 'Vitamin C in the morning and sun gel always.', 'Marks', 'item0']]),
     h.reasons('rows', 'dark'),
     h.feature('Keep the jar|Refills cost a third less', 'The glass is heavy because it is meant to stay. When you run out, order the refill, press it in and carry on. We take the empty pouches back and send them to be melted down.', { side: 'right', scene: 'item7', button: 'See the refills' }),
     h.products('slider', 9, 'soft', 'A little colour|Balms, blush and kajal that behave'),
     h.reviews('single'),
-    h.promo('giant'),
     h.faq('centre'),
   ],
 });

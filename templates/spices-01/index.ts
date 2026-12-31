@@ -3,6 +3,7 @@ import { studioTemplate } from '../studio-kit/design';
 /** A spice merchant: turmeric from edge to edge, brush letters and the origin of everything. */
 export const spices01 = studioTemplate({
   id: 'spices-01',
+  version: '1.1.0',
   name: 'Pepper & Palm',
   description: 'A turmeric-yellow spice and tea merchant with origin notes, grind dates, recipes and gift boxes.',
   kind: 'spices',
@@ -14,7 +15,7 @@ export const spices01 = studioTemplate({
   head: 'yatraOne',
   body: 'figtree',
   header: 'block',
-  footer: 'ledger',
+  footer: 'colophon',
   card: 'line',
   contact: 'poster',
   about: 'poster',
@@ -28,8 +29,8 @@ export const spices01 = studioTemplate({
     reasons: { title: 'Why ours smell stronger', items: [
       ['Dated', 'The day we ground it is written on the lid. If it is older than a month, it is not for sale.', 'calendar'],
       ['From one place', 'One farm per jar, never a blend of whatever was cheap.', 'pin'],
-      ['Refill it', 'Send the jar back, or bring it in, and pay less.', 'refresh'],
-      ['Whole if you like', 'Everything ground here is also sold whole. Your own mortar will beat our mill.', 'leaf'],
+      ['Refill it', 'Send the jar back, or bring it in, and pay less.', ''],
+      ['Whole if you like', 'Everything ground here is also sold whole. Your own mortar will beat our mill.', ''],
     ] },
     promo: ['A box of seven', 'The round tin your grandmother had, already filled. Turmeric, cumin, mustard, chilli, coriander, cardamom and clove.', 'Order for a gift'],
     reviews: { title: 'From other kitchens', items: [['Shweta R.', 'I opened the cardamom in the car. The car still smells of it.'], ['Marco F.', 'I had been cooking with dust for ten years.'], ['Anu K.', 'My mother asked where I bought it. That is the highest award there is.']] },
@@ -48,14 +49,14 @@ export const spices01 = studioTemplate({
     policies: ['Sent within two days, in paper and tin.', 'If it does not smell as it should, tell us and we will replace it.'],
   },
   home: (h) => [
-    h.hero('poster', { points: ['Dated on the lid', 'One farm per jar', 'Refills cost less'] }),
+    h.hero('half', { points: ['Dated on the lid', 'One farm per jar', 'Refills cost less'] }),
     h.products('grid', 8, 'soft'),
     h.show('overlay', 'plain', 'Where it comes from', [['Cardamom', 'High, wet and shaded, picked by hand every fortnight.', 'Western hills', 'item4'], ['Red chilli', 'Dried on rooftops until it rattles.', 'Northern valley', 'item2'], ['Black tea', 'Two leaves and a bud, before the sun is properly up.', 'Eastern gardens', 'item0']]),
-    h.reasons('split', 'brand'),
+    h.reasons('rows', 'brand'),
     h.steps('path', 'plain', 'Wake up a tired curry|Two minutes that change everything', [['Warm the oil', 'Medium heat. If it smokes, start again.'], ['Whole spices first', 'Mustard until it jumps, then cumin until it smells of toast.'], ['Ground spices off the heat', 'They burn in seconds. Turn the flame down, count to twenty, add the onions.'], ['Finish with garam masala', 'At the very end. It is perfume, not fuel.']]),
-    h.promo('picture', { scene: 'item7' }),
     h.categories('menu', 'soft'),
     h.reviews('single', 'plain'),
+    h.promo('picture', { scene: 'item7' }),
     h.faq('split', 'soft'),
   ],
 });

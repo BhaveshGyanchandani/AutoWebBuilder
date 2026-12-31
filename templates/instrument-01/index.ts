@@ -1,37 +1,52 @@
-import { classicDefinition } from '../storefront-kit/classic-definition';
-import { classicStore } from '../storefront-kit/classic-store';
+import { studioTemplate } from '../studio-kit/design';
 
-export const instrument01Definition = classicDefinition(
-  {
-    id: 'instrument-01',
-    name: 'Resonance Music House',
-    category: 'ecommerce',
-    version: '1.0.0',
-    description: 'A warm, wood-toned music instrument store.',
-    features: ['instruments', 'products', 'search', 'filters', 'cart', 'checkout', 'seo'],
+/** A wood-toned music house: it helps a first-time buyer choose, then invites them to come and play. */
+export const instrument01 = studioTemplate({
+  id: 'instrument-01',
+  name: 'Resonance Music House',
+  version: '2.0.0',
+  description: 'A warm instrument shop with a fitting-by-ear guide, setup prices and visits to try before buying.',
+  kind: 'general',
+  plain: true,
+  listing: 'Shop',
+  words: { all: 'All instruments', search: 'Search instruments and gear', one: 'item', many: 'items', assure: ['Set up before it leaves', 'Try it in the shop', 'Help with tuning'] },
+  theme: { primary: '#3a2212', accent: '#a5651f', bg: '#f5efe3', surface: '#fbf7ee', alt: '#eadfca', ink: '#241a10', muted: '#5e5040', line: '#d6c6a8', dark: '#2a1c0f', radius: '2px' },
+  accentInk: '#7d4a12',
+  head: 'gloock',
+  body: 'figtree',
+  header: 'stack',
+  footer: 'colophon',
+  card: 'line',
+  contact: 'split',
+  about: 'half',
+  css: `h1,h2,h3{font-weight:400}`,
+  copy: {
+    announcement: 'Every instrument is checked and set up before it leaves',
+    footer: 'Instruments chosen by players, set up with care.',
+    hero: { title: 'Find the instrument that feels like yours.', text: 'Guitars, keys, strings and percussion, each one checked and ready to play.', button: 'Browse instruments', second: 'Book a try-out' },
+    categories: ['By family', ''],
+    featured: ['In the shop now', 'Each one can be played before you decide.'],
+    reasons: { title: 'What comes with it', items: [['A setup', 'Strings, action and tuning checked by hand.', ''], ['A try-out', 'Half an hour in the back room, no pressure.', ''], ['A second look', 'Bring it back after a month and we adjust it.', '']] },
+    promo: ['Not sure where to start?', 'Tell us your level and budget and we will suggest two or three.', 'Ask us'],
+    reviews: { title: 'From players', items: [['[Customer name]', '[A real review goes here.]']] },
+    faq: { title: 'Before you buy', items: [['Which guitar should a beginner get?', 'The one that is comfortable to hold. Come and try three.'], ['Can I rent first?', '[Placeholder] Say whether you rent, and the monthly price.'], ['Do you repair?', '[Placeholder] Say which repairs you take in and how long they take.']] },
+    listing: ['All instruments', 'Search by name or choose a family.'],
+    about: ['A shop you can play in', 'Why we check everything by hand.'],
+    story: ['How we began', '{{company}} began with a simple belief: the right instrument makes you want to practise.'],
+    values: [['Honest advice', 'The cheaper one is often the right one.'], ['Play first', 'Hearing beats reading a specification.']],
+    contact: ['Book a try-out', 'Tell us what you play, or want to, and when you can come.'],
+    hours: 'Tue to Sun, 11 to 7',
+    policies: ['We pack instruments by hand and confirm the delivery day.', 'Unused items can come back within seven days.'],
   },
-  {
-    global: {
-      announcement: { text: 'Every instrument checked and set up before it ships' },
-      footer: { description: 'Instruments chosen by players, set up with care.' },
-    },
-    home: {
-      hero: { eyebrow: 'Music house · {{company}}', title: 'Find the instrument that feels like yours.', description: 'Guitars, keys, strings and percussion, each one checked and ready to play.', buttonText: 'Browse instruments' },
-      promo: { title: 'Not sure where to start?', description: 'Tell us your level and budget and we will help you choose.', buttonText: 'See instruments' },
-    },
-    about: { story: { description: '{{company}} began with a simple belief: the right instrument makes you want to practise.' } },
-  },
-);
-
-export const instrument01 = classicStore(instrument01Definition, {
-  kind: 'instrument',
-  theme: { primary: '#3a2212', accent: '#a5651f', bg: '#f5efe3', alt: '#eadfca', line: '#d6c6a8', radius: '2px' },
-  css: `
-.site-header{border-bottom:2px solid var(--ink)}
-.hero.hero-xl h1{font-size:clamp(3rem,5.8vw,5rem);line-height:1;font-weight:400}
-.hero .scene{background:var(--dark);border-radius:2px;padding:36px}
-.hero-photo{border-radius:2px}
-.sec-head h2{font-weight:400;font-style:italic}
-.card-media{border:1px solid var(--line)}
-`,
+  home: (h) => [
+    h.hero('split'),
+    h.categories('index'),
+    h.prices('split', 'plain', 'Where to start|[Placeholder prices] A sensible first instrument', [['Acoustic guitar', 'Full or three-quarter size', 'from ₹6,500'], ['Keyboard', '61 keys is enough to begin', 'from ₹7,000'], ['Violin', 'Sized to the arm', 'from ₹5,500'], ['Cajon', 'No tuning needed', 'from ₹4,000']]),
+    h.products('grid', 8),
+    h.reasons('rows', 'soft'),
+    h.steps('grid', 'plain', 'Trying before buying', [['Write to us', 'What you play and your budget.'], ['Come in', 'We have them tuned and waiting.'], ['Decide later', 'Take a day. We hold it for you.']]),
+    h.faq('split'),
+    h.promo('strip'),
+  ],
 });
+export const instrument01Definition = instrument01.definition;

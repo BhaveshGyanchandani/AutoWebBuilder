@@ -1,44 +1,52 @@
-import { classicDefinition } from '../storefront-kit/classic-definition';
-import { classicStore } from '../storefront-kit/classic-store';
+import { studioTemplate } from '../studio-kit/design';
 
-export const instrument02Definition = classicDefinition(
-  {
-    id: 'instrument-02',
-    name: 'Backbeat Studio Gear',
-    category: 'ecommerce',
-    version: '1.0.0',
-    description: 'A bold, sharp-edged store for band and studio gear.',
-    features: ['instruments', 'products', 'search', 'filters', 'cart', 'checkout', 'seo'],
+/** Gear for working bands: the kit lists and hire rates first, then the stock as a list. No drawings. */
+export const instrument02 = studioTemplate({
+  id: 'instrument-02',
+  name: 'Backbeat Studio Gear',
+  version: '2.0.0',
+  description: 'A stage and rehearsal gear store with room-by-room kit lists, rental rates and a list of stock.',
+  kind: 'general',
+  plain: true,
+  listing: 'Shop',
+  words: { all: 'All gear', search: 'Search instruments and gear', one: 'item', many: 'items', assure: ['Tested on the bench', 'Hire by the day', 'Advice from players'] },
+  theme: { primary: '#232063', accent: '#e0432f', bg: '#f7f7fb', surface: '#ffffff', alt: '#ececf6', ink: '#14132b', muted: '#4b4a66', line: '#cfcfe2', dark: '#14132b', radius: '0px' },
+  accentInk: '#b02a19',
+  view: 'list',
+  head: 'bigShouldersDisplay',
+  body: 'archivo',
+  header: 'tabs',
+  footer: 'slim',
+  card: 'line',
+  contact: 'panel',
+  about: 'poster',
+  css: `h1,h2,h3{font-weight:800;text-transform:uppercase;line-height:1}.btn{border-radius:0}.pv-list .grid{grid-template-columns:1fr}`,
+  copy: {
+    announcement: 'Hire by the day, or buy',
+    footer: 'Amps, drums and studio gear for people who play loud and often.',
+    hero: { title: 'Kit for the room you play in.', text: 'Amps, drums and microphones for rehearsals, small stages and home studios.', button: 'See the gear', second: 'Ask about hire' },
+    categories: ['Gear', ''],
+    featured: ['On the floor', 'Tested before it is listed.'],
+    reasons: { title: 'How we sell', items: [['Bench tested', 'Every amp is run for an hour before it goes out.', ''], ['Hire first', 'Hire it for a gig, and the fee comes off if you buy.', ''], ['Straight answers', 'If your old one is fine, we will say so.', '']] },
+    promo: ['Kitting out a whole room?', 'Send the size and the line-up and we will send a list with prices.', 'Send the details'],
+    reviews: { title: 'From the rehearsal room', items: [['[Customer name]', '[A real review goes here.]']] },
+    faq: { title: 'Questions', items: [['What do I need to hire?', '[Placeholder] Identity proof and deposit terms.'], ['Do you set up at the venue?', '[Placeholder] Say whether you do, and the charge.']] },
+    listing: ['All gear', 'Search by name or filter by type.'],
+    about: ['Run by gigging players', 'We stock what we would use.'],
+    story: ['Why this shop', '{{company}} is run by gigging musicians who only stock what they would use themselves.'],
+    values: [['Test it', 'Nothing is listed untried.'], ['Fix it', 'Repair before replace.']],
+    contact: ['Ask about gear or hire', 'The date, the venue and what you need.'],
+    hours: 'Mon to Sat, 12 to 9',
+    policies: ['We confirm availability and delivery before payment.', 'Faulty items are repaired or replaced.'],
   },
-  {
-    global: {
-      announcement: { text: 'Gear for rehearsal, stage and studio' },
-      footer: { description: 'Amps, drums and studio gear for people who play loud and often.' },
-    },
-    home: {
-      hero: { eyebrow: 'Stage and studio', title: 'Plug in. Turn it up.', description: 'Amps, drums, microphones and everything your band needs for the next gig.', buttonText: 'Shop gear' },
-      promo: { title: 'Kitting out a whole room?', description: 'Ask us about bundles for rehearsal spaces and schools.', buttonText: 'Shop gear' },
-    },
-    about: { story: { description: '{{company}} is run by gigging musicians who only stock what they would use themselves.' } },
-  },
-);
-
-export const instrument02 = classicStore(instrument02Definition, {
-  kind: 'instrument',
-  theme: {
-    primary: '#232063', accent: '#e0432f', bg: '#f7f7fb', alt: '#ececf6', ink: '#14132b', line: '#dcdcea', dark: '#14132b', radius: '2px',
-    heading: '"Arial Narrow","Roboto Condensed",system-ui,sans-serif',
-  },
-  css: `
-h1,h2,h3,.brand{text-transform:uppercase;font-family:"Bahnschrift Condensed","Avenir Next Condensed","Arial Narrow",Impact,sans-serif;letter-spacing:0}
-.site-header{border-bottom:4px solid var(--ink)}
-.hero{border-bottom:4px solid var(--ink)}
-.hero.hero-xl h1{font-size:clamp(4rem,10vw,9rem);line-height:.86;font-weight:700}
-.hero .scene{background:var(--primary);border:3px solid var(--ink);box-shadow:12px 12px 0 var(--accent);padding:24px}
-.hero-photo{border-radius:0;border:3px solid var(--ink)}
-.pill,.eyebrow{font:700 .95rem var(--sans);text-transform:uppercase}
-.btn{border-radius:0;border-width:2px;box-shadow:4px 4px 0 var(--ink);text-transform:uppercase;letter-spacing:.05em}
-.card-media,.cat-tile{border:3px solid var(--ink);border-radius:0}
-.sec-head h2{font-size:clamp(2.4rem,5vw,4rem)}
-`,
+  home: (h) => [
+    h.hero('brief'),
+    h.prices('rows', 'plain', 'Rooms we kit out|[Placeholder prices] A starting list for each', [['Bedroom studio', 'Interface, two monitors, one microphone', 'from ₹32,000'], ['Rehearsal room', 'Drum kit, two amps, small PA', 'from ₹1,40,000'], ['Café stage', 'PA, three microphones, stands', 'from ₹75,000']]),
+    h.prices('rows', 'soft', 'Hire by the day|[Placeholder rates] Deposit extra', [['PA pair with mixer', 'Up to 80 people', '₹2,500'], ['Drum kit', 'With cymbals', '₹1,800'], ['Guitar or bass amp', 'Combo', '₹700'], ['Microphone and stand', 'Each', '₹200']]),
+    h.products('list', 8),
+    h.reasons('rows'),
+    h.faq('split', 'soft'),
+    h.promo('strip'),
+  ],
 });
+export const instrument02Definition = instrument02.definition;

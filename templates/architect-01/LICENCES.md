@@ -16,3 +16,5 @@ fictional business, so replace them before publishing.
 | stoneWall | Matt Bango | https://stocksnap.io/photo/brick-wall-CZOWLU0G8C | https://cdn.stocksnap.io/img-thumbs/960w/CZOWLU0G8C.jpg | CC0 1.0 | 2026-12-31 |
 | balconyWindow | John Towner | https://stocksnap.io/photo/house-home-QXRZLX36A5 | https://cdn.stocksnap.io/img-thumbs/960w/QXRZLX36A5.jpg | CC0 1.0 | 2026-12-31 |
 | stepsDetail | Jay Mantri | https://stocksnap.io/photo/stairs-steps-QIO6M5EK05 | https://cdn.stocksnap.io/img-thumbs/960w/QIO6M5EK05.jpg | CC0 1.0 | 2026-12-31 |
+
+Some of these are also shipped by other designs as stand-ins (jewel-01, interior-01, restaurant-02, photography-01).

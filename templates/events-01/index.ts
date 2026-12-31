@@ -3,6 +3,7 @@ import { studioTemplate } from '../studio-kit/design';
 /** An events company: theatre letters, plum and marigold, a running order instead of a brochure. */
 export const events01 = studioTemplate({
   id: 'events-01',
+  version: '1.1.0',
   name: 'Marigold & Mic',
   description: 'A theatrical event planner with marquee type, a minute-by-minute running order, budgets explained and date checks.',
   kind: 'events',
@@ -53,15 +54,14 @@ export const events01 = studioTemplate({
     gallery: ['Past nights', 'What it looked like before everybody arrived.', ['The stage, five o’clock', 'Balloons, all accounted for', 'Marigolds, eleven kilos', 'One lamp, very orange', 'Every little detail', 'After the last song']],
   },
   home: (h) => [
-    h.hero('poster', { points: ['One planner throughout', 'Budget agreed first', 'Rain plan included'], to: '/service/' }),
-    h.moving('brand', ['Weddings', 'Sangeets', 'Launches', 'Birthdays', 'Conferences', 'Surprise parties']),
-    h.products('slider', 7),
-    h.hours('split', 'dark', 'A running order|One Saturday in December, minute by minute', [['06.00', 'Flowers arrive. So does the tea'], ['11.30', 'Lights up, tested, tested again'], ['16.00', 'Sound check. Somebody sings badly'], ['18.55', 'Everybody breathes in'], ['19.00', 'Doors'], ['22.40', 'The uncle who does not dance, dances'], ['01.15', 'Chairs stacked, floor swept, lights off']]),
-    h.reasons('split'),
+    h.hero('half', { points: ['One planner throughout', 'Budget agreed first', 'Rain plan included'], to: '/service/' }),
     h.show('overlay', 'soft', 'Three nights we still talk about', [['Two hundred lamps', 'A garden, no electricity, on purpose.', 'Wedding', 'item3'], ['The office that became a fair', 'A ferris wheel, between floors one and three.', 'Company', 'item6'], ['Seventy, and not telling', 'A surprise for somebody who hates surprises.', 'Birthday', 'item1']], '/gallery/'),
+    h.products('slider', 7),
     h.steps('path', 'plain', 'From date to doors', [['Tell us the date', 'And a rough number of people.'], ['Three ideas, three budgets', 'Within two days, on one page each.'], ['We book, you taste', 'Food, flowers, music. The good part.'], ['You arrive as a guest', 'We have the headsets.']]),
-    h.promo('giant'),
+    h.hours('split', 'dark', 'A running order|One Saturday in December, minute by minute', [['06.00', 'Flowers arrive. So does the tea'], ['11.30', 'Lights up, tested, tested again'], ['16.00', 'Sound check. Somebody sings badly'], ['18.55', 'Everybody breathes in'], ['19.00', 'Doors'], ['22.40', 'The uncle who does not dance, dances'], ['01.15', 'Chairs stacked, floor swept, lights off']]),
+    h.reasons('rows'),
     h.reviews('wall'),
+    h.promo('giant'),
     h.faq('split', 'soft'),
   ],
 });

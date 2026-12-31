@@ -115,7 +115,7 @@ function BigHero({ env, primary, layout, ...p }: Props & { primary?: boolean; la
         {shelf.length ? (
           <div className="grid hx-shelf">{shelf.map((x) => <ProductCard key={x.id} p={x} ctx={env.ctx} />)}</div>
         ) : (
-          <div className="hx-art"><Picture url={p.image} art={p.art} scene="hero" view={p.scene} alt={s(p.title)} priority={primary} /></div>
+          <div className="hx-art"><Picture env={env} url={p.image} art={p.art} scene="hero" view={p.scene} alt={s(p.title)} priority={primary} /></div>
         )}
         {points.length > 0 && <ul className="hx-points">{points.map((x, i) => <li key={i}>{x}</li>)}</ul>}
         {(layout === 'bento' || layout === 'arch' || layout === 'stage') && <Small env={env} art={p.art} n={0} />}
@@ -191,7 +191,7 @@ function Hero({ env, primary, ...p }: Props & { primary?: boolean }) {
             <Button env={env} label={p.secondText} link={p.secondLink} variant="outline" />
           </div>
         </div>
-        <Picture url={p.image} art={p.art} scene="hero" view={p.scene} alt={s(p.title)} priority={primary} />
+        <Picture env={env} url={p.image} art={p.art} scene="hero" view={p.scene} alt={s(p.title)} priority={primary} />
       </div>
     </section>
   );
@@ -241,7 +241,7 @@ const ButtonRow = (p: Props) => {
 
 const ImageBlock = (p: Props) => (
   <figure className={`b-block wrap b-figure w-${pick(p.width, ['small', 'medium', 'full'], 'full')} ${align(p.align)}`}>
-    <Picture url={p.image} art={p.art} scene="story" view={p.scene} alt={s(p.alt)} shape={p.shape} />
+    <Picture env={p.env} url={p.image} art={p.art} scene="story" view={p.scene} alt={s(p.alt)} shape={p.shape} />
     {s(p.caption) && <figcaption className="muted small">{s(p.caption)}</figcaption>}
   </figure>
 );
@@ -359,7 +359,7 @@ const Team = (p: Props) => (
 
 const Banner = ({ env, ...p }: Props) => (
   <section className={`promo bn-${pick(p.layout, ['strip', 'picture', 'ticket', 'giant'], 'strip')}`}>
-    {p.layout === 'picture' && <div className="bn-art"><Picture url={p.image} art={p.art} scene="detail" view={p.scene} alt="" /></div>}
+    {p.layout === 'picture' && <div className="bn-art"><Picture env={env} url={p.image} art={p.art} scene="detail" view={p.scene} alt="" /></div>}
     <div className="wrap promo-in">
       <div><h2>{s(p.title)}</h2>{s(p.text) && <p>{s(p.text)}</p>}</div>
       <Button env={env} label={p.buttonText} link={p.buttonLink} variant="light" />
