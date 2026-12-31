@@ -9,7 +9,7 @@ export const repair01 = studioTemplate({
   id: 'repair-01',
   name: 'Fixed by Friday',
   description: 'A plumbing and electrical repair service built around the phone call, with a price list, areas covered and a plain guarantee.',
-  version: '1.1.0',
+  version: '1.2.0',
   kind: 'repair',
   plain: true,
   schemaType: 'HomeAndConstructionBusiness',
@@ -25,13 +25,19 @@ export const repair01 = studioTemplate({
   card: 'line',
   view: 'grid',
   contact: 'panel',
+  category: {
+    layout: 'ledger',
+    call: true,
+    panel: { title: 'What you can hold us to', facts: [['hours', 'When we work'], ['changes', 'Changing a visit']], reasons: true, links: [['Full price list', '/prices/']] },
+  },
   about: 'half',
   css: `h1,h2,h3{font-weight:800;letter-spacing:-.035em}:root{--fs-hero:clamp(2.7rem,6.2vw,5.6rem);--fs-h2:clamp(1.9rem,3.2vw,2.8rem);--fs-page:clamp(2.4rem,5vw,4rem)}
 .btn{font-weight:700}.hy-brief .btn:not(.ghost){background:var(--accent);border-color:var(--accent);color:#14181c}
 .hy-brief{border-bottom:2px solid var(--ink)}.hy-facts{border:2px solid var(--ink);padding:4px 20px}.hy-facts>div{grid-template-columns:1fr auto}.hy-facts>div:last-child{border:0}.hy-facts dd{font-weight:800;font-variant-numeric:tabular-nums}
 .sec{padding-block:clamp(48px,6vw,88px)}.sec-head,.sec-head.center{text-align:left}.sec-head .lead{margin-inline:0}.b-rows{max-width:none}
 .pl-board .b-rows{display:grid;column-gap:56px}@media(min-width:760px){.pl-board .b-rows{grid-template-columns:1fr 1fr}}.pl-board .b-rows li{border-bottom:2px solid currentColor;padding:14px 0}
-.card-body{padding:4px 0 0}`,
+.card-body{padding:4px 0 0}
+.cg-head .btn:not(.ghost){background:var(--accent);border-color:var(--accent);color:#14181c}.cg-cats{border-bottom-width:2px}.cg-ledger .cg-item{border-bottom:2px solid var(--ink)}.cg-ledger .cg-panel{border:2px solid var(--ink);padding:18px 20px}`,
   copy: {
     announcement: 'Water coming through? Turn off the main valve, then call',
     footer: 'Plumbing, wiring, paint and the shelf you gave up on.',

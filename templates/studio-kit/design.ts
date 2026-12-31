@@ -15,6 +15,7 @@ import { buildCss, resolveTheme, type Theme } from '../storefront-kit/theme';
 import { COMMON } from '../theme/colours';
 import { fontFace, fontStack, type WebFontName } from '../theme/fonts';
 import type { TemplateFile, TemplateModule } from '../types';
+import { CATEGORY_CSS, categoryPage, type CategoryLook } from './category';
 import { composer, type Composer } from './home';
 import { studioShell, type FooterStyle, type HeaderStyle } from './shell';
 import { LEGAL_CSS, PLAIN_CSS, VARIANT_FOOTER_CSS, VARIANT_HEADER_CSS } from './variants';
@@ -93,6 +94,8 @@ export interface StudioDesign {
   /** How the listing page lays things out. */
   view?: 'grid' | 'wide' | 'list';
   contact: ContactStyle;
+  /** Category pages of the design's own, instead of the filtered listing. */
+  category?: CategoryLook;
   about: AboutStyle;
   gallery?: GalleryStyle;
   css: string;
@@ -182,7 +185,7 @@ export function studioTemplate(d: StudioDesign): TemplateModule {
   const art = d.plain || d.assets ? 'none' : d.kind;
   const nav: Array<[string, string, string]> = [['home', '/', 'Home'], ['shop', path, d.listing], ...(gallery ? [['gallery', '/gallery/', d.galleryLabel ?? 'Gallery'] as [string, string, string]] : []), ...extra.filter((p) => p.menu).map((p): [string, string, string] => [p.slug, `/${p.slug}/`, p.menu!]), ['about', '/about/', 'About'], ['contact', '/contact/', 'Contact']];
   const legal = extra.filter((p) => p.legal).map((p): [string, string] => [`/${p.slug}/`, p.title]);
-  const variantCss = [VARIANT_HEADER_CSS[d.header], VARIANT_FOOTER_CSS[d.footer], legal.length ? LEGAL_CSS : '', d.plain ? PLAIN_CSS : ''].filter(Boolean).join('\n');
+  const variantCss = [VARIANT_HEADER_CSS[d.header], VARIANT_FOOTER_CSS[d.footer], legal.length ? LEGAL_CSS : '', d.plain ? PLAIN_CSS : '', d.category ? CATEGORY_CSS : ''].filter(Boolean).join('\n');
 
   return storeModule({
     definition,
@@ -205,6 +208,7 @@ export function studioTemplate(d: StudioDesign): TemplateModule {
     },
     layout: studioShell(d.header, d.footer, legal),
     home: () => null,
+    ...(d.category ? { category: categoryPage(d.category) } : {}),
     contact: (ctx) => ContactPage({ ctx, kind: d.kind, look: d.contact }),
     pages: [
       { slug: 'about', title: 'About', description: (ctx) => ctx.text('about', 'hero', 'description'), render: (ctx, data) => renderBlocks({ content: d.aboutPage ? d.aboutPage(composer(ctx, d.kind, art), ctx) : aboutBlocks(ctx, d.kind, d.about) }, { ctx, products: data.products, categories: data.categories }) },

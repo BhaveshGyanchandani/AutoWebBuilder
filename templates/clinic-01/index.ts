@@ -10,7 +10,7 @@ export const clinic01 = studioTemplate({
   id: 'clinic-01',
   name: 'Banyan Family Clinic',
   description: 'A calm family clinic with appointment requests, a fee list, doctors’ hours, first-visit guidance and clear directions.',
-  version: '1.1.0',
+  version: '1.2.0',
   kind: 'clinic',
   plain: true,
   schemaType: 'MedicalClinic',
@@ -26,13 +26,18 @@ export const clinic01 = studioTemplate({
   card: 'line',
   view: 'list',
   contact: 'split',
+  category: {
+    layout: 'ledger',
+    panel: { title: 'Before you come', facts: [['hours', 'Open'], ['phone', 'Call'], ['address', 'Find us'], ['booking', 'Appointments'], ['changes', 'If you cannot come']], links: [['All fees', '/fees/']] },
+  },
   about: 'half',
   css: `h1,h2,h3{font-weight:700;letter-spacing:-.025em}:root{--fs-hero:clamp(2.4rem,4.6vw,3.8rem);--fs-h2:clamp(1.7rem,2.6vw,2.2rem);--fs-page:clamp(2.2rem,4vw,3.2rem)}body{font-size:17px}
 .sec{padding-block:clamp(48px,6vw,80px)}.sec-head,.sec-head.center{text-align:left;margin-bottom:24px}.sec-head .lead{margin-inline:0}
 .b-rows,.b-faq{max-width:none}.pl-split .wrap,.fq-split .wrap{display:grid;gap:16px}@media(min-width:900px){.pl-split .wrap,.fq-split .wrap{grid-template-columns:4fr 8fr;gap:64px}}
 .b-team{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));max-width:none;gap:0}.b-team figure{display:flex;gap:16px;align-items:center;text-align:left;border-top:1px solid var(--line);padding:16px 0}.b-initial,.b-team img{width:56px;height:56px;margin:0;font-size:1.3rem;border-radius:4px}
 .b-visit .visit-in{grid-template-columns:1fr;max-width:var(--wrap)}.b-visit .visit-art{display:none}
-.card-title{font-weight:700}`,
+.card-title{font-weight:700}
+.cg-head{padding-bottom:4px}.cg-ledger .cg-panel{background:var(--alt);padding:20px 24px}.cg-ledger .cg-panel dl>div:last-child{border:0}`,
   copy: {
     announcement: 'In an emergency, go straight to the nearest hospital',
     footer: 'Everyday care for every age, close to home.',
