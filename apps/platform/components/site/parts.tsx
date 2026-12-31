@@ -12,13 +12,17 @@ export function Frame({ id, title, device = 'desktop' }: { id: string; title: st
   );
 }
 
-export function DesignCard({ id, name, description, kind, style }: Pick<Design, 'id' | 'name' | 'description' | 'kind'> & { style?: CSSProperties }) {
+export function DesignCard({ id, name, description, kind, style, onPreview }: Pick<Design, 'id' | 'name' | 'description' | 'kind'> & { style?: CSSProperties; onPreview?(design: { id: string; name: string }): void }) {
   return (
     <article className="mk-design" style={style}>
       <div className="mk-design-shot">
         <Frame id={id} title={`${name} preview`} />
         <div className="mk-design-over">
-          <a className="mk-btn light" href={`/demos/${id}`} target="_blank" rel="noreferrer">Live demo<span className="mk-sr"> of {name}</span></a>
+          {onPreview ? (
+            <button type="button" className="mk-btn light" onClick={() => onPreview({ id, name })}>Preview pages<span className="mk-sr"> of {name}</span></button>
+          ) : (
+            <a className="mk-btn light" href={`/demos/${id}`} target="_blank" rel="noreferrer">Live demo<span className="mk-sr"> of {name}</span></a>
+          )}
           <Link className="mk-btn" href={`/create?design=${id}`}>Use design<span className="mk-sr"> {name}</span></Link>
         </div>
       </div>

@@ -1,8 +1,10 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useDebounced } from '../../lib/debounce';
 import type { Design } from './catalogue';
+import { DesignPreview } from './DesignPreview';
 import { DesignCard } from './parts';
 
 const PAGE = 12;
@@ -13,6 +15,8 @@ export function DesignBrowser({ designs, groups }: { designs: Design[]; groups: 
   const [group, setGroup] = useState('');
   const [limit, setLimit] = useState(PAGE);
   const [ready, setReady] = useState(false);
+  const [preview, setPreview] = useState<{ id: string; name: string } | null>(null);
+  const router = useRouter();
   const query = useDebounced(text.trim().toLowerCase());
 
   useEffect(() => {
@@ -56,8 +60,9 @@ export function DesignBrowser({ designs, groups }: { designs: Design[]; groups: 
       </div>
       <p className="mk-count" role="status">{found.length} {found.length === 1 ? 'design' : 'designs'}</p>
       <div className="mk-designs" key={`${group}|${query}`}>
-        {found.slice(0, limit).map((d, i) => <DesignCard key={d.id} {...d} style={{ animationDelay: `${(i % PAGE) * 45}ms` }} />)}
+        {found.slice(0, limit).map((d, i) => <DesignCard key={d.id} {...d} onPreview={setPreview} style={{ animationDelay: `${(i % PAGE) * 45}ms` }} />)}
       </div>
+      <DesignPreview design={preview} onClose={() => setPreview(null)} onUse={(id) => router.push(`/create?design=${id}`)} />
       {!found.length && (
         <div className="mk-empty">
           <p>Nothing by that name yet.</p>

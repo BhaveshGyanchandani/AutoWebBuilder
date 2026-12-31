@@ -51,7 +51,7 @@ export function SiteHeader({ designs, groups }: { designs: Design[]; groups: Arr
         <Link href="/" className="mk-brand"><span className="mk-logo" aria-hidden="true" />Website Platform</Link>
         <nav id="mk-nav" className={open ? 'open' : ''} aria-label="Main">
           <div className="mk-drop" onMouseLeave={() => setMenu(false)}>
-            <button type="button" aria-expanded={menu} aria-controls="mk-designs-menu" onClick={() => setMenu(!menu)} onMouseEnter={() => setMenu(true)}>Designs</button>
+            <Link href="/designs" aria-current={current('/designs')} aria-expanded={menu} aria-controls="mk-designs-menu" onClick={() => { setMenu(false); setOpen(false); }} onMouseEnter={() => setMenu(true)} onFocus={() => setMenu(true)}>Designs</Link>
             <div id="mk-designs-menu" className={`mk-mega${menu ? ' open' : ''}`}>
               {groups.map((g) => (
                 <Link key={g.id} href={`/designs?group=${g.id}`} onClick={() => setMenu(false)}><strong>{g.name}</strong><span>{g.count} {g.count === 1 ? 'design' : 'designs'}</span></Link>
