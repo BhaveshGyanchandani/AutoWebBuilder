@@ -284,3 +284,10 @@ a:hover>.mk-logo{transform:rotate(90deg)}
 @media(min-width:1061px){.mk-header nav .mk-signin{display:none}}
 @media(max-width:760px){.mk-profile-grid,.mk-fields{grid-template-columns:1fr}}
 @media(max-width:640px){.mk-login{display:none}}
+
+/* normal and luxury designs */
+.mk-tier{display:inline-block;border-radius:99px;padding:2px 10px;font:700 .7rem var(--display);letter-spacing:.06em;text-transform:uppercase;vertical-align:middle}
+.mk-tier.normal{background:var(--tint);color:var(--primary)}.mk-tier.luxury{background:var(--text);color:var(--lime)}
+.mk .mk-tierhead{display:flex;align-items:center;gap:12px;margin:24px 0 14px;font-size:1rem;color:var(--muted)}
+.mk-none{color:var(--muted);margin-bottom:24px}
+.mk-filter .mk-chips+.mk-chips{margin-top:10px}

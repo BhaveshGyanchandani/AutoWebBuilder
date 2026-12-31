@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { tierOf } from '../../lib/tiers';
 import type { CSSProperties, ReactNode } from 'react';
 import type { Design } from './catalogue';
 
@@ -26,7 +27,7 @@ export function DesignCard({ id, name, description, kind, style, onPreview }: Pi
           <Link className="mk-btn" href={`/create?design=${id}`}>Use design<span className="mk-sr"> {name}</span></Link>
         </div>
       </div>
-      <p className="mk-tag">{kind}</p>
+      <p className="mk-tag">{kind} <span className={`mk-tier ${tierOf(id).toLowerCase()}`}>{tierOf(id)}</span></p>
       <h3>{name}</h3>
       <p className="mk-clamp">{description}</p>
     </article>

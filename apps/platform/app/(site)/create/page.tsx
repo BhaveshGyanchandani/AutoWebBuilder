@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { GoogleButton } from '../../../components/GoogleButton';
 import { DesignPreview } from '../../../components/site/DesignPreview';
 import { Frame } from '../../../components/site/parts';
+import { TIERS, tierOf } from '../../../lib/tiers';
 import { api } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth';
 import { errorText } from '../../../lib/hooks';
@@ -105,7 +106,7 @@ export default function CreatePage() {
             <button type="button" aria-pressed={branch?.id === b.id} onClick={() => pick(b)}>
               <strong>{b.label}</strong>
               <span>{b.description}</span>
-              <em>{b.templates.length === 1 ? '1 design' : `${b.templates.length} designs`}</em>
+              <em>{TIERS.map((tier) => [b.templates.filter((t) => tierOf(t.id) === tier).length, tier] as const).filter(([n]) => n).map(([n, tier]) => `${n} ${tier}`).join(' · ')}</em>
             </button>
           </div>
         ))}
@@ -115,8 +116,14 @@ export default function CreatePage() {
       {branch && (
         <>
           <h2 ref={designs}>2. Choose a design for your {branch.label.toLowerCase()}</h2>
+          {TIERS.map((tier) => {
+            const list = branch.templates.filter((t) => tierOf(t.id) === tier);
+            return (
+          <section key={tier}>
+          <h3 className="mk-tierhead"><span className={`mk-tier ${tier.toLowerCase()}`}>{tier}</span> {tier === 'Luxury' ? 'Refined and picture-led' : 'Clear, friendly and practical'}</h3>
+          {!list.length && <p className="mk-none">No {tier.toLowerCase()} design for this kind of business yet.</p>}
           <div className="mk-picks">
-            {branch.templates.map((t) => (
+            {list.map((t) => (
               <div key={t.id} className={`mk-pick${templateId === t.id ? ' sel' : ''}`}>
                 <button type="button" className="mk-pick-shot" onClick={() => setPreview(t)} aria-label={`Preview the pages of ${t.name}`}>
                   <Frame id={t.id} title={`${t.name} preview`} />
@@ -131,6 +138,9 @@ export default function CreatePage() {
               </div>
             ))}
           </div>
+          </section>
+            );
+          })}
         </>
       )}
       <DesignPreview design={preview} onClose={() => setPreview(null)} onUse={use} />
