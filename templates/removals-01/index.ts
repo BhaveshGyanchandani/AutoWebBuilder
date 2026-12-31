@@ -9,6 +9,7 @@ export const removals01 = studioTemplate({
   id: 'removals-01',
   name: 'Tailboard Removals',
   description: 'A house-removals firm with a quote starter, prices by home size, what is included, a moving-day timeline and a checklist.',
+  version: '1.1.0',
   kind: 'general',
   plain: true,
   schemaType: 'MovingCompany',
@@ -23,6 +24,11 @@ export const removals01 = studioTemplate({
   card: 'line',
   view: 'list',
   contact: 'cards',
+  category: {
+    layout: 'ledger',
+    from: 'from',
+    panel: { title: 'Included in every move', facts: [['booking', 'Booking'], ['changes', 'Changing the date']], reasons: true, links: [['Prices by size of home', '/prices/'], ['Moving checklist', '/checklist/']] },
+  },
   about: 'half',
   css: `h1,h2,h3{font-weight:800;letter-spacing:-.02em}:root{--fs-hero:clamp(2.4rem,4.8vw,4.2rem);--fs-h2:clamp(1.7rem,2.8vw,2.4rem);--fs-page:clamp(2.2rem,4.4vw,3.4rem)}
 .hy-quote{background:var(--alt)}.hy-form{border-color:var(--primary);border-width:0 0 0 8px}
@@ -30,7 +36,8 @@ export const removals01 = studioTemplate({
 .pl-split .wrap,.fq-split .wrap{display:grid;gap:16px}@media(min-width:900px){.pl-split .wrap,.fq-split .wrap{grid-template-columns:4fr 8fr;gap:64px}}.b-faq{max-width:none}
 .pl-board .b-rows li{padding:18px 0}.pl-board .b-rows li>span:last-child{font:800 1.4rem/1.2 var(--serif);white-space:nowrap}
 .sp-grid .b-steps{grid-template-columns:1fr;gap:0}.sp-grid .b-steps li{display:grid;grid-template-columns:56px 1fr;column-gap:16px;border-top:1px solid var(--line);padding:18px 0}.sp-grid .b-steps li::before{grid-row:span 2;font:800 1.6rem/1.2 var(--serif);color:var(--accent-ink);opacity:1}.sp-grid .b-steps h3{margin:0 0 4px}
-.b-visit .visit-in{grid-template-columns:1fr}.b-visit .visit-art{display:none}`,
+.b-visit .visit-in{grid-template-columns:1fr}.b-visit .visit-art{display:none}
+.cg-what h2{font:800 1.35rem/1.3 var(--serif)}.cg-ledger .cg-ask{color:var(--accent-ink)}.site-footer .foot-grid>div{min-width:0;overflow-wrap:anywhere}`,
   copy: {
     announcement: 'Month-end dates go first. Ask early if you can',
     footer: 'Household and small office moves, packed with care and unloaded into the right rooms.',
