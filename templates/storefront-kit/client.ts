@@ -194,10 +194,16 @@ function storefrontClient(): void {
 
   // mobile navigation
   const navBtn = $('[data-nav-toggle]');
-  if (navBtn) navBtn.addEventListener('click', () => {
-    const open = $('#primary-nav').classList.toggle('open');
+  const setNav = (open: boolean) => {
+    $('#primary-nav').classList.toggle('open', open);
     navBtn.setAttribute('aria-expanded', String(open));
-  });
+  };
+  if (navBtn) {
+    navBtn.addEventListener('click', () => setNav(!$('#primary-nav').classList.contains('open')));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && $('#primary-nav').classList.contains('open')) { setNav(false); navBtn.focus(); }
+    });
+  }
 
   // ---------------------------------------------------------------- product page
   if ($('[data-product-page]')) {
@@ -299,7 +305,21 @@ function storefrontClient(): void {
     ev.preventDefault();
     const f = new FormData(contact);
     const body = String(f.get('message') || '').trim();
-    if (!body) return;
+    let msg = $('.form-msg', contact);
+    if (!msg) msg = contact.appendChild(h('p', { class: 'form-msg', role: 'status' }));
+    const missing = ['name', 'message'].filter((n) => {
+      const field = contact.elements.namedItem(n);
+      const empty = !String(field.value || '').trim();
+      field.setAttribute('aria-invalid', String(empty));
+      return empty;
+    });
+    msg.classList.toggle('ok', !missing.length);
+    if (missing.length) {
+      msg.textContent = missing.length > 1 ? 'Add your name and a message.' : missing[0] === 'name' ? 'Add your name.' : 'Write your message.';
+      contact.elements.namedItem(missing[0]).focus();
+      return;
+    }
+    msg.textContent = 'Opening your email app. Nothing is sent until you press send there.';
     const subject = String(f.get('subject') || '').trim() || 'Message from ' + String(f.get('name') || 'a customer');
     location.href = 'mailto:' + encodeURIComponent(contact.getAttribute('data-to')) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body + '\n\n' + String(f.get('name') || ''));
   });
