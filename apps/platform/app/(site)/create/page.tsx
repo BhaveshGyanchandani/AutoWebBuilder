@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { GoogleButton } from '../../../components/GoogleButton';
+import { DesignPreview } from '../../../components/site/DesignPreview';
+import { Frame } from '../../../components/site/parts';
 import { api } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth';
 import { errorText } from '../../../lib/hooks';
@@ -17,6 +19,8 @@ export default function CreatePage() {
   const [branch, setBranch] = useState<Branch | null>(null);
   const [templateId, setTemplateId] = useState('');
   const [find, setFind] = useState('');
+  const [preview, setPreview] = useState<{ id: string; name: string } | null>(null);
+  const naming = useRef<HTMLFormElement>(null);
   const designs = useRef<HTMLHeadingElement>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -48,6 +52,12 @@ export default function CreatePage() {
   useEffect(() => {
     if (branch) designs.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }, [branch]);
+
+  function use(id: string) {
+    setPreview(null);
+    setTemplateId(id);
+    requestAnimationFrame(() => naming.current?.querySelector('input')?.focus());
+  }
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -88,34 +98,44 @@ export default function CreatePage() {
       {groups.map((group) => (
       <section key={group} aria-label={group}>
       <h3>{group}</h3>
-      <div className="cards">
+      <div className="mk-kinds">
         {shown.filter((b) => b.group === group).map((b) => (
-          <button type="button" key={b.id} className={`tpl${branch?.id === b.id ? ' sel' : ''}`} aria-pressed={branch?.id === b.id} onClick={() => pick(b)}>
-            <h3>{b.label}</h3>
-            <span className="muted">{b.description}</span>
-          </button>
+          <div key={b.id} className={`mk-kindcard${branch?.id === b.id ? ' sel' : ''}`}>
+            {b.templates[0] && <Frame id={b.templates[0].id} title={`Example ${b.label} design`} />}
+            <button type="button" aria-pressed={branch?.id === b.id} onClick={() => pick(b)}>
+              <strong>{b.label}</strong>
+              <span>{b.description}</span>
+              <em>{b.templates.length === 1 ? '1 design' : `${b.templates.length} designs`}</em>
+            </button>
+          </div>
         ))}
       </div>
       </section>
       ))}
       {branch && (
         <>
-          <h2 ref={designs}>2. Choose a design</h2>
-          <div className="cards">
+          <h2 ref={designs}>2. Choose a design for your {branch.label.toLowerCase()}</h2>
+          <div className="mk-picks">
             {branch.templates.map((t) => (
-              <div key={t.id}>
-                <button type="button" className={`tpl${templateId === t.id ? ' sel' : ''}`} aria-pressed={templateId === t.id} onClick={() => setTemplateId(t.id)}>
-                  <h3>{t.name}</h3>
-                  <span className="muted">{t.description}</span>
+              <div key={t.id} className={`mk-pick${templateId === t.id ? ' sel' : ''}`}>
+                <button type="button" className="mk-pick-shot" onClick={() => setPreview(t)} aria-label={`Preview the pages of ${t.name}`}>
+                  <Frame id={t.id} title={`${t.name} preview`} />
+                  <span>Preview all pages</span>
                 </button>
-                <p><a href={`/demos/${t.id}`} target="_blank" rel="noreferrer">See the demo of {t.name}</a></p>
+                <h3>{t.name}</h3>
+                <p>{t.description}</p>
+                <div className="mk-actions">
+                  <button type="button" className={`mk-btn small${templateId === t.id ? '' : ' ghost'}`} aria-pressed={templateId === t.id} onClick={() => use(t.id)}>{templateId === t.id ? 'Chosen ✓' : 'Use this design'}</button>
+                  <button type="button" className="mk-btn small ghost" onClick={() => setPreview(t)}>Preview pages</button>
+                </div>
               </div>
             ))}
           </div>
         </>
       )}
+      <DesignPreview design={preview} onClose={() => setPreview(null)} onUse={use} />
       {templateId && (
-        <form className="card" onSubmit={submit}>
+        <form className="card" ref={naming} onSubmit={submit}>
           <h2>3. Name your business</h2>
           <div className="field"><label htmlFor="businessName">Business name</label><input id="businessName" name="businessName" required minLength={2} maxLength={80} /></div>
           <button className="mk-btn" disabled={busy}>{busy ? 'Creating…' : 'Create my site'}</button>
