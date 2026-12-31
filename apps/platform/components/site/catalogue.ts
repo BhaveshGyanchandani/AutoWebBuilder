@@ -1,14 +1,15 @@
 /** Every design on offer, from the same list the sign-up flow uses. Server side: client parts get it as props. */
 import { TEMPLATE_DEFINITIONS } from '@website-platform/templates/dist/registry';
 import { VERTICALS } from '@website-platform/templates/dist/verticals';
+import { tierOf, type Tier } from '../../lib/tiers';
 
-export interface Design { id: string; name: string; description: string; kind: string; kindId: string; group: string; keywords: string }
+export interface Design { id: string; name: string; description: string; kind: string; tier: Tier; kindId: string; group: string; keywords: string }
 
 export const DESIGNS: Design[] = VERTICALS.flatMap((v) =>
   v.templates.flatMap((id) =>
     TEMPLATE_DEFINITIONS.filter((t) => t.metadata.id === id).map((t) => ({
-      id, name: t.metadata.name, description: t.metadata.description, kind: v.label, kindId: v.id, group: v.group,
-      keywords: `${t.metadata.name} ${v.label} ${v.group} ${v.description} ${t.metadata.description}`.toLowerCase(),
+      id, name: t.metadata.name, description: t.metadata.description, kind: v.label, kindId: v.id, group: v.group, tier: tierOf(id),
+      keywords: `${tierOf(id)} ${t.metadata.name} ${v.label} ${v.group} ${v.description} ${t.metadata.description}`.toLowerCase(),
     })),
   ),
 );
