@@ -1,65 +1,109 @@
 import { studioTemplate } from '../studio-kit/design';
+import { legalPages } from '../studio-kit/legal';
 
-/** Accountants and advisers: a printed page. Ledger rules, a calm book face, numbers that line up. */
+/**
+ * An accountant's firm. A visitor wants to know what is due, what it costs and who does it, so the page
+ * opens on the dates and runs down like a ledger: one left edge, ruled columns, figures that line up.
+ * No drawings. White page, one dark blue, square corners.
+ */
 export const consulting01 = studioTemplate({
   id: 'consulting-01',
   name: 'Clear Column',
-  description: 'A plain-spoken accounts and advisory firm with a deadline calendar, monthly fees, process and first-call booking.',
+  description: 'An accounts and tax firm with filing dates, a fee schedule, services, the people who do the work and how the first month goes.',
+  version: '1.1.0',
   kind: 'consulting',
+  plain: true,
   schemaType: 'AccountingService',
   listing: 'Services',
   enquire: 'Book a call',
-  words: { all: 'Everything we handle', search: 'Search services', one: 'service', many: 'services', ready: 'Taking new clients', assure: ['Fixed monthly fee', 'Same person each time', 'Papers kept confidential'] },
-  theme: { primary: '#123b34', accent: '#d9b34a', bg: '#f6f7f4', surface: '#ffffff', alt: '#e4eae3', ink: '#10211d', muted: '#4f5f59', line: '#c4cfc6', dark: '#0d2a25', radius: '2px' },
-  accentInk: '#705300',
-  head: 'fraunces',
-  body: 'figtree',
-  header: 'stack',
-  footer: 'ledger',
+  words: { all: 'All services', search: 'Search services', one: 'service', many: 'services', ready: 'Taking new clients', assure: ['Fee agreed in writing', 'A named person for your file', 'Papers kept confidential'] },
+  theme: { primary: '#1b2f57', accent: '#1b2f57', bg: '#ffffff', surface: '#ffffff', alt: '#f1f2f4', ink: '#14171c', muted: '#4a505a', line: '#c8ccd3', dark: '#14213d', radius: '0px' },
+  accentInk: '#1b2f57',
+  head: 'archivo',
+  body: 'archivo',
+  header: 'bar',
+  footer: 'columns',
   card: 'line',
   view: 'list',
   contact: 'split',
-  about: 'letter',
-  css: `h1,h2,h3{font-weight:500;letter-spacing:-.04em}:root{--fs-hero:clamp(2.8rem,6.6vw,6.2rem);--lh-hero:.98;--fs-h2:clamp(2rem,4vw,3.4rem)}.b-rows,.price,.b-stats strong{font-variant-numeric:tabular-nums}`,
+  about: 'half',
+  css: `.sec-head,.story-copy,.show-item,.benefit,.b-steps li,.b-plans article{animation:none}
+h1,h2,h3{font-weight:650;letter-spacing:-.015em}:root{--fs-hero:clamp(2.1rem,3.6vw,3.1rem);--fs-h2:clamp(1.45rem,2.2vw,1.85rem);--fs-page:clamp(2rem,3.4vw,2.8rem)}.b-rows,.price{font-variant-numeric:tabular-nums}
+.btn{border-radius:0}
+.sec{padding-block:clamp(40px,5vw,64px)}.sec-head,.sec-head.center{text-align:left;margin:0 0 16px}.sec-head .lead{margin-inline:0}.sec-head h2{max-width:none}
+.hy{padding-bottom:0}.hy-brief .hy-in{grid-template-columns:1fr}.hy h1{max-width:22ch}.hy .lead{max-width:60ch}
+.pl-rows .b-rows,.b-faq{max-width:none;margin:0}.pl-rows .b-rows{border-top:2px solid var(--ink)}.pl-rows .b-rows li{align-items:baseline;padding:13px 0}.pl-rows .b-rows li>span:first-child{flex:1;min-width:0}.pl-rows .b-rows li>span:last-child{flex:0 0 auto;max-width:42%}
+@media(min-width:760px){.pl-rows .b-rows li>span:first-child{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:baseline}.pl-rows .b-rows li>span:last-child{flex-basis:11em}}
+.pv-list .grid{grid-template-columns:1fr}
+.b-team{display:block;max-width:none}.b-team figure{text-align:left;border-top:1px solid var(--line);padding:14px 0}.b-team .b-initial{display:none}@media(min-width:760px){.b-team figcaption{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px}}
+.cl-rows .benefit{text-align:left}
+.b-visit .visit-in{grid-template-columns:1fr;max-width:var(--wrap)}.b-visit .visit-art{display:none}
+.card-title{font-weight:650}`,
   copy: {
-    announcement: 'Quarter end is closer than it looks',
-    footer: 'Accounts, tax and company paperwork, in plain words.',
-    hero: { title: 'The numbers, explained.', text: 'We keep your books, file your returns and then tell you what it all means, in sentences. You should never be afraid of an envelope again.', button: 'What we handle', second: 'Book a first call' },
-    categories: ['Three kinds of help', ''],
-    featured: ['What people ask us for', 'Fixed fees. If the work is smaller than we thought, so is the bill.'],
-    reasons: { title: 'How we work', items: [
-      ['One person, who knows you', 'They keep your books, answer your call and remember about the van.', ''],
-      ['A fixed fee', 'Agreed for the year. Ringing us costs nothing extra, so please ring.', ''],
-      ['Never late', 'We chase you two weeks early, politely. Then less politely.', ''],
-      ['Plain words', 'If you do not follow, we have explained it badly.', ''],
+    announcement: 'Office visits are by appointment',
+    footer: 'Bookkeeping, tax returns and company filings.',
+    hero: { title: 'Accounts, tax and company filings', text: 'For salaried people, shops and small companies. The dates and fees are set out below.', button: 'Book a call', second: 'See fees' },
+    categories: ['Services', ''],
+    featured: ['Services', 'The starting fee for each. The final fee is confirmed in writing before work begins.'],
+    reasons: { title: 'What we need from you each month', items: [
+      ['Bank statements', 'For every account the business uses, including cards.', ''],
+      ['Sales and purchase bills', 'Photographs are enough if the figures and tax numbers can be read.', ''],
+      ['Salary details', 'Who joined, who left and any change in pay.', ''],
+      ['Notices', 'Anything received from a tax department, on the day it arrives.', ''],
     ] },
-    promo: ['Bring the shoebox', 'Receipts, letters, unopened envelopes. The first hour is free, and you will leave with a list.', 'Book a first call'],
-    reviews: { title: 'From the other side of the desk', items: [['Rosa, bakery', 'I opened the envelope myself. It was fine. It was actually fine.'], ['Manish, two shops', 'They told me which shop makes money. It was the other one.'], ['Studio of five', 'Payroll used to be a day. Now it is an email.']] },
-    faq: { title: 'Asked on the first call', items: [
-      ['I am three years behind. Is that bad?', 'It is common, and it can be fixed. Start by telling us. We begin with the oldest year.'],
-      ['Do I need an accountant yet?', 'Perhaps not. If a spreadsheet will do, we will send you ours.'],
-      ['Can you take over from somebody else?', 'Yes. We write to them, collect the papers and check the last year before we start.'],
-      ['Who sees my papers?', 'The person who works on them and one who checks. Nobody else.'],
+    promo: ['Received a notice?', 'Send us a copy and the date it arrived.', 'Book a call'],
+    reviews: { title: 'From clients', items: [] },
+    faq: { title: 'Questions', items: [
+      ['I have not filed for some years. Can you help?', 'Yes. We check which years can still be filed, what each will cost in fees and penalties, and start with the oldest of those.'],
+      ['Can you take over from another accountant?', 'Yes. We ask them for the handover and check the last filed year before we start.'],
+      ['Do government fees and tax come out of your fee?', 'No. Tax, late fees and government charges are paid separately and shown to you before payment.'],
+      ['Can we work without visiting the office?', 'Yes. Papers can be sent online and calls arranged at a time that suits you.'],
+      ['Who sees my papers?', 'The person working on your file and the person who checks it.'],
     ] },
-    listing: ['What we handle', 'Fees shown are where most people start.'],
-    about: ['We like tidy columns', 'And untidy people, luckily.'],
-    story: ['The envelope drawer', 'Our founder’s mother ran a tailoring shop and had a drawer for official envelopes. She never opened them. Most were refunds.\n\n{{company}} exists for people with a drawer. We are eleven now, all of us qualified, and every one has been asked to explain a balance sheet to their own mother before joining.'],
-    values: [['Say it simply', 'Or do not say it yet.'], ['Early beats clever', 'Most fines are for being late, not wrong.'], ['Tell the truth', 'Even when the number is small.']],
-    contact: ['Book a first call', 'What you do, how many of you there are, and what is keeping you awake.'],
-    hours: 'Mon to Fri, 9.30 to 6\nSaturdays in March',
-    policies: ['We reply within one working day with two possible times.', 'Leave whenever you like. We hand over your papers in good order, without a fee.'],
+    listing: ['Services', 'Starting fees. The final fee depends on the volume of work and is confirmed in writing.'],
+    about: ['About the firm', 'Who does the work and how it is checked.'],
+    story: ['How we work', '{{company}} keeps books and files returns for individuals, shops and small companies.\n\nEach client has a named person who does the work. A second person checks every return before it is filed, and you approve it first.\n\n[Placeholder] Firm registration number: [number]. Year established: [year].'],
+    values: [['Approval before filing', 'Nothing is filed until you have seen it and agreed.'], ['Fees in writing', 'Any extra work is quoted before it is started.'], ['Your papers are yours', 'If you leave, we hand over your records and filing history.']],
+    contact: ['Book a call', 'Tell us what kind of business you have, what you need filed and any date you are working to. Please do not send PAN, Aadhaar or bank details here.'],
+    hours: 'Mon to Fri, 10 to 6\nSaturday, 10 to 1',
+    policies: ['We reply within one working day with a time to speak.', 'Either side may end the engagement with [number] days’ written notice.'],
   },
+  pages: [
+    {
+      slug: 'fees', title: 'Fees', menu: 'Fees', intro: '[Placeholder fees] Replace these with your own before publishing. Taxes and government charges are extra.',
+      blocks: (h) => [
+        h.prices('rows', 'plain', 'Individuals', [['Income tax return, salary', 'One employer, no capital gains', '₹2,500'], ['Income tax return with capital gains', 'Shares, funds or property', 'from ₹5,000'], ['Reply to a tax notice', 'Quoted after reading it', 'from ₹3,000']]),
+        h.prices('rows', 'plain', 'Businesses', [['Monthly accounts and GST', 'Books and monthly returns', '₹6,000 a month'], ['Payroll', 'Small teams', '₹4,000 a month'], ['Hiring and HR setup', 'Letters, records and registrations', '₹15,000'], ['Growth plan review', 'One report and a meeting', '₹25,000'], ['Part-time CFO', 'Reporting, budgets and cash flow', '₹45,000 a month']]),
+        h.prices('rows', 'plain', 'Companies', [['Company registration', 'Government fees extra', '₹9,500'], ['Yearly compliance', 'Registrar filings and records', '₹18,000 a year']]),
+      ],
+    },
+    {
+      slug: 'deadlines', title: 'Filing dates', menu: 'Dates', intro: '[Placeholder dates] Usual due dates in India. They are often extended or changed, and some depend on your turnover or filing scheme. Check each one against the current official notification before publishing.',
+      blocks: (h) => [
+        h.prices('rows', 'plain', 'Every month', [['Tax deducted at source', 'Deposit for the previous month', '7th'], ['GSTR-1', 'Outward supplies, monthly filers', '11th'], ['Provident fund and ESI', 'Employer payments', '15th'], ['GSTR-3B', 'Summary return and payment, monthly filers', '20th']]),
+        h.prices('rows', 'plain', 'Every quarter', [['TDS return, April to June', 'Statement of tax deducted', '31 July'], ['TDS return, July to September', 'Statement of tax deducted', '31 October'], ['TDS return, October to December', 'Statement of tax deducted', '31 January'], ['TDS return, January to March', 'Statement of tax deducted', '31 May']]),
+        h.prices('rows', 'plain', 'Every year', [['Advance tax, first instalment', '15 per cent of the year’s tax', '15 June'], ['Income tax return', 'Salaried people, no business income', '31 July'], ['Income tax return', 'Business or profession, no audit', '31 August'], ['Advance tax, second instalment', '45 per cent in total', '15 September'], ['Tax audit report', 'Businesses that need an audit', '30 September'], ['Income tax return', 'Audit cases', '31 October'], ['Advance tax, third instalment', '75 per cent in total', '15 December'], ['Advance tax, final instalment', '100 per cent in total', '15 March']]),
+      ],
+    },
+    ...legalPages({ collect: 'Your name, how to reach you and what you write when you ask for a call. Tax and financial papers are collected separately, not through this website.', cancel: 'Either side may end the engagement with [number] days’ written notice. Work already done is charged.' }),
+  ],
+  aboutPage: (h, ctx) => [
+    h.b('Section', { tone: 'plain', padding: 'small', content: [
+      h.b('Heading', { title: ctx.text('about', 'hero', 'title'), size: 'hero', align: 'left' }),
+      h.b('Text', { text: ctx.text('about', 'story', 'description'), format: 'paragraph', size: 'large', align: 'left' }),
+    ] }),
+    h.team('rows', 'plain', 'Who does the work|[Placeholder] Add names, qualifications and membership numbers', [['[Partner’s name]', 'Chartered accountant · Membership no. [number]'], ['[Accountant’s name]', 'Bookkeeping and GST'], ['[Company secretary’s name]', 'Company filings · Membership no. [number]']]),
+    h.b('Cards', { title: ctx.text('about', 'values', 'title'), layout: 'rows', tone: 'plain', items: ctx.list('about', 'values', 'items').map((v) => ({ icon: '', title: String(v.title ?? ''), text: String(v.description ?? '') })) }),
+  ],
   home: (h) => [
-    h.hero('editorial', { to: '/service/', points: ['Fixed fee for the year', 'One person, who knows you', 'First hour free'], scene: 'story' }),
-    h.categories('index'),
-    h.prices('split', 'soft', 'Do not miss these|We will remind you anyway', [['7th of each month', 'Tax deducted from salaries', 'Monthly'], ['11th', 'Sales return', 'Monthly'], ['20th', 'Summary return and payment', 'Monthly'], ['15 March', 'Final advance tax', 'Yearly'], ['31 July', 'Personal returns, most people', 'Yearly'], ['31 October', 'Returns for companies with an audit', 'Yearly']]),
-    h.products('list', 8),
-    h.reasons('split', 'brand'),
-    h.steps('grid', 'plain', 'The first month', [['A call', 'Free, an hour, no jargon.'], ['The shoebox', 'You send everything. We sort it.'], ['A clean start', 'Old returns filed, books up to date.'], ['One page', 'What came in, what went out, what to do next.']]),
-    h.plans('spotlight', 'soft', 'Fixed for the year', [['On your own', '₹2,500 a year', 'Yearly return; One review call; Questions answered'], ['Small business', '₹6,000 a month', 'Books, sales tax and payroll; Monthly one-page summary; Same person, always'], ['Growing', '₹45,000 a month', 'Everything above; Part-time finance head; Board papers and forecasts']], 'Book a call'),
-    h.feature('One page a month|You will actually read it', 'What you earned. What you spent. What you owe and when. One thing that is going well, one thing to watch, and one thing we would do if it were ours. That is the whole report.', { side: 'right', scene: 'item4', button: 'See a sample', to: '/contact/' }),
-    h.reviews('grid'),
-    h.promo('ticket'),
-    h.faq('split', 'soft'),
+    h.hero('brief', { to: '/contact/', second: '/fees/' }),
+    h.prices('rows', 'plain', 'Upcoming deadlines|[Placeholder dates] Check each against the current notification', [['Tax deducted at source', 'Deposit for the previous month', '7th, monthly'], ['GSTR-1', 'Sales return, monthly filers', '11th, monthly'], ['GSTR-3B', 'Summary return and payment', '20th, monthly'], ['TDS return', 'October to December quarter', '31 January'], ['Advance tax', 'Final instalment', '15 March'], ['Income tax return', 'Salaried people', '31 July']]),
+    h.prices('rows', 'plain', 'Fees|[Placeholder fees] Starting figures, taxes and government charges extra', [['Income tax return', 'Salary, one employer', '₹2,500'], ['Monthly accounts and GST', 'Books and monthly returns', '₹6,000 a month'], ['Payroll', 'Small teams', '₹4,000 a month'], ['Company registration', 'Government fees extra', '₹9,500'], ['Yearly compliance', 'Registrar filings and records', '₹18,000 a year']]),
+    h.products('list', 4, 'plain', 'Often asked for'),
+    h.team('rows', 'plain', 'Who does the work|[Placeholder] Add names and membership numbers', [['[Partner’s name]', 'Chartered accountant · Membership no. [number]'], ['[Accountant’s name]', 'Bookkeeping and GST'], ['[Company secretary’s name]', 'Company filings · Membership no. [number]']]),
+    h.steps('grid', 'plain', 'How the first month goes', [['A first call', 'What you need filed, what is overdue and what the fee will be.'], ['Engagement letter', 'The work and the fee in writing. You sign before we begin.'], ['Papers', 'We send a list. You share statements, bills and past returns.'], ['First report', 'Books brought up to date, with anything missing or late listed.']]),
+    h.reasons('rows', 'plain'),
+    h.faq('centre', 'plain'),
+    h.visit('plain', 'Office', 'Call or write first so that the right person is in.', [['Address', '12 Sample Street, Your City'], ['Weekdays', '10 to 6'], ['Saturday', '10 to 1']], { button: 'Book a call' }),
   ],
 });
