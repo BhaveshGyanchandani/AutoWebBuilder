@@ -8,6 +8,7 @@ import { VERTICALS } from './verticals';
 
 export const SAMPLE_SHOPS: Record<string, { company: string; categories: string[]; products: Array<[name: string, price: number, photo?: string]> }> = {
   removals: { company: 'Tailboard Removals', categories: ['Moving', 'Packing', 'Storage'], products: [['One room move', 4500], ['Full packing', 5500], ['Monthly storage', 2500], ['One bedroom move', 8000], ['Fragile items only', 1800], ['Short-stay storage', 1500], ['Two bedroom move', 13000], ['Packing materials', 1200], ['Office records storage', 3000]] },
+  architect: { company: 'Orvane Studio', categories: ['New buildings', 'Existing buildings', 'Advice'], products: [['New house, full service', 150000, '/assets/photos/poolHouse.svg'], ['Alteration or extension', 90000, '/assets/photos/spiralStair.svg'], ['First site visit', 5000, '/assets/photos/stepsDetail.svg'], ['Small public or work building', 250000, '/assets/photos/steelStair.svg'], ['Flat refit', 60000, '/assets/photos/concreteFlat.svg'], ['Feasibility study', 35000, '/assets/photos/balconyWindow.svg'], ['Garden room or studio', 55000, '/assets/photos/atticRoom.svg'], ['Repair of an old building', 75000, '/assets/photos/plasterStair.svg']] },
   atelier: {
     company: 'Marden Atelier',
     categories: ['Rings', 'Necklaces', 'Earrings and more'],
