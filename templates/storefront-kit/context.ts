@@ -33,6 +33,8 @@ export interface CtxOptions {
   words?: Partial<Words>;
   /** How the listing page lays things out. */
   view?: 'grid' | 'wide' | 'list';
+  /** Adds the screen-reader heading between the page title and the cards. */
+  tidy?: boolean;
 }
 
 /** Stable 0-7 index for a string: picks placeholder artwork. Names of bakes get the matching drawing
@@ -61,6 +63,7 @@ export interface Ctx {
   enquire?: string;
   words: Words;
   view: NonNullable<CtxOptions['view']>;
+  tidy?: boolean;
   /** Raw value: customer content, else the template default. */
   get(page: string, section: string, field: string): unknown;
   text(page: string, section: string, field: string): string;
@@ -106,6 +109,7 @@ export function makeCtx(site: SiteData, build: BuildContext, definition: Templat
     enquire: options.enquire,
     words: { ...SHOP_WORDS, ...options.words },
     view: options.view ?? 'grid',
+    tidy: options.tidy,
     get,
     text: (page, section, field) => {
       const v = get(page, section, field);

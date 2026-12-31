@@ -55,6 +55,7 @@ export function ShopPage({ ctx, products, total, page, totalPages, base, categor
                 </select>
               </div>
             </div>
+            {ctx.tidy && <h2 className="sr">{ctx.listing.label}: results</h2>}
             {products.length ? <ProductGrid products={products} ctx={ctx} lcpFirst id="product-grid" /> : <p className="empty-note" id="product-grid">No {ctx.words.many} here yet. Check back soon.</p>}
             <p className="empty-note" id="no-results" hidden>No {ctx.words.many} match your filters. <button type="button" className="linklike" data-reset>Clear filters</button></p>
             <Pagination ctx={ctx} base={base} page={page} totalPages={totalPages} />

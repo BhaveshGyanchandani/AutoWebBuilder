@@ -16,3 +16,7 @@ coverage
 
 # demo shops written by the platform build
 apps/platform/public/demos/
+
+# local audit output: screenshots, built sample sites, reports
+.audit/
+templates/preview/out/

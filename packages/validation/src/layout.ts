@@ -51,7 +51,7 @@ const of = <T extends string, S extends z.ZodRawShape>(type: T, shape: S) => z.o
 
 const block = z.lazy(() =>
   z.discriminatedUnion('type', [
-    of('Hero', { eyebrow: short, title: short, text: long, buttonText: short, buttonLink: link, secondText: short, secondLink: link, image, art, scene, points: short, layout: z.enum(['split', 'centered', 'full', 'poster', 'editorial', 'bento', 'card', 'shelf', 'arch', 'stage', 'half', 'strip', 'finder']).default('split'), tone }),
+    of('Hero', { eyebrow: short, title: short, text: long, buttonText: short, buttonLink: link, secondText: short, secondLink: link, image, art, scene, points: short, layout: z.enum(['split', 'centered', 'full', 'poster', 'editorial', 'bento', 'card', 'shelf', 'arch', 'stage', 'half', 'strip', 'finder', 'brief', 'quote', 'plate']).default('split'), tone }),
     of('Heading', { title: short, subtitle: short, size: z.enum(['hero', 'large', 'medium']).default('large'), align }),
     of('Text', { text: long, format: z.enum(['paragraph', 'quote', 'list']).default('paragraph'), size: z.enum(['normal', 'large']).default('normal'), align }),
     of('Button', { label: short, link, secondLabel: short, secondLink: link, variant: z.enum(['solid', 'outline', 'light']).default('solid'), align }),

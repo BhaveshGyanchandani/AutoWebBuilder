@@ -55,7 +55,9 @@ export interface StoreSpec {
   /** The design's own menu: [page key, path, label]. */
   nav?: Array<[string, string, string]>;
   /** Template-specific content pages, e.g. About, Service, Gallery. */
-  pages: Array<{ slug: string; title: string; description(ctx: Ctx): string; render(ctx: Ctx, data: StoreData): ReactNode }>;
+  pages: Array<{ slug: string; title: string; description(ctx: Ctx): string; render(ctx: Ctx, data: StoreData): ReactNode; yields?: boolean }>;
+  /** Files the design ships with, such as its sample photographs. */
+  assets?: TemplateFile[];
 }
 
 interface Shell {
@@ -93,7 +95,11 @@ function buildStore(spec: StoreSpec, site: SiteData, build: BuildContext): Templ
   const company = ctx.companyName;
   const logo = safeLogo(site.config.logo);
 
-  const products = [...site.products].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+  // Pictures shipped under /assets/ sit below the preview's own address while previewing.
+  const shipped = (i: { url: string; alt?: string }) => (i.url.startsWith('/assets/') ? { ...i, url: ctx.href(i.url) } : i);
+  const products = site.products
+    .map((p) => (p.images.some((i) => i.url.startsWith('/assets/')) ? { ...p, images: p.images.map(shipped), image: p.image && shipped(p.image) } : p))
+    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
   const categories: CategoryWithCover[] = site.categories
     .map((c) => ({ ...c, count: products.filter((p) => p.category?.id === c.id).length }))
     .filter((c) => c.count > 0)
@@ -211,6 +217,8 @@ function buildStore(spec: StoreSpec, site: SiteData, build: BuildContext): Templ
 
   // ---- content pages ----
   for (const p of spec.pages) {
+    // A page the owner added at the same address wins over an optional built-in one.
+    if (p.yields && extraPages.some((e) => e.slug === p.slug)) continue;
     page(`${p.slug}/index.html`, { page: p.slug, body: p.render(ctx, data) }, { title: `${p.title} · ${company}`, description: p.description(ctx), priority: 0.6 });
   }
   page('contact/index.html', { page: 'contact', body: spec.contact ? spec.contact(ctx) : ContactPage({ ctx }) }, { title: `Contact · ${company}`, description: ctx.text('contact', 'header', 'description'), priority: 0.6 });
@@ -231,6 +239,8 @@ function buildStore(spec: StoreSpec, site: SiteData, build: BuildContext): Templ
       priority: 0.6,
     }));
   }
+
+  files.push(...(spec.assets ?? []));
 
   // ---- data: one small JSON catalogue powers search, filters, cart and checkout in the browser ----
   files.push({ path: 'assets/catalog.json', kind: 'data', content: JSON.stringify(products.map(catalogEntry)) });

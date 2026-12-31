@@ -1,40 +1,51 @@
 import { studioTemplate } from '../studio-kit/design';
+import { legalPages } from '../studio-kit/legal';
 
-/** Home repairs: a calm, practical page for somebody with water on the floor. */
+/**
+ * Home repairs, for somebody with water on the floor: ring first, then see what it costs.
+ * Heavy condensed-width headings against plain body text; ruled boxes like a job sheet; square corners.
+ */
 export const repair01 = studioTemplate({
   id: 'repair-01',
   name: 'Fixed by Friday',
-  description: 'A practical home-repair service with fixed prices, a problem finder, how-it-works steps and a yearly care plan.',
+  description: 'A plumbing and electrical repair service built around the phone call, with a price list, areas covered and a plain guarantee.',
+  version: '1.1.0',
   kind: 'repair',
+  plain: true,
   schemaType: 'HomeAndConstructionBusiness',
   listing: 'Services',
   enquire: 'Get it fixed',
   words: { all: 'Everything we fix', search: 'What is broken?', one: 'job', many: 'jobs', ready: 'Slots this week', assure: ['Price agreed first', 'Thirty-day guarantee', 'We clean up after'] },
-  theme: { primary: '#0b4f8a', accent: '#ff7f11', bg: '#f3f7fa', surface: '#ffffff', alt: '#dbe8f2', ink: '#0e2233', muted: '#4e6374', line: '#c5d5e2', dark: '#0a2a45', radius: '14px' },
-  accentInk: '#a84a00',
-  head: 'bricolageGrotesque',
-  body: 'figtree',
-  header: 'desk',
-  footer: 'columns',
-  card: 'boxed',
+  theme: { primary: '#14222f', accent: '#ffb000', bg: '#ffffff', surface: '#ffffff', alt: '#eef0f2', ink: '#14181c', muted: '#4a545e', line: '#c4cbd2', dark: '#14222f', radius: '0px' },
+  accentInk: '#7a5200',
+  head: 'archivo',
+  body: 'archivo',
+  header: 'call',
+  footer: 'slim',
+  card: 'line',
   view: 'grid',
   contact: 'panel',
   about: 'half',
-  css: `h1,h2,h3{font-weight:800;letter-spacing:-.04em}:root{--fs-hero:clamp(2.8rem,6vw,5.4rem);--lh-hero:.96}.hd-desk .btn{background:var(--accent);border-color:var(--accent);color:#17140f}`,
+  css: `h1,h2,h3{font-weight:800;letter-spacing:-.035em}:root{--fs-hero:clamp(2.7rem,6.2vw,5.6rem);--fs-h2:clamp(1.9rem,3.2vw,2.8rem);--fs-page:clamp(2.4rem,5vw,4rem)}
+.btn{font-weight:700}.hy-brief .btn:not(.ghost){background:var(--accent);border-color:var(--accent);color:#14181c}
+.hy-brief{border-bottom:2px solid var(--ink)}.hy-facts{border:2px solid var(--ink);padding:4px 20px}.hy-facts>div{grid-template-columns:1fr auto}.hy-facts>div:last-child{border:0}.hy-facts dd{font-weight:800;font-variant-numeric:tabular-nums}
+.sec{padding-block:clamp(48px,6vw,88px)}.sec-head,.sec-head.center{text-align:left}.sec-head .lead{margin-inline:0}.b-rows{max-width:none}
+.pl-board .b-rows{display:grid;column-gap:56px}@media(min-width:760px){.pl-board .b-rows{grid-template-columns:1fr 1fr}}.pl-board .b-rows li{border-bottom:2px solid currentColor;padding:14px 0}
+.card-body{padding:4px 0 0}`,
   copy: {
-    announcement: 'Water coming through? Call. Do not write',
+    announcement: 'Water coming through? Turn off the main valve, then call',
     footer: 'Plumbing, wiring, paint and the shelf you gave up on.',
-    hero: { title: 'It is a small job. We like those.', text: 'Leaks, fans, sockets, doors that stick. One visit, a price agreed before we start, and the floor swept before we leave.', button: 'See what we fix', second: 'Tell us what is wrong' },
+    hero: { title: 'Leaks, wiring and the jobs in between.', text: 'One visit, a price agreed before we start, and the floor swept before we leave.', button: 'Tell us what is wrong', second: 'See the price list' },
     categories: ['What is broken?', ''],
-    featured: ['The usual suspects', 'Prices cover the first hour and small parts.'],
-    reasons: { title: 'What to expect', items: [
-      ['A price before a spanner', 'We look, tell you the cost, and start only if you agree.', 'check'],
-      ['On time, or we call', 'You get a two-hour window and a message when we set off.', 'clock'],
-      ['Guaranteed for thirty days', 'If it goes again, we come back and pay for it ourselves.', 'shield'],
-      ['Shoes off, floor swept', 'You should not be able to tell we were there, apart from the light working.', 'heart'],
+    featured: ['Book a job', 'Prices cover the first hour and small parts.'],
+    reasons: { title: 'What you can hold us to', items: [
+      ['A price before a spanner', 'We look, tell you the cost, and start only if you agree.', ''],
+      ['On time, or we call', 'You get a two-hour window and a message when we set off.', ''],
+      ['Thirty-day guarantee', 'If the same fault returns, we come back at no charge.', ''],
+      ['Left clean', 'Covers on shoes, dust sheets down, old parts taken away if you like.', ''],
     ] },
-    promo: ['One visit a year, no surprises', 'We check the taps, the wiring, the drains and the doors, and fix the small things on the spot.', 'Ask about yearly care'],
-    reviews: { title: 'After the drip stopped', items: [['Geeta M.', 'He fixed the tap, then noticed the socket. That could have been a fire.'], ['Tom and Isha', 'Three years of a wobbly door. Eleven minutes.'], ['Mr Fernandes', 'They put covers on their shoes. I nearly adopted them.']] },
+    promo: ['One visit a year', 'We check the taps, the wiring, the drains and the doors, and fix the small things on the spot.', 'Ask about yearly care'],
+    reviews: { title: 'From customers', items: [] },
     faq: { title: 'Before we knock', items: [
       ['How soon can you come?', 'Usually within two days. For a leak or no power, the same day if we can.'],
       ['What if you need a part?', 'Small parts are in the van. For anything else we show you the price first.'],
@@ -42,23 +53,32 @@ export const repair01 = studioTemplate({
       ['I smell gas.', 'Do not call us first. Open the windows, touch no switches, go outside and ring the gas emergency line.'],
     ] },
     listing: ['Everything we fix', 'Prices are for the first hour, with small parts. We confirm before starting.'],
-    about: ['People who like fixing things', 'It is a kind of illness, but a useful one.'],
-    story: ['It started with a neighbour’s tap', 'Then it was the neighbour’s neighbour, then the whole staircase. After a year of Saturdays we bought a van and called it {{company}}.\n\nWe stayed small so that the person who comes knows what they are doing. If a job is too large for us, we tell you who we would call.'],
-    values: [['Fix, do not replace', 'If it can be mended, we mend it.'], ['Say no when it is no', 'We will not sell you a boiler for a loose wire.'], ['Leave it clean', 'Always.']],
+    about: ['Who turns up at your door', 'A small crew, so the person who comes knows what they are doing.'],
+    story: ['Started with a neighbour’s tap', 'Then it was the neighbour’s neighbour, then the whole staircase. After a year of Saturdays we bought a van and called it {{company}}.\n\nWe stayed small on purpose. If a job is too large for us, we tell you who we would call.\n\n[Placeholder] Electrical licence: [number]. Insured by: [insurer, policy number].'],
+    values: [['Mend before replacing', 'If it can be repaired, we repair it.'], ['Say when it is not needed', 'We will not sell you a boiler for a loose wire.'], ['Show the old part', 'You see what failed and why.']],
     contact: ['What is wrong?', 'Tell us what it does, when it started and what it sounds like. We will reply with a time and a price.'],
     hours: 'Mon to Sat, 8 to 8\nLeaks and power, any day',
     policies: ['We reply with a two-hour window. Nothing is booked until you say yes.', 'Move or cancel up to two hours before, free.'],
   },
+  pages: [
+    {
+      slug: 'prices', title: 'Price list', menu: 'Prices', intro: '[Placeholder prices] First hour and small parts included. Larger parts are quoted before fitting.',
+      blocks: (h) => [
+        h.prices('board', 'plain', 'Plumbing', [['Leaking tap or pipe', 'Washers, tape, fittings', '₹350'], ['Blocked drain', 'Cleared, then flushed', '₹600'], ['Toilet cistern', 'Valve or float', '₹450'], ['Water heater fitting', 'Unit not included', '₹900']]),
+        h.prices('board', 'soft', 'Electrical', [['Switch or socket', 'Made safe and tested', '₹250'], ['Ceiling fan', 'Fitted and balanced', '₹400'], ['Fuse or breaker fault', 'Found and fixed', '₹500'], ['Light fitting', 'Per fitting', '₹300']]),
+      ],
+    },
+    ...legalPages({ collect: 'Your name, address, phone number and what you tell us about the fault, including any photographs you send.', cancel: 'Move or cancel up to two hours before your window at no charge.' }),
+  ],
   home: (h) => [
-    h.hero('split', { points: ['Price agreed first', 'Two-hour window', 'Thirty-day guarantee'], to: '/service/', scene: 'detail' }),
-    h.categories('circles', 'soft'),
-    h.products('grid', 8),
-    h.steps('path', 'dark', 'From broken to fixed|Usually in two days', [['Tell us the symptom', 'Dripping, buzzing, sticking. A photograph is even better.'], ['We name a time and a price', 'By message, the same day.'], ['Somebody good arrives', 'With the parts most likely to be needed.'], ['You check it, then pay', 'And we sweep up.']]),
-    h.reasons('bento'),
-    h.feature('While we are there|Save them up', 'Everybody has a list: the bulb nobody can reach, the drawer that jams, the picture leaning against the wall since March. Keep it on the fridge. We charge by the hour, and an hour covers a surprising amount.', { layout: 'overlap', side: 'right', tone: 'soft', scene: 'story', button: 'Send us your list', to: '/contact/' }),
-    h.prices('split', 'plain', 'Prices, in the open|First hour and small parts included', [['Leaking tap or pipe', 'Washers, tape, fittings', '₹350'], ['Switch or socket', 'Made safe and tested', '₹250'], ['Ceiling fan', 'Fitted and balanced', '₹400'], ['TV or shelf', 'Level, and into something solid', '₹500'], ['Blocked drain', 'Cleared, then flushed', '₹600']]),
-    h.promo('picture', { scene: 'item6' }),
-    h.reviews('grid'),
+    h.hero('brief', { to: '/contact/', second: '/prices/', points: ['Leaking tap or pipe|₹350', 'Blocked drain|₹600', 'Switch or socket|₹250', 'Ceiling fan|₹400', 'Door or lock|₹350'] }),
+    h.hours('split', 'soft', 'Areas and arrival|[Placeholder] List your own neighbourhoods', [['Old Town, Riverside', 'Same day'], ['Station Road, Market Yard', 'Same day'], ['Hill View, East End', 'Next day'], ['Outside these', 'Ring and ask']]),
+    h.products('grid', 8, 'plain'),
+    h.steps('path', 'dark', 'From broken to fixed|Usually in two days', [['Tell us the symptom', 'Dripping, buzzing, sticking. A photograph helps.'], ['We name a time and a price', 'By message, the same day.'], ['Somebody arrives', 'With the parts most likely to be needed.'], ['You check it, then pay', 'And we sweep up.']]),
+    h.reasons('grid', 'plain'),
+    h.prices('board', 'soft', 'Common prices|[Placeholder prices] First hour and small parts', [['TV or shelf', 'Level, into something solid', '₹500'], ['Toilet cistern', 'Valve or float', '₹450'], ['Fuse or breaker', 'Found and fixed', '₹500'], ['Damp patch', 'Look and report', '₹400']]),
+    h.words('Turn off the water or the power at the main before we arrive, if you can do it safely. If you are not sure where the valve is, say so when you call and we will talk you to it.', 'plain'),
+    h.promo('strip'),
     h.faq('split', 'soft'),
   ],
 });

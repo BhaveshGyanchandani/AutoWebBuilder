@@ -56,9 +56,12 @@ function Button({ env, label, link, variant }: { env: BuilderEnv; label: unknown
   return <a className={`btn lg${style === 'outline' ? ' ghost' : style === 'light' ? ' light' : ''}`} href={href}>{s(label)}</a>;
 }
 
+/** Pictures a design ships with live under /assets/, which in a preview sits below the preview's own address. */
+const asset = (env: BuilderEnv, src: string) => (src.startsWith('/assets/') ? env.ctx.href(src) : src);
+
 /** The owner's picture, else one of the built-in illustrations, else nothing. */
-function Picture({ url, art, scene, view, alt, shape, priority }: { url: unknown; art: unknown; scene: SceneName; view?: unknown; alt: string; shape?: unknown; priority?: boolean }) {
-  const src = imageUrl(url);
+function Picture({ env, url, art, scene, view, alt, shape, priority }: { env?: BuilderEnv; url: unknown; art: unknown; scene: SceneName; view?: unknown; alt: string; shape?: unknown; priority?: boolean }) {
+  const src = env ? asset(env, imageUrl(url)) : imageUrl(url);
   const form = `shape-${pick(shape, ['natural', 'wide', 'square', 'tall', 'circle'], 'natural')}`;
   const name = pick(view, SCENE_NAMES, scene);
   if (src) return <img className={`b-img ${form}`} src={src} alt={alt} width={960} height={720} {...(priority ? { 'data-lcp': '' } : {})} />;
@@ -77,7 +80,7 @@ function Heading2({ title, subtitle, text }: { title: unknown; subtitle?: unknow
   );
 }
 
-export const HERO_LAYOUTS = ['split', 'centered', 'full', 'poster', 'editorial', 'bento', 'card', 'shelf', 'arch', 'stage', 'half', 'strip', 'finder'] as const;
+export const HERO_LAYOUTS = ['split', 'centered', 'full', 'poster', 'editorial', 'bento', 'card', 'shelf', 'arch', 'stage', 'half', 'strip', 'finder', 'brief', 'quote', 'plate'] as const;
 const lines = (v: unknown) => s(v).split('\n').map((l) => l.trim()).filter(Boolean);
 
 /** A second, smaller picture: something from the shop, else another of the drawings. */
@@ -123,9 +126,58 @@ function BigHero({ env, primary, layout, ...p }: Props & { primary?: boolean; la
   );
 }
 
+/** "Label|value" lines. A line without a bar is all value. */
+const facts = (v: unknown) => lines(v).map((l) => { const [a = '', ...rest] = l.split('|'); return rest.length ? [a, rest.join('|')] : ['', a]; });
+
+/**
+ * Openings that do not depend on a drawing. brief: words beside the facts people came for.
+ * quote: words beside a short form that starts an enquiry. plate: one large photograph with a caption.
+ */
+function PlainHero({ env, primary, layout, ...p }: Props & { primary?: boolean; layout: 'brief' | 'quote' | 'plate' }) {
+  const Title = primary ? 'h1' : 'h2';
+  const rows = facts(p.points);
+  const src = imageUrl(p.image);
+  const action = linkTo(env.ctx, p.buttonLink);
+  const id = `q-${s(p.id).replace(/[^\w-]/g, '')}`;
+  return (
+    <section className={`hy hy-${layout} ${tone(p.tone)}`}>
+      <div className="wrap hy-in">
+        {layout === 'plate' && src && (
+          <figure className="hy-plate">
+            <img src={asset(env, src)} alt={rows[0]?.[1] ?? ''} width={900} height={1125} data-lcp="" />
+            {rows[0] && <figcaption>{rows[0][1]}</figcaption>}
+          </figure>
+        )}
+        <div className="hy-copy">
+          {s(p.eyebrow) && <p className="eyebrow">{s(p.eyebrow)}</p>}
+          <Title>{s(p.title)}</Title>
+          {s(p.text) && <p className="lead">{s(p.text)}</p>}
+          {layout !== 'quote' && (
+            <div className="cta-row">
+              <Button env={env} label={p.buttonText} link={p.buttonLink} />
+              <Button env={env} label={p.secondText} link={p.secondLink} variant="outline" />
+            </div>
+          )}
+        </div>
+        {layout === 'brief' && rows.length > 0 && (
+          <dl className="hy-facts">{rows.map(([a, b], i) => <div key={i}>{a && <dt>{a}</dt>}<dd>{b}</dd></div>)}</dl>
+        )}
+        {layout === 'quote' && action && (
+          <form className="hy-form" action={action} method="get">
+            <label htmlFor={id}>{s(p.secondText) || 'What do you need?'}</label>
+            <select id={id} name="about">{rows.map(([, b], i) => <option key={i}>{b}</option>)}</select>
+            <button className="btn lg" type="submit">{s(p.buttonText) || 'Continue'}</button>
+          </form>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function Hero({ env, primary, ...p }: Props & { primary?: boolean }) {
   const Title = primary ? 'h1' : 'h2';
   const layout = pick(p.layout, HERO_LAYOUTS, 'split');
+  if (layout === 'brief' || layout === 'quote' || layout === 'plate') return <PlainHero env={env} primary={primary} {...p} layout={layout} />;
   if (layout !== 'split' && layout !== 'centered') return <BigHero env={env} primary={primary} {...p} layout={layout} />;
   return (
     <section className={`hero hero-xl ${tone(p.tone)}`}>
@@ -201,7 +253,7 @@ const counted = (env: BuilderEnv, n: number) => `${n} ${n === 1 ? env.ctx.words?
 const ImageText = ({ env, ...p }: Props) => (
   <section className={`sec it-${pick(p.layout, ['side', 'overlap', 'wide', 'panel'], 'side')} ${tone(p.tone)}`}>
     <div className={`wrap story-grid${pick(p.imageSide, ['left', 'right'], 'left') === 'right' ? ' flip' : ''}`}>
-      <div className="story-art"><Picture url={p.image} art={p.art} scene="story" view={p.scene} alt={s(p.title)} /></div>
+      <div className="story-art"><Picture env={env} url={p.image} art={p.art} scene="story" view={p.scene} alt={s(p.title)} /></div>
       <div className="story-copy">
         <Heading2 title={p.title} subtitle={p.subtitle} text={s(p.text).split(/\n{2,}/)[0]} />
         {s(p.text).split(/\n{2,}/).slice(1).map((t, i) => <p className="lead" key={i}>{t}</p>)}
@@ -445,7 +497,7 @@ const Showcase = ({ env, ...p }: Props) => {
             const href = linkTo(env.ctx, r.link);
             const inside = (
               <>
-                <span className="show-pic"><Picture url={r.image} art={kind} scene={`item${i % 8}` as SceneName} view={r.scene} alt={s(r.title)} /></span>
+                <span className="show-pic"><Picture env={env} url={r.image} art={kind} scene={`item${i % 8}` as SceneName} view={r.scene} alt={s(r.title)} /></span>
                 <span className="show-cap">{s(r.note) && <small>{s(r.note)}</small>}<strong>{s(r.title)}</strong>{s(r.text) && <span>{s(r.text)}</span>}</span>
               </>
             );
@@ -466,7 +518,7 @@ const Visit = ({ env, ...p }: Props) => (
         <dl>{list(p.items).map((r, i) => <div key={i}><dt>{s(r.label)}</dt><dd>{s(r.value)}</dd></div>)}</dl>
         <Button env={env} label={p.buttonText} link={p.buttonLink} />
       </div>
-      <div className="visit-art"><Picture url={p.image} art={p.art} scene="story" view={p.scene} alt={s(p.title)} /></div>
+      <div className="visit-art"><Picture env={env} url={p.image} art={p.art} scene="story" view={p.scene} alt={s(p.title)} /></div>
     </div>
   </section>
 );
