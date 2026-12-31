@@ -31,6 +31,16 @@ export interface LayoutProps {
   children: ReactNode;
 }
 
+export interface CategoryPageProps {
+  ctx: Ctx;
+  products: PublicProduct[];
+  page: number;
+  totalPages: number;
+  base: string;
+  category: PublicCategory;
+  categories: PublicCategory[];
+}
+
 /** What makes one store template different from another. Everything else (listing, product, cart,
  *  checkout, contact, 404, catalogue JSON, SEO data) is built here, once. */
 export interface StoreSpec {
@@ -42,6 +52,8 @@ export interface StoreSpec {
   options?: CtxOptions;
   /** This design's own contact page. */
   contact?(ctx: Ctx): ReactNode;
+  /** This design's own category pages, in place of the filtered listing. */
+  category?(props: CategoryPageProps): ReactNode;
   featuredCount?: number;
   style(theme: ThemeConfig | undefined): { css: string; themeColor: string };
   layout(props: LayoutProps): ReactElement;
@@ -172,10 +184,12 @@ function buildStore(spec: StoreSpec, site: SiteData, build: BuildContext): Templ
       page(`${base.slice(1)}${n === 1 ? '' : `page/${n}/`}index.html`, {
         page: spec.listing.page,
         head: links,
-        body: ShopPage({ ctx, products: pg.items, total: list.length, page: n, totalPages: total, base, category, categories, pageSize }),
+        body: category && spec.category
+          ? spec.category({ ctx, products: pg.items, page: n, totalPages: total, base, category, categories })
+          : ShopPage({ ctx, products: pg.items, total: list.length, page: n, totalPages: total, base, category, categories, pageSize }),
       }, {
         title: `${heading}${n > 1 ? ` · Page ${n}` : ''} · ${company}`,
-        description: category ? ctx.enquire ? `${category.name} at ${company}.` : `Shop ${category.name} at ${company}.` : ctx.text(spec.listing.page, 'header', 'description'),
+        description: category ? spec.category && category.description ? excerpt(category.description, 155) : ctx.enquire ? `${category.name} at ${company}.` : `Shop ${category.name} at ${company}.` : ctx.text(spec.listing.page, 'header', 'description'),
         priority: n === 1 ? 0.9 : 0.5,
       });
     }
